@@ -545,3 +545,4 @@ div.insb .ins-t>small{-webkit-line-clamp:2}
 .hb.thm{margin-left:auto;margin-right:-4px;color:var(--ink);transition:transform .3s}.hb.thm svg{width:24px;height:24px}.hb.thm.spin svg{animation:thmspin .55s cubic-bezier(.3,1.4,.5,1)}
 @keyframes thmspin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 html.tchg,html.tchg *{transition:background-color .4s,color .4s,border-color .4s,box-shadow .4s!important}
+.fneg{color:var(--exp,#e5484d);margin-top:2px}

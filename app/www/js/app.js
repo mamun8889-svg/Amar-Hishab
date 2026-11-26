@@ -281,6 +281,10 @@ function secChart(m) {
   ${total ? `<div class="cht">${donut(ch, total, '', tk(total), tab)}<div class="lgd">${rows}</div></div>` : `<div class="empty2"><b>এখনো কোনো হিসাব নেই</b></div>`}</section>`;
 }
 const allFunds = () => [...DB.funds.map(f => ({ id: f.id, name: f.name, icon: f.icon || '🗂', bal: fundBalance(f), href: `#/fund/${f.id}/dash` })), ...fm.KS.map(k => { const c = fm.cfg(k); return { id: 'fm_' + k, name: c.name, icon: c.e, bal: fm.bal(k), href: '#/fm/' + k }; })];
+const fundSrc = id => { const f = allFunds().find(x => x.id === id); if (!f) return null; const mk = t => ({ id: t.id, date: t.date, type: t.type === 'in' ? 'income' : 'expense', amt: +t.amt || 0, ts: t.ts || 0, note: t.note || '' });
+  if (id.startsWith('fm_')) { const k = id.slice(3), F = fm.FM[k]; return { name: f.name, slug: k, tx: F.tx.filter(t => t.date).map(t => { const p = t.who && F.ppl.find(x => x.id === t.who); return { ...mk(t), cat: t.cat || '', item: p ? p.name : '' }; }) }; }
+  return { name: f.name, slug: id, tx: (DB.ftx[id] || []).filter(t => t.date).map(t => ({ ...mk(t), cat: t.head || '', item: t.name || '' })) }; };
+const fundRepCard = id => `<section class="card"><h2>📄 রিপোর্ট (PDF / Excel)</h2><div class="seg"><button data-act="frp" data-f="${id}" data-m="month">📄 মাসিক PDF</button><button data-act="frp" data-f="${id}" data-m="range">📅 তারিখ বেছে PDF</button><button data-act="frp" data-f="${id}" data-m="year">🗓 বাৎসরিক PDF</button></div><div class="seg" style="margin-top:8px"><button data-act="frp" data-f="${id}" data-m="month" data-x="1">📊 মাসিক Excel</button><button data-act="frp" data-f="${id}" data-m="range" data-x="1">📅 তারিখ বেছে Excel</button><button data-act="frp" data-f="${id}" data-m="year" data-x="1">🗓 বাৎসরিক Excel</button></div><p class="fhint">শুধু এই ফান্ডের হিসাব থাকবে — অন্য ফান্ডের সাথে মিশবে না। (ফান্ডের মধ্যে ট্রান্সফার ও শুরুর জের রিপোর্টে ধরা হয় না।)</p></section>`;
 const debtFunds = () => { const on = new Set(P.debtF || []); return allFunds().filter(f => on.has(f.id)).map(f => ({ f, b: f.bal })).filter(x => x.b > 0); };
 const fundLiab = () => debtFunds().reduce((a, x) => a + x.b, 0);
 function debtSheet() {
@@ -296,9 +300,9 @@ function secLoan() {
   ${top.length ? `<div class="rows">${top.map(x => `<a class="lrow" href="#/loan/${x.p.id}">${pav(x.p)}<span class="rm"><b>${esc(x.p.name)}</b><small>${x.net > 0 ? 'আমি পাব' : 'আমি দেব'}</small></span><span class="amt ${x.net > 0 ? 'inc' : 'exp'}">${tk(Math.abs(x.net))}</span></a>`).join('')}</div>` : ''}</section>`;
 }
 function secFunds() {
-  const AF = allFunds(), hid = new Set(P.hidF || []), on = new Set(P.debtF || []), vis = AF.filter(f => !hid.has(f.id)), tot = AF.reduce((a, f) => a + f.bal, 0), nh = AF.length - vis.length;
+  const AF = allFunds(), hid = new Set(P.hidF || []), on = new Set(P.debtF || []), vis = AF.filter(f => !hid.has(f.id)), tot = AF.reduce((a, f) => a + Math.max(0, f.bal), 0), neg = AF.filter(f => f.bal < 0), nh = AF.length - vis.length;
   const tile = f => { const b = f.bal, i = on.has(f.id); return `<div class="ftile" role="button" tabindex="0" data-act="open-fund" data-f="${esc(f.id)}" data-lp="fund"><button class="fmore" data-act="fund-menu" data-f="${esc(f.id)}" aria-label="অপশন">⋮</button><span class="fi">${esc(f.icon)}</span><span class="fn">${esc(f.name)}</span><b class="${b < 0 ? 'exp' : 'inc'}">${tk(b)}</b><small class="fst${i ? ' on' : ''}">${i ? 'আমার দেনায় অন্তর্ভুক্ত ✓' : 'দেনার হিসাবে নেই'}</small></div>`; };
-  return `<section class="card sec"><div class="h-row"><h2>ফান্ড ও ম্যানেজমেন্ট</h2><a href="#/funds" class="lnk">সব দেখুন</a></div><div class="ftiles">${vis.map(tile).join('')}<div class="ftile ftot"><span class="fi">💼</span><span class="fn">সব ফান্ড মিলিয়ে মোট (${toBn(AF.length)}টি)</span><b class="${tot < 0 ? 'exp' : 'inc'}">${tk(tot)}</b><small class="fst">${nh ? `${toBn(nh)}টি ফান্ড হোম থেকে লুকানো — হিসাবে আছে` : 'সব ফান্ডের জমা একসাথে'}</small></div></div><p class="fhint">💡 ফান্ডের বক্সে ট্যাপ করে ধরে রাখুন বা ⋮ চাপুন — দেনায় যোগ/বাদ ও তালিকা থেকে সরানোর অপশন পাবেন।</p></section>`;
+  return `<section class="card sec"><div class="h-row"><h2>ফান্ড ও ম্যানেজমেন্ট</h2><a href="#/funds" class="lnk">সব দেখুন</a></div><div class="ftiles">${vis.map(tile).join('')}<div class="ftile ftot"><span class="fi">💼</span><span class="fn">সব ফান্ড মিলিয়ে মোট (${toBn(AF.length)}টি)</span><b class="${tot < 0 ? 'exp' : 'inc'}">${tk(tot)}</b><small class="fst">${nh ? `${toBn(nh)}টি ফান্ড হোম থেকে লুকানো — হিসাবে আছে` : 'যে ফান্ডে টাকা আছে সেগুলোর যোগফল'}</small>${neg.length ? `<small class="fst fneg">⚠ ঘাটতি (মোট থেকে বাদ নয়): ${neg.map(f => esc(f.name) + ' −' + tk(-f.bal).replace('−', '')).join(', ')}</small>` : ''}</div></div><p class="fhint">💡 ফান্ডের বক্সে ট্যাপ করে ধরে রাখুন বা ⋮ চাপুন — দেনায় যোগ/বাদ ও তালিকা থেকে সরানোর অপশন পাবেন।</p></section>`;
 }
 async function debtToggle(f) {
   const cur = new Set(P.debtF || []), b = f.bal;
@@ -574,7 +578,7 @@ function viewFunds() {
   <button class="btn pri wide" data-act="new-fund">＋ নতুন ফান্ড যোগ করুন</button>${debtCard()}`;
 }
 // ---------- ফান্ডের বিস্তারিত ----------
-const FTABS = [['dash', 'সারাংশ'], ['in', 'কালেকশন'], ['out', 'খরচ'], ['people', 'পরিচিতি'], ['set', 'সেটিংস']];
+const FTABS = [['dash', 'সারাংশ'], ['in', 'কালেকশন'], ['out', 'খরচ'], ['people', 'পরিচিতি'], ['rep', 'রিপোর্ট'], ['set', 'সেটিংস']];
 function fundMonths(f) { const s = new Set((DB.ftx[f.id] || []).map(t => (t.date || '').slice(0, 7)).filter(Boolean)); return [...s].sort().reverse(); }
 function fundList(f) {
   const tab = route().b; const can = canEditFund(f);
@@ -593,6 +597,7 @@ function viewFund(r) {
   const tab = FTABS.some(t => t[0] === r.b) ? r.b : 'dash'; const can = canEditFund(f);
   const head = `<a class="lnk back" href="#/funds">‹ সব ফান্ড</a><h1 class="pg"><span class="fi">${esc(f.icon || '🗂')}</span>${esc(f.name)}</h1>
   <div class="ftabs" role="tablist">${FTABS.map(([k, l]) => `<a role="tab" href="#/fund/${f.id}/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>${can ? '' : '<p class="note">আপনি শুধু দেখতে পারবেন।</p>'}`;
+  if (tab === 'rep') return head + fundRepCard(f.id);
   if (tab === 'dash') {
     const months = fundMonths(f); const st = fundStats(f, S.fperiod);
     const alerts = st.per.filter(x => x.i || x.o).map(x => x.b < 0 ? `<li class="exp"><b>${esc(x.h)}</b> ফান্ডে ${tk(-x.b)} ঘাটতি</li>` : `<li class="inc"><b>${esc(x.h)}</b> ফান্ডে ${tk(x.b)} আছে</li>`).join('');
@@ -747,11 +752,11 @@ function editFund(f) {
   formSheet({ title: 'ফান্ডের তথ্য', values: { name: f.name, icon: f.icon, heads: (f.heads || []).join('\n'), groups: (f.groups || []).join(', '), id: f.id }, fields: fundFields, onSave: async o => { await D.set('funds', f.id, { ...strip(f), name: o.name, icon: o.icon, heads: lines(o.heads), groups: o.groups.split(/[,،]/).map(x => x.trim()).filter(Boolean) }); toast('বদলানো হয়েছে'); } });
 }
 function ftxForm(f, type, t) {
-  const inn = type === 'in';
+  const inn = type === 'in'; let warned = '';
   formSheet({
     title: t ? (inn ? 'কালেকশন সম্পাদনা' : 'খরচ সম্পাদনা') : (inn ? 'নতুন কালেকশন' : 'নতুন খরচ'), values: t ? { ...t } : { date: defDate(), name: '', head: (f.heads || [])[0] || '', amt: '', phone: '', qty: '', note: '' }, zeroOk: !!(t && !t.amt),
     fields: v => [{ k: 'name', label: inn ? 'দাতার নাম' : 'সামান', type: 'text', req: true }, { k: 'date', label: 'তারিখ', type: 'date', req: true }, { k: 'head', label: 'বাবদ', type: 'select', options: cellOpts(f.heads || [], v.head, '— নেই —') }, { k: 'amt', label: 'টাকা', type: 'money', req: true, ph: '০' }, inn ? { k: 'phone', label: 'ফোন নাম্বার (ঐচ্ছিক)', type: 'tel' } : { k: 'qty', label: 'পরিমাণ (ঐচ্ছিক, লিখে)', type: 'text', ph: 'যেমন: ১ কার্টুন' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
-    onSave: async o => { const d = { type, date: o.date, name: o.name, head: o.head, amt: o.amt, note: o.note, ts: t?.ts || Date.now() }; if (inn) d.phone = o.phone; else d.qty = o.qty; await D.set(`funds/${f.id}/tx`, t ? t.id : newId(), d); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
+    onSave: async o => { const dp = (DB.ftx[f.id] || []).find(x => x.id !== t?.id && x.type === type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, type].join('|'); if (dp && warned !== dk) { warned = dk; throw new Error(`⚠ এই ফান্ডে একই তারিখে একই টাকার (${tk(+o.amt)}) ${inn ? 'কালেকশন' : 'খরচ'} আগেই আছে: “${dp.name || '—'}”। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const d = { type, date: o.date, name: o.name, head: o.head, amt: o.amt, note: o.note, ts: t?.ts || Date.now() }; if (inn) d.phone = o.phone; else d.qty = o.qty; await D.set(`funds/${f.id}/tx`, t ? t.id : newId(), d); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
     onDelete: t ? async () => { await D.del(`funds/${f.id}/tx`, t.id); toast('মুছে ফেলা হয়েছে'); } : null,
   });
 }
@@ -914,6 +919,11 @@ $app.addEventListener('click', async e => {
       case 'rall': S.rall = !S.rall; return paint();
       case 'calday': S.brng = 'custom'; S.bfrom = S.bto = d.d; S.bt = 'all'; S.q = ''; return go('#/book/all');
       case 'csv-xlsx': return exportXlsx();
+      case 'frp': { const src = fundSrc(d.f); if (!src) return; const X = d.x === '1', gen = X ? rp.xlsxReport : rp.pdfReport, t = todayStr();
+        if (d.m === 'month') { const m = S.month; return gen({ src, type: 'month', from: m + '-01', to: m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0') }); }
+        if (d.m === 'range') return formSheet({ title: (X ? 'Excel' : 'PDF') + ' রিপোর্ট — ' + src.name, values: { from: t.slice(0, 8) + '01', to: t }, saveLabel: X ? 'Excel বানান' : 'PDF বানান', fields: () => [{ k: 'from', label: 'শুরুর তারিখ', type: 'date', req: true }, { k: 'to', label: 'শেষ তারিখ', type: 'date', req: true }], onSave: async o => { closeSheet(); gen({ src, type: 'range', from: o.from, to: o.to }); } });
+        const cy = +t.slice(0, 4), ys = new Set([cy]); src.tx.forEach(x => ys.add(+x.date.slice(0, 4))); const yl = [...ys].filter(n => n > 2000 && n <= cy).sort((a, b) => b - a).slice(0, 4);
+        return formSheet({ title: 'বাৎসরিক ' + (X ? 'Excel' : 'PDF') + ' — ' + src.name, values: { y: String(cy), det: '' }, saveLabel: X ? 'Excel বানান' : 'PDF বানান', fields: () => [{ k: 'y', label: 'সাল', type: 'seg', options: yl.map(n => ({ v: String(n), l: toBn(n) })) }].concat(X ? [] : [{ k: 'det', label: 'লেনদেনের বিস্তারিত', type: 'seg', options: [{ v: '', l: 'শুধু সারাংশ' }, { v: '1', l: 'বিস্তারিত লেনদেনসহ' }] }]), onSave: async o => { closeSheet(); gen({ src, type: 'year', from: o.y + '-01-01', to: o.y + '-12-31', detail: o.det === '1' }); } }); }
       case 'rp-xlsx': return rp.monthXlsx();
       case 'rp-pdf': return rp.monthPdf();
       case 'rp-range': case 'rp-xrange': { const X = a === 'rp-xrange', t = todayStr(); return formSheet({ title: X ? 'তারিখ বেছে Excel রিপোর্ট' : 'তারিখ বেছে PDF রিপোর্ট', values: { from: t.slice(0, 8) + '01', to: t }, saveLabel: X ? 'Excel বানান' : 'PDF বানান', fields: () => [{ k: 'from', label: 'শুরুর তারিখ', type: 'date', req: true }, { k: 'to', label: 'শেষ তারিখ', type: 'date', req: true }], onSave: async o => { closeSheet(); (X ? rp.xlsxReport : rp.pdfReport)({ type: 'range', from: o.from, to: o.to }); } }); }
@@ -1088,7 +1098,7 @@ window.__INS = INS;
 setInterval(() => { if (document.hidden || Date.now() - INS.last < 5000 || INS.list.length < 2 || !document.querySelector('.insc')) return; if (document.getElementById('sheetRoot').classList.contains('open')) { INS.last = Date.now(); return; } insGo(1); }, 500);
 { let sx = 0, sy = 0, on = false; $app.addEventListener('touchstart', e => { on = !!e.target.closest('.insc'); if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
   $app.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { INS.swiped = Date.now(); insGo(dx < 0 ? 1 : -1); } }, { passive: true }); }
-const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll() });
+const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll(), repCard: id => fundRepCard(id) });
 (async function boot() {
   try { const g = window.Android && window.Android.pendingGo && window.Android.pendingGo(); if (g && /^#\/note\/[\w-]+$/.test(g)) S.pgo = g; else if (g === 'add:income' || g === 'add:expense') S.padd = g.slice(4); } catch (e) {}
   loadLocal(); applyPrefs(); applyTheme(curTheme()); applyUserFont();

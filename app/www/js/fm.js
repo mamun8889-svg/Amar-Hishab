@@ -205,7 +205,7 @@ export function install(c) {
     const wl = Object.entries(who).sort((a, b) => b[1] - a[1]).map(([id, v]) => { const p = person(k, id); return [p ? p.name : '—', v, p?.e || first(p?.name), c.hue(p?.name || '')]; });
     const yy = S.fmy || S.month.slice(0, 4); const months = Array.from({ length: 12 }, (_, i) => { const mon = yy + '-' + pad(i + 1), t = inMonth(FM[k].tx, mon); return [MONTHS[i], sum(t.filter(x => x.type === 'in')), sum(t.filter(x => x.type === 'out'))]; });
     const all = [...new Set(FM[k].tx.map(t => t.date.slice(0, 7)))].sort(); let run = sum(accAll(k), a => a.open || 0); const balRows = all.map(mon => { const t = inMonth(FM[k].tx, mon); const net = sum(t.filter(x => x.type === 'in')) - sum(t.filter(x => x.type === 'out')); run += net; return [mon, net, run]; });
-    return `<div class="chips">${PERIODS.map(([v, l]) => `<button data-act="fm-rp" data-v="${v}" class="${f.p === v ? 'on' : ''}">${l}</button>`).join('')}</div>${ctl}
+    return (c.repCard ? c.repCard('fm_' + k) : '') + `<div class="chips">${PERIODS.map(([v, l]) => `<button data-act="fm-rp" data-v="${v}" class="${f.p === v ? 'on' : ''}">${l}</button>`).join('')}</div>${ctl}
     <section class="fmcard"><h2>${esc(R.lab)}</h2><div class="cmpr"><div><span>মোট জমা</span><b class="inc">${tk(inT)}</b></div><div><span>মোট খরচ</span><b class="exp">${tk(outT)}</b></div></div><small>নিট: ${tk(inT - outT)}</small></section>
     <section class="hcard sec"><h2>জমার রিপোর্ট (খাত অনুযায়ী)</h2>${donut(ci.arr.map(x => [x[0], x[1]]), inT, 'মোট জমা', tk(inT), 'fm', n => catInfo(k, n, 'in'))}${bars(ci.arr, inT) || empty('কিছু নেই')}</section>
     <section class="hcard sec"><h2>খরচের রিপোর্ট (খাত অনুযায়ী)</h2>${donut(co.arr.map(x => [x[0], x[1]]), outT, 'মোট খরচ', tk(outT), 'fm', n => catInfo(k, n, 'out'))}${bars(co.arr, outT) || empty('কিছু নেই')}</section>
@@ -233,7 +233,7 @@ export function install(c) {
   const accOpts = (k, cur) => { const o = accVis(k).map(a => ({ v: a.id, l: a.e + ' ' + a.name })); if (cur && !o.some(x => x.v === cur)) { const a = accAll(k).find(x => x.id === cur); if (a) o.push({ v: a.id, l: a.e + ' ' + a.name }); } return o; };
   const monOpts = () => { const out = [{ v: '', l: '— তারিখের মাস —' }]; const base = todayStr().slice(0, 7); for (let i = -18; i <= 6; i++) { const m = shiftMonth(base, i); out.push({ v: m, l: monthLabel(m) }); } return out.reverse().sort((a, b) => a.v ? (b.v ? b.v.localeCompare(a.v) : -1) : 1); };
   function txForm(k, t, type, pre) {
-    const base = t || pre, ty0 = base ? base.type : type || 'in';
+    const base = t || pre, ty0 = base ? base.type : type || 'in'; let warned = '';
     formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', advOpen: !!t || !!pre,
       values: base ? { ...base, acc: accId(k, base.acc), date: pre && !t ? (pre.date || todayStr()) : base.date, who: base.who || '', for: base.for || '' } : { type: ty0, date: todayStr(), amt: '', cat: '', note: '', who: '', for: '', acc: accVis(k)[0].id },
       fields: v => [{ k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' },
@@ -241,7 +241,7 @@ export function install(c) {
         { k: 'who', label: KINDS[k].per.split('/')[0] + ' (ঐচ্ছিক)', type: 'select', options: [{ v: '', l: '—' }, ...FM[k].ppl.filter(p => p.active !== false || p.id === v.who).map(p => ({ v: p.id, l: p.name }))], adv: true },
         ...(v.type === 'in' ? [{ k: 'for', label: 'যে মাসের জন্য (মাসিক হিসাবে)', type: 'select', options: monOpts(), adv: true }] : []),
         { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text', adv: true }, { k: 'date', label: 'তারিখ', type: 'datep', req: true, adv: true }, { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(k, base?.acc), adv: true }],
-      onSave: async o => { await D.set(P(k) + 'tx', t ? t.id : newId(), { type: o.type, amt: o.amt, date: o.date, cat: o.cat || '', who: o.who || '', for: o.type === 'in' ? (o.for || (o.who ? o.date.slice(0, 7) : '')) : '', note: o.note, acc: accId(k, o.acc), ts: t?.ts || Date.now() }); S.month = o.date.slice(0, 7); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
+      onSave: async o => { const dp = FM[k].tx.find(x => x.id !== t?.id && x.type === o.type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, o.type].join('|'); if (dp && warned !== dk) { warned = dk; const w = dp.who && person(k, dp.who); throw new Error(`⚠ একই তারিখে একই টাকার (${tk(+o.amt)}) ${o.type === 'in' ? 'জমা' : 'খরচ'} আগেই আছে${w ? ': “' + w.name + '”' : dp.cat ? ': ' + dp.cat : ''}। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } await D.set(P(k) + 'tx', t ? t.id : newId(), { type: o.type, amt: o.amt, date: o.date, cat: o.cat || '', who: o.who || '', for: o.type === 'in' ? (o.for || (o.who ? o.date.slice(0, 7) : '')) : '', note: o.note, acc: accId(k, o.acc), ts: t?.ts || Date.now() }); S.month = o.date.slice(0, 7); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
       onDelete: t ? async () => { await D.del(P(k) + 'tx', t.id); toast('মুছে ফেলা হয়েছে'); } : null });
   }
   function personForm(k, p) {

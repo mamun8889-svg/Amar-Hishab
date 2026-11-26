@@ -10,21 +10,21 @@ export function install(c) {
   const dlab = s => toBn(s.slice(8)) + ' ' + MN[+s.slice(5, 7) - 1];
   const sumA = l => l.reduce((a, t) => a + (+t.amt || 0), 0);
   const grp = l => { const g = {}; l.forEach(t => { const k = t.cat || 'অন্যান্য'; g[k] = (g[k] || 0) + (+t.amt || 0); }); return Object.entries(g).sort((a, b) => b[1] - a[1]); };
-  const inRange = (a, b) => DB.tx.filter(t => !t.dateUnknown && t.date && t.date >= a && t.date <= b).sort((x, y) => x.date.localeCompare(y.date) || (x.ts || 0) - (y.ts || 0));
+  const inRange = (a, b, SL = DB.tx) => SL.filter(t => !t.dateUnknown && t.date && t.date >= a && t.date <= b).sort((x, y) => x.date.localeCompare(y.date) || (x.ts || 0) - (y.ts || 0));
   // o = { type: 'month'|'range'|'year', from, to, detail }
   const data = o => {
     const today = todayStr(); let from = o.from, to = o.to > today ? today : o.to, type = o.type;
-    const tx = inRange(from, to), ex = tx.filter(t => t.type === 'expense'), inc = tx.filter(t => t.type === 'income');
-    const B = pl.insightData().budget, I = sumA(inc), E = sumA(ex), ge = grp(ex), gi = grp(inc), days = diffDays(from, to) + 1, y1 = from.slice(0, 4), y2 = to.slice(0, 4), m = from.slice(0, 7);
+    const SL = o.src ? o.src.tx : DB.tx, tx = inRange(from, to, SL), ex = tx.filter(t => t.type === 'expense'), inc = tx.filter(t => t.type === 'income');
+    const B = o.src ? null : pl.insightData().budget, I = sumA(inc), E = sumA(ex), ge = grp(ex), gi = grp(inc), days = diffDays(from, to) + 1, y1 = from.slice(0, 4), y2 = to.slice(0, 4), m = from.slice(0, 7);
     const lb = type === 'month' ? { big: monthLabel(m), short: monthLabel(m), sub: 'মাসিক আর্থিক রিপোর্ট', metaLab: 'রিপোর্টের মাস: ', tot: 'মাসের মোট', cmp: 'গত মাস', per: 'এই মাসে' }
       : type === 'year' ? { big: toBn(y1) + ' সাল', short: toBn(y1), sub: 'বাৎসরিক আর্থিক রিপোর্ট', metaLab: 'রিপোর্টের বছর: ', tot: 'বছরের মোট', cmp: 'গত বছর', per: 'এই বছরে' }
       : { big: dlab(from) + (y1 !== y2 ? ' ' + toBn(y1) : '') + ' – ' + dlab(to) + ' ' + toBn(y2), sub: 'সাময়িক আর্থিক রিপোর্ট', metaLab: 'রিপোর্টের সময়কাল: ', tot: 'সময়কালের মোট', cmp: 'আগের সময়কাল', per: 'এই সময়কালে' };
     if (type === 'range') lb.short = lb.big;
     // আগের সমান সময়কাল (তুলনার জন্য)
     let pf, pt; if (type === 'month') { pf = shiftMonth(m, -1) + '-01'; pt = addDays(m + '-01', -1); } else if (type === 'year') { pf = (+y1 - 1) + from.slice(4); pt = (+y1 - 1) + to.slice(4); } else { pf = addDays(from, -days); pt = addDays(from, -1); }
-    const ptx = inRange(pf, pt), pE = sumA(ptx.filter(t => t.type === 'expense')), pCat = Object.fromEntries(grp(ptx.filter(t => t.type === 'expense')));
+    const ptx = inRange(pf, pt, SL), pE = sumA(ptx.filter(t => t.type === 'expense')), pCat = Object.fromEntries(grp(ptx.filter(t => t.type === 'expense')));
     let ins = null;
-    if (type === 'month') { try { const r = buildInsights({ tx: DB.tx, month: m, today, debts: null, seen: {}, plan: pl.insightData() }); if (r.state === 'ok' && r.list[0] && r.list[0].id !== 'calm') ins = r.list[0]; } catch (e) {} }
+    if (type === 'month' && !o.src) { try { const r = buildInsights({ tx: DB.tx, month: m, today, debts: null, seen: {}, plan: pl.insightData() }); if (r.state === 'ok' && r.list[0] && r.list[0].id !== 'calm') ins = r.list[0]; } catch (e) {} }
     else if (ge[0] && E > 0) ins = { title: 'সবচেয়ে বড় ব্যয়ের খাত — ' + ge[0][0], big: tk(ge[0][1]), cs: lb.per + ' মোট ব্যয়ের ' + toBn(Math.round(ge[0][1] / E * 100)) + '% এই খাতে খরচ হয়েছে।' };
     const obs = []; if (ge[0]) obs.push(`${lb.per} সর্বোচ্চ ব্যয় “${ge[0][0]}” খাতে (${tk(ge[0][1])})।`);
     if (pE > 0 && E > 0) obs.push(E < pE ? `${lb.cmp}ের তুলনায় মোট ব্যয় ${tk(pE - E)} কমেছে।` : E > pE ? `${lb.cmp}ের তুলনায় মোট ব্যয় ${tk(E - pE)} বেড়েছে।` : `${lb.cmp}ের সমান ব্যয় হয়েছে।`);
@@ -33,7 +33,7 @@ export function install(c) {
     // মাসওয়ারি (বাৎসরিকের জন্য ১২টি মাস)
     const months = []; if (type === 'year') for (let k = 1; k <= 12; k++) { const mm = y1 + '-' + pad2(k), mt = tx.filter(t => t.date.slice(0, 7) === mm), has = mm <= to.slice(0, 7), mi = sumA(mt.filter(t => t.type === 'income')), me = sumA(mt.filter(t => t.type === 'expense')); months.push({ k, mm, has, I: mi, E: me, n: mt.length, net: mi - me, rate: mi > 0 ? (mi - me) / mi * 100 : null }); }
     const mcount = type === 'year' ? Math.max(1, +to.slice(5, 7)) : 0;
-    return { type, from, to, days, tx, I, E, ge, gi, B, ins, obs: obs.slice(0, 4), lb, months, mcount, detail: !!o.detail, who: S.me?.name || '', m, ok: Math.abs(I - gi.reduce((a, [, v]) => a + v, 0)) < .01 && Math.abs(E - ge.reduce((a, [, v]) => a + v, 0)) < .01 };
+    return { type, from, to, days, tx, I, E, ge, gi, B, ins, obs: obs.slice(0, 4), lb, months, mcount, detail: !!o.detail, who: S.me?.name || '', brand: o.src ? o.src.name : 'আমার হিসাব', fnp: o.src ? 'Fund-' + o.src.slug : 'Amar-Hisab', m, ok: Math.abs(I - gi.reduce((a, [, v]) => a + v, 0)) < .01 && Math.abs(E - ge.reduce((a, [, v]) => a + v, 0)) < .01 };
   };
   const dMonth = m => data({ type: 'month', from: m + '-01', to: m + '-' + pad2(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()) });
   const TL = { income: 'আয়', expense: 'ব্যয়', loan: 'ঋণ পরিশোধ', saving: 'সঞ্চয়' };
@@ -47,7 +47,7 @@ export function install(c) {
       const rf = (n, c, r0, r1) => sn(n) + '$' + colName(c) + '$' + r0 + (r1 ? ':$' + colName(c) + '$' + r1 : '');
       const act = d.months.filter(m => m.has && m.n > 0), mc2 = Math.max(1, +d.to.slice(5, 7) - (act.length ? act[0].k : 1) + 1);
       // সারাংশ
-      const R = [[{ v: 'আমার হিসাব — ' + lb.sub, s: 'title' }], [{ v: lb.big, s: 'sub' }]]; if (d.who) R.push([{ v: 'প্রস্তুত করেছেন: ' + d.who, s: 'muted' }]); R.push([]);
+      const R = [[{ v: d.brand + ' — ' + lb.sub, s: 'title' }], [{ v: lb.big, s: 'sub' }]]; if (d.who) R.push([{ v: 'প্রস্তুত করেছেন: ' + d.who, s: 'muted' }]); R.push([]);
       const k0 = R.length + 1; R.push([{ v: 'বিষয়', s: 'hdr' }, { v: 'পরিমাণ', s: 'hdr' }]);
       R.push([{ v: 'মোট আয়', s: 'label' }, { v: d.I, s: 'moneyG' }], [{ v: 'মোট ব্যয়', s: 'label' }, { v: d.E, s: 'moneyR' }], [{ v: 'উদ্বৃত্ত (আয় − ব্যয়)', s: 'label' }, { v: net, s: 'moneyB' }]);
       if (rate != null) R.push([{ v: 'সঞ্চয়ের হার', s: 'label' }, { v: Math.round(rate * 10) / 10, s: 'pct' }]);
@@ -91,7 +91,7 @@ export function install(c) {
       d.tx.forEach(t => { const inc = t.type === 'income', ex = t.type === 'expense'; if (inc) bal += +t.amt || 0; else if (ex) bal -= +t.amt || 0; L2.push([t.date, TL[t.type] || t.type, t.item || '', t.cat || '', { v: +t.amt || 0, s: inc ? 'moneyG' : ex ? 'moneyR' : 'money' }, accName(t.acc), t.note || '', { v: bal, s: 'money' }]); });
       L2.push([{ v: lb.tot, s: 'totL' }, { v: '', s: 'totL' }, { v: 'আয় ' + tk(d.I) + ' · ব্যয় ' + tk(d.E), s: 'totL' }, { v: '', s: 'totL' }, { v: net, s: 'tot' }, { v: '', s: 'totL' }, { v: '', s: 'totL' }, { v: '', s: 'totL' }]);
       sheets.push({ name: 'লেনদেন', rows: L2, widths: [13, 12, 28, 18, 13, 16, 26, 14], freeze: 1, rh: { 1: 24 } });
-      const fn = d.type === 'month' ? `Amar-Hisab-${EN[+d.from.slice(5, 7) - 1]}-${d.from.slice(0, 4)}.xlsx` : isY ? `Amar-Hisab-Yearly-${d.from.slice(0, 4)}.xlsx` : `Amar-Hisab-${d.from}_to_${d.to}.xlsx`;
+      const fn = d.type === 'month' ? `${d.fnp}-${EN[+d.from.slice(5, 7) - 1]}-${d.from.slice(0, 4)}.xlsx` : isY ? `${d.fnp}-Yearly-${d.from.slice(0, 4)}.xlsx` : `${d.fnp}-${d.from}_to_${d.to}.xlsx`;
       saveBin(fn, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsx(sheets)); toast((d.type === 'month' ? 'মাসিক' : isY ? 'বাৎসরিক' : 'সময়কালের') + ' Excel রিপোর্ট তৈরি হয়েছে');
     } catch (e) { console.error('XLSXERR', e && e.stack); toast('Excel তৈরি হয়নি: ' + (e.message || '')); }
   }
@@ -130,12 +130,12 @@ export function install(c) {
     const catCol = (k, type) => type === 'income' ? '#15803d' : (colMap[k] || '#94a3b8');
     const header = () => {
       const lw = 12 * MM; RR(L, y, lw, lw, grad(L, y, L + lw, y + lw, [[0, '#2563eb'], [1, '#1e40af']]), 3.2 * MM); T('৳', L + lw / 2, y + lw / 2, 19, 700, '#fff', 'center');
-      T('আমার হিসাব', L + lw + P4(11), y + 12, 23, 700, '#1e40af'); T(lb.sub, L + lw + P4(11), y + lw - 10, 10.5, 500, '#475569');
+      T(d.brand, L + lw + P4(11), y + 12, d.brand.length > 12 ? 15 : 23, 700, '#1e40af'); T(lb.sub, L + lw + P4(11), y + lw - 10, 10.5, 500, '#475569');
       T(mon, R, y + 14, d.type === 'range' ? 15 : 19, 700, '#0f172a', 'right'); if (d.who) { const lab = 'প্রস্তুত করেছেন:', w2 = meas(d.who, 9, 600); T(lab, R - w2 - 8, y + lw - 10, 9, 400, '#64748b', 'right'); T(d.who, R, y + lw - 10, 9, 600, '#334155', 'right'); }
       y += lw + P4(9); RR(L, y, CW, P4(2.2), grad(L, 0, R, 0, [[0, '#2563eb'], [1, '#60a5fa']]), 2); y += P4(2.2) + P4(10);
     };
     const small = right => {
-      const lw = 6.5 * MM; RR(L, y, lw, lw, grad(L, y, L + lw, y + lw, [[0, '#2563eb'], [1, '#1e40af']]), 2 * MM); T('৳', L + lw / 2, y + lw / 2, 10.5, 700, '#fff', 'center'); T('আমার হিসাব', L + lw + P4(7), y + lw / 2, 12, 700, '#1e40af'); T(right, R, y + lw / 2, 9.5, 500, '#64748b', 'right');
+      const lw = 6.5 * MM; RR(L, y, lw, lw, grad(L, y, L + lw, y + lw, [[0, '#2563eb'], [1, '#1e40af']]), 2 * MM); T('৳', L + lw / 2, y + lw / 2, 10.5, 700, '#fff', 'center'); T(d.brand, L + lw + P4(7), y + lw / 2, 12, 700, '#1e40af'); T(right, R, y + lw / 2, 9.5, 500, '#64748b', 'right');
       y += lw + P4(6); RR(L, y, CW, P4(1.2), grad(L, 0, R, 0, [[0, '#2563eb'], [1, '#60a5fa']]), 1); y += P4(1.2) + P4(12);
     };
     // ---------- পেজ ১ ----------
@@ -265,7 +265,7 @@ export function install(c) {
       if (pi === 0) { T('জের = ওই লেনদেন পর্যন্ত ' + lb.tot.split(' ')[0] + ' জমা-খরচের হিসাব।', L, y + 18, 8.3, 400, '#94a3b8'); y += 34; }
       if (pi === pgs.length - 1) { totRow(); sumBox(); signoff(); } });
     }
-    total = out.length; out.forEach((o, i) => { x = rec(o); const fy = H - 8 * MM; HL(L, fy - 29, R, '#e2e8f0', 1.5); T('আমার হিসাব • ' + lb.short + ' • ' + lb.sub, L, fy - 12, 8.2, 400, '#94a3b8'); T('পৃষ্ঠা ' + toBn(i + 1) + ' / ' + toBn(total), R, fy - 12, 8.2, 400, '#94a3b8', 'right'); });
+    total = out.length; out.forEach((o, i) => { x = rec(o); const fy = H - 8 * MM; HL(L, fy - 29, R, '#e2e8f0', 1.5); T(d.brand + ' • ' + lb.short + ' • ' + lb.sub, L, fy - 12, 8.2, 400, '#94a3b8'); T('পৃষ্ঠা ' + toBn(i + 1) + ' / ' + toBn(total), R, fy - 12, 8.2, 400, '#94a3b8', 'right'); });
     return out;
   }
   const b64u8 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -302,7 +302,7 @@ export function install(c) {
       const d = data(o); if (!d.tx.length) { toast('এই সময়কালে কোনো লেনদেন নেই — রিপোর্ট বানানো হয়নি'); return; }
       if (document.fonts) { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 20px AhSans`, 'আমার'))).catch(() => {}); await document.fonts.ready; }
       if (!d.ok) throw new Error('হিসাব মেলেনি'); const pgs = build(d).map(q => bands(q));
-      const fn = d.type === 'month' ? `Amar-Hisab-${EN[+d.from.slice(5, 7) - 1]}-${d.from.slice(0, 4)}.pdf` : d.type === 'year' ? `Amar-Hisab-Yearly-${d.from.slice(0, 4)}.pdf` : `Amar-Hisab-${d.from}_to_${d.to}.pdf`;
+      const fn = d.type === 'month' ? `${d.fnp}-${EN[+d.from.slice(5, 7) - 1]}-${d.from.slice(0, 4)}.pdf` : d.type === 'year' ? `${d.fnp}-Yearly-${d.from.slice(0, 4)}.pdf` : `${d.fnp}-${d.from}_to_${d.to}.pdf`;
       saveBin(fn, 'application/pdf', pdfOf(pgs)); toast((d.type === 'month' ? 'মাসিক' : d.type === 'year' ? 'বাৎসরিক' : 'সময়কালের') + ' PDF রিপোর্ট তৈরি হয়েছে');
     } catch (e) { console.error('PDFERR', e && e.stack); toast('PDF তৈরি হয়নি: ' + (e.message || '')); }
   }
