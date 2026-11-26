@@ -1,0 +1,34 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;L.docs['funds']={};const mk=(id,n,ic,amt)=>{L.docs['funds'][id]={name:n,icon:ic,heads:['জেনারেল'],groups:[],createdBy:u,createdAt:1,members:{[u]:{r:'editor',n:'T',u:'tuser'}},memberIds:[u]};L.docs['funds/'+id+'/tx']={t1:{type:'in',date:'2026-11-01',head:'জেনারেল',name:'x',amt,ts:1}}};mk('f1','মসজিদ','🕌',5000);mk('f2','মাদরাসা','🏫',3000);mk('f3','এতিম','🧒',2000);localStorage.setItem(k,JSON.stringify(L))});
+await p.reload();await w(1500);
+T('3 boxes + total last',await p.locator('.ftile[data-lp=fund]').count()===6&&(await p.locator('.ftot').innerText()).includes('১০,০০০'));
+T('status: not in debt',(await p.locator('.ftile').first().innerText()).includes('দেনার হিসাবে নেই'));
+const dtxt=()=>p.locator('.lsum .r').innerText();
+const d0=await dtxt();T('debt initially 0, no fund line',!d0.includes('ফান্ড থেকে'));
+await p.goto(p.url().split('#')[0]+'#/funds');await w(900);await p.screenshot({path:'/tmp/f0.png'});
+await p.click('[data-act=fund-debt][data-f=f1]');await w(500);await p.click('[data-act=fund-debt][data-f=f2]');await w(500);
+await p.goto(p.url().split('#')[0]+'#/home');await w(800);
+let t=await dtxt();T('debt = 8,000 (selected only)',t.includes('৮,০০০')&&t.includes('ফান্ড থেকে'));
+await p.click('.lsum .r');await w(500);const bd=await p.locator('.sheet').innerText();T('breakdown lists funds',bd.includes('মসজিদ')&&bd.includes('মাদরাসা')&&!bd.includes('এতিম')&&bd.includes('৮,০০০'));
+await p.click('[data-act=debt-close]');await w(300);
+// exclude with confirm
+await p.goto(p.url().split('#')[0]+'#/funds');await w(500);await p.click('[data-act=fund-debt][data-f=f2]');await w(400);T('exclude asks confirm',await p.locator('text=অক্ষত থাকবে').count()>0);await p.click('#sheetRoot button:has-text("বাদ দিন")');await w(700);
+await p.goto(p.url().split('#')[0]+'#/home');await w(800);t=await dtxt();T('debt = 5,000 after exclude',t.includes('৫,০০০')&&!t.includes('৮,০০০'));
+const fb=await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return JSON.stringify(L.docs['funds/f2/tx'])});T('excluded fund data untouched',fb.includes('3000'));
+const bal=await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return Object.keys(L.docs['users/'+L.session+'/tx']||{}).length});T('no personal tx created',bal===0);
+await p.screenshot({path:'/tmp/f1.png',fullPage:false});
+await p.goto(p.url().split('#')[0]+'#/home');await w(800);
+await p.locator('.ftile[data-lp=fund]').nth(0).scrollIntoViewIfNeeded();await w(300);const bb=await p.locator('.ftile[data-lp=fund]').nth(0).boundingBox();await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await w(800);await p.mouse.up();await w(500);
+T('long-press opens menu',await p.locator('#sheetRoot').innerText().then(s=>s.includes('দেনা')));await p.screenshot({path:'/tmp/h3.png'});await p.keyboard.press('Escape');await p.mouse.click(5,5);await w(400);
+await p.locator('.fmore').nth(2).click();await w(500);await p.click('#sheetRoot >> text=হোম তালিকা থেকে সরান');await w(400);await p.click('#sheetRoot button:has-text("সরান"):visible >> nth=-1');await w(800);
+T('hidden box gone',await p.locator('.ftile[data-lp=fund]').count()===5);T('total still all funds',(await p.locator('.ftot').innerText()).includes('১০,০০০'));
+T('hidden fund data intact',await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return !!L.docs['funds']['f3']}));
+await p.goto(p.url().split('#')[0]+'#/funds');await w(700);T('restore listed',await p.locator('[data-act=fund-unhide]').count()===1);await p.click('[data-act=fund-unhide]');await w(600);
+await p.goto(p.url().split('#')[0]+'#/home');await w(800);T('unhidden',await p.locator('.ftile[data-lp=fund]').count()===6);
+const a=await p.evaluate(()=>document.documentElement.getAttribute('data-theme')+'|'+localStorage.getItem('ah_theme'));await p.click('[data-act=theme-toggle]');await w(600);const b2=await p.evaluate(()=>document.documentElement.getAttribute('data-theme')+'|'+localStorage.getItem('ah_theme'));await p.screenshot({path:'/tmp/h1.png'});await p.click('[data-act=theme-toggle]');await w(600);const c=await p.evaluate(()=>document.documentElement.getAttribute('data-theme')+'|'+localStorage.getItem('ah_theme'));
+console.log(a,b2,c);T('theme toggles',b2!==c);
+await p.click('[data-act=theme-toggle]');await w(500);await p.evaluate(()=>document.querySelector('.ftot').scrollIntoView());await w(300);await p.screenshot({path:'/tmp/h2.png'});
+T('no errors',errs.length===0);if(errs.length)console.log(errs);console.log(pass+' pass '+fail+' fail');await b.close()})()

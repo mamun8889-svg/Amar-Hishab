@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function superExists() { return exists(/databases/$(db)/documents/config/super); }
+    // একমাত্র মালিক = config/super-এ যার uid আছে। অন্য কেউ অ্যাকাউন্ট খুললেও কিছুই পড়তে/লিখতে পারবে না।
+    function isOwner() { return signed() && superExists() && get(/databases/$(db)/documents/config/super).data.uid == request.auth.uid; }
+
+    match /config/{d} {
+      allow read: if true;
+      allow create: if signed() && d == 'super' && !superExists() && request.resource.data.uid == request.auth.uid;
+      allow write: if d == 'app' && (isOwner() || (signed() && !superExists()));
+    }
+    match /users/{uid} {
+      allow read: if isOwner() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid && !superExists();
+      allow update: if isOwner() && request.auth.uid == uid;
+      allow delete: if false;
+      match /{path=**} {
+        allow read, write: if isOwner() && request.auth.uid == uid;
+      }
+    }
+    match /usernames/{n} {
+      allow read: if isOwner();
+      allow create: if signed() && !superExists() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isOwner();
+    }
+    match /{other=**} {
+      allow read, write: if false;
+    }
+  }
+}
