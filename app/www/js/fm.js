@@ -23,7 +23,7 @@ const PERIODS = [['day', 'দৈনিক'], ['week', 'সাপ্তাহি�
 const BGS = { wifi: ['#e6f4f7', '#ffffff', '#fff4e0', '#eef2f7'], mosque: ['#eaf5ee', '#ffffff', '#f4efe3', '#e8f1f8'], madrasa: ['#efeefb', '#ffffff', '#fbf1e6', '#e8f6f4'] };
 
 export function install(c) {
-  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE } = c;
+  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, shareText } = c;
   const FM = { ftx: [] }; KS.forEach(k => { FM[k] = { cfg: null, tx: [], acc: [], ppl: [] }; });
   const P = k => `users/${S.target}/fm_${k}_`;
   const FP = () => `users/${S.target}/ftx`;
@@ -183,6 +183,7 @@ export function install(c) {
     const cnt = { paid: 0, part: 0, unpaid: 0 }; act.forEach(p => { const s = status(k, p, m); if (cnt[s] !== undefined) cnt[s]++; });
     return `${monthbar(m, 'month')}<div class="lstat"><div><span>🟢 পরিশোধ</span><b>${toBn(cnt.paid)}</b></div><div><span>🟡 আংশিক</span><b>${toBn(cnt.part)}</b></div><div><span>🔴 বকেয়া</span><b>${toBn(cnt.unpaid)}</b></div></div>
     <div class="total"><span>নির্ধারিত <b>${tk(ex)}</b></span><span>বকেয়া <b class="exp">${tk(dues(k, m))}</b></span></div>
+    ${cnt.unpaid + cnt.part ? `<button class="btn ghost wide" data-act="fm-share-due" data-k="${k}" data-m="${m}" style="margin:8px 0">📤 বাকিদের তালিকা শেয়ার করুন</button>` : ''}
     ${act.length ? `<div class="rows">${act.map(p => { const st = status(k, p, m), pd = paidFor(k, p.id, m); return `<button class="row" data-act="fm-collect" data-k="${k}" data-p="${p.id}" data-m="${m}">${pavh(p)}<span class="rm"><b>${esc(p.name)}</b><small>${SL[st][0]} ${SL[st][1]} · নির্ধারিত ${tk(p.monthly || 0)}</small></span><span class="amt ${pd ? 'inc' : 'exp'}">${tk(pd)}</span></button>`; }).join('')}</div>` : `<div class="rows"><div class="empty2"><b>মাসিক পরিমাণসহ কোনো ব্যক্তি নেই</b><small>ব্যক্তি যোগ করার সময় "মাসিক পরিমাণ" দিন</small></div></div>`}`;
   }
   // রিপোর্ট
@@ -295,6 +296,7 @@ export function install(c) {
       case 'fm-pedit': return personForm(k, person(k, d.id));
       case 'fm-yr': S.fmy = String(+(S.fmy || S.month.slice(0, 4)) + +d.d); return paint();
       case 'fm-collect': { const p = person(k, d.p); const rest = Math.max(0, (+p.monthly || 0) - paidFor(k, p.id, d.m)); const ci = cfg(k).cats.find(x => x.type === 'in' && !x.h); return txForm(k, null, 'in', { type: 'in', who: p.id, for: d.m, amt: rest || '', cat: ci ? ci.name : '', note: '', date: todayStr(), acc: accVis(k)[0].id }); }
+      case 'fm-share-due': { const m = d.m, L = FM[k].ppl.filter(p => p.active !== false && +p.monthly > 0).map(p => [p.name, Math.max(0, (+p.monthly) - paidFor(k, p.id, m))]).filter(x => x[1] > 0); if (!L.length) return toast('কেউ বাকি নেই'); return shareText(cfg(k).name, `${cfg(k).name} — ${monthLabel(m)}\nবাকিদের তালিকা (${toBn(L.length)} জন, মোট ${tk(L.reduce((a, x) => a + x[1], 0))}):\n` + L.map((x, i) => `${toBn(i + 1)}. ${x[0]} — ${tk(x[1])}`).join('\n')); }
       case 'fm-rp': S.fr = { ...(S.fr || { d: todayStr() }), p: d.v }; return paint();
       case 'fm-cnew': return catForm(k, null, d.t);
       case 'fm-cedit': return catForm(k, cfg(k).cats.find(x => x.id === d.id));
