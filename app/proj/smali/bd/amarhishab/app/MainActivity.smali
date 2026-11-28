@@ -88,6 +88,33 @@
 
     invoke-virtual {v3}, Ljava/io/OutputStream;->close()V
 
+    if-eqz p4, :cond_noshare
+
+    new-instance v0, Landroid/content/Intent;
+
+    const-string v1, "android.intent.action.SEND"
+
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v0, p2}, Landroid/content/Intent;->setType(Ljava/lang/String;)Landroid/content/Intent;
+
+    const-string v1, "android.intent.extra.STREAM"
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
+
+    const/4 v1, 0x1
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+
+    const-string v1, "Share"
+
+    invoke-static {v0, v1}, Landroid/content/Intent;->createChooser(Landroid/content/Intent;Ljava/lang/CharSequence;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+
+    :cond_noshare
     const/4 v0, 0x1
 
     return v0
@@ -99,6 +126,50 @@
     const/4 v0, 0x0
 
     return v0
+.end method
+
+
+.method public saveTone(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 5
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    new-instance v1, Landroid/content/ContentValues;
+    invoke-direct {v1}, Landroid/content/ContentValues;-><init>()V
+    const-string v2, "_display_name"
+    invoke-virtual {v1, v2, p1}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v2, "mime_type"
+    invoke-virtual {v1, v2, p2}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v2, "relative_path"
+    const-string v3, "Alarms/"
+    invoke-virtual {v1, v2, v3}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v2, "is_alarm"
+    const/4 v3, 0x1
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v1, v2, v3}, Landroid/content/ContentValues;->put(Ljava/lang/String;Ljava/lang/Integer;)V
+    sget-object v2, Landroid/provider/MediaStore$Audio$Media;->EXTERNAL_CONTENT_URI:Landroid/net/Uri;
+    invoke-virtual {v0, v2, v1}, Landroid/content/ContentResolver;->insert(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;
+    move-result-object v2
+    if-eqz v2, :cond_0
+    invoke-virtual {v0, v2}, Landroid/content/ContentResolver;->openOutputStream(Landroid/net/Uri;)Ljava/io/OutputStream;
+    move-result-object v3
+    const/4 v4, 0x0
+    invoke-static {p3, v4}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
+    move-result-object v4
+    invoke-virtual {v3, v4}, Ljava/io/OutputStream;->write([B)V
+    invoke-virtual {v3}, Ljava/io/OutputStream;->close()V
+    invoke-virtual {v2}, Landroid/net/Uri;->toString()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    :cond_0
+    const-string v0, ""
+    return-object v0
 .end method
 
 .method public cb(Ljava/lang/String;)V

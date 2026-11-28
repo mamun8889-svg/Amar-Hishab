@@ -2,7 +2,7 @@ import { loadData, cloud, validId } from './data.js';
 import { DEFAULT_LOGO } from './logo.js';
 import { initLock, isLocked, lockPanel, lockAction, lockOn, relock } from './lock.js';
 import { toBn, fmt, tk, num, monthLabel, shiftMonth, todayStr, dayLabel, esc, starSvg, starPoints, download, MONTHS } from './util.js';
-import { toast, openSheet, closeSheet, formSheet, confirmSheet, menuSheet, dateText } from './ui.js';
+import { toast, openSheet, closeSheet, formSheet, confirmSheet, menuSheet, dateText, viewPhoto } from './ui.js';
 import { SEED } from './seed.js';
 import { xlsx } from './xlsx.js';
 import { install as installFm, KINDS as FMK } from './fm.js';
@@ -261,13 +261,13 @@ const allItems = () => (MEMO.items ||= buildItems()).slice();
 function buildItems() {
   const L = [];
   DB.tx.forEach(t => { const inc = t.type === 'income', c = inc || t.type === 'expense'; const i = c ? catInfo(t.cat || 'অন্যান্য', t.type) : { e: t.type === 'saving' ? '🐷' : '💳', c: 'var(--' + (t.type === 'saving' ? 'sav' : 'loan') + ')' };
-    L.push({ k: 'tx', cat: c ? (t.cat || 'অন্যান্য') : '', note: t.note || '', accs: [accId(t.acc)], id: t.id, date: t.date, ts: t.ts || 0, amt: +t.amt || 0, sign: inc ? 1 : -1, type: t.type, title: t.item || (c ? t.cat : TYPE_L[t.type]) || '—', sub: [t.item && c ? t.cat : (c ? '' : TYPE_L[t.type]), accName(accId(t.acc)), t.note].filter(Boolean), e: i.e, c: i.c, cls: inc ? 'inc' : amtCls(t.type) }); });
+    L.push({ k: 'tx', att: t.att ? 1 : 0, cat: c ? (t.cat || 'অন্যান্য') : '', note: t.note || '', accs: [accId(t.acc)], id: t.id, date: t.date, ts: t.ts || 0, amt: +t.amt || 0, sign: inc ? 1 : -1, type: t.type, title: t.item || (c ? t.cat : TYPE_L[t.type]) || '—', sub: [t.item && c ? t.cat : (c ? '' : TYPE_L[t.type]), accName(accId(t.acc)), t.note].filter(Boolean), e: i.e, c: i.c, cls: inc ? 'inc' : amtCls(t.type) }); });
   DB.ln.forEach(x => { const p = DB.people.find(q => q.id === x.pid); const s = -(LK[x.kind]?.s || 0); L.push({ k: 'ln', cat: '', note: x.note || '', person: p ? p.name : '', accs: [accId(x.acc)], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: s, type: 'ln', title: p ? p.name : '—', sub: [LK[x.kind]?.l, accName(accId(x.acc)), x.note].filter(Boolean), e: p?.e || '🤝', c: 'var(--loan)', cls: 'loan' }); });
   DB.xf.forEach(x => { L.push({ k: 'xf', cat: '', note: x.note || '', accs: [accId(x.from), accId(x.to)], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: 0, type: 'transfer', title: accName(accId(x.from)) + ' → ' + accName(accId(x.to)), sub: ['ট্রান্সফার', x.note].filter(Boolean), e: '🔁', c: 'var(--sav)', cls: 'ldone' }); });
   fm.FM.ftx.forEach(x => { const f = String(x.from).startsWith('p:'), t = String(x.to).startsWith('p:'); if (!f && !t) return; L.push({ k: 'ft', cat: '', note: x.note || '', accs: [], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: 0, type: 'transfer', title: fm.epName(x.from) + ' → ' + fm.epName(x.to), sub: ['ফান্ড ট্রান্সফার', x.note].filter(Boolean), e: '🏛️', c: 'var(--sav)', cls: 'ldone' }); });
   return L;
 }
-const itemRow = it => `<button class="row" data-act="${it.k === 'tx' ? 'edit-tx' : it.k === 'ln' ? 'ln-edit' : it.k === 'ft' ? 'ft-edit' : 'xf-edit'}" data-id="${esc(it.id)}" data-lp="1">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${it.cls}">${it.sign > 0 ? '+' : it.sign < 0 ? '−' : ''}${tk(it.amt)}</span></button>`;
+const itemRow = it => `<button class="row" data-act="${it.k === 'tx' ? 'edit-tx' : it.k === 'ln' ? 'ln-edit' : it.k === 'ft' ? 'ft-edit' : 'xf-edit'}" data-id="${esc(it.id)}" data-lp="1">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(attPersonal(), it.id, it) : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${it.cls}">${it.sign > 0 ? '+' : it.sign < 0 ? '−' : ''}${tk(it.amt)}</span></button>`;
 const emptyBox = (t) => `<div class="empty3"><b>${t}</b>${t === 'এখনো কোনো হিসাব নেই' ? '<small>আপনার প্রথম আয় বা ব্যয় যোগ করুন।</small>' : ''}</div>`;
 const totalBal = () => closing('9999-12');
 const monthNet = m => { const s = sums(m); return s.income - s.expense - s.loan - s.saving + s.lnCash; };
@@ -294,6 +294,10 @@ function auditAll() { const t = todayStr(), out = [], dupKey = x => [x.type, x.d
   openSheet(`<h3>🔍 ভুল খোঁজো</h3>${n ? `<p class="sub">${toBn(n)}টি সন্দেহজনক বিষয় পাওয়া গেছে। এগুলো ভুল হতে পারে, না-ও হতে পারে — আপনি দেখে নিন।</p>` + out.map(o => `<h4 style="margin:12px 0 4px">${esc(o.name)}</h4>` + o.iss.slice(0, 25).map(i => `<div class="dbrow"><span><b>${esc(i[0])}</b><small>${esc(i[1])} · ${esc(i[2].date || '—')} · ${tk(+i[2].amt || 0)}</small></span></div>`).join('') + (o.iss.length > 25 ? `<small>…আরও ${toBn(o.iss.length - 25)}টি</small>` : '')).join('') : '<p class="sub">✅ কোনো সন্দেহজনক এন্ট্রি পাইনি (ডুপ্লিকেট, ভবিষ্যতের তারিখ, শূন্য টাকা)।</p>'}<button class="btn ghost wide" id="cls">বন্ধ করুন</button>`, r => { r.querySelector('#cls').onclick = closeSheet; }); }
 function unpaidList(f) { const heads = ['সব খাত', ...(f.heads || [])]; menuSheet('কোন খাতে দেয়নি তা দেখবেন?', heads.map(h => ({ l: h, f: () => { const m = S.month, ppl = (DB.fpeople[f.id] || []), paid = new Set((DB.ftx[f.id] || []).filter(x => x.type === 'in' && (x.date || '').slice(0, 7) === m && (h === 'সব খাত' || x.head === h)).map(x => (x.name || '').trim())); const miss = ppl.filter(p => p.active !== false && !paid.has((p.name || '').trim())).map(p => p.name); const text = `${f.name} — ${monthLabel(m)}${h === 'সব খাত' ? '' : ' (' + h + ')'}\nযারা এখনো দেননি (${miss.length} জন):\n` + miss.map((n, i) => `${i + 1}. ${n}`).join('\n');
   openSheet(`<h3>📋 এই মাসে কে দেয়নি</h3><p class="sub">${esc(f.name)} · ${monthLabel(m)}${h === 'সব খাত' ? '' : ' · ' + esc(h)}<br>${toBn(ppl.length - miss.length)} জন দিয়েছেন, ${toBn(miss.length)} জন বাকি। (নাম মিলিয়ে দেখা হয় — জমার নাম আর পরিচিতির নাম একই হতে হবে।)</p>${miss.length ? miss.map(n => `<div class="dbrow"><span>${esc(n)}</span></div>`).join('') + '<button class="btn pri wide" id="shr">📤 তালিকা শেয়ার করুন</button>' : '<p class="sub">✅ সবাই দিয়েছেন।</p>'}<button class="btn ghost wide" id="cls">বন্ধ করুন</button>`, r => { r.querySelector('#cls').onclick = closeSheet; const b = r.querySelector('#shr'); if (b) b.onclick = () => shareText(f.name, text); }); } }))); }
+const attPersonal = () => txPath().replace(/tx$/, 'att'), attFund = id => `funds/${id}/att`;
+const photoField = (path, id, has) => ({ k: 'photo', type: 'photo', label: 'বিলের ছবি (ঐচ্ছিক)', has: !!(has && id), load: () => D.get(path, id).then(r => (r && r.img) || '') });
+async function attSave(path, id, photo, had) { if (photo && photo.startsWith('data:')) { await D.set(path, id, { img: photo, ts: Date.now() }); return 1; } if (photo === '__del') { try { await D.del(path, id); } catch (e) {} return 0; } return had ? 1 : 0; }
+const attIc = (path, id, t) => t && t.att ? `<span class="atic" data-act="att-view" data-p="${path}" data-id="${esc(id)}" aria-label="ছবি দেখুন">📎</span>` : '';
 const fundRepCard = id => `<section class="card"><h2>📄 রিপোর্ট (PDF / Excel)</h2><div class="seg"><button data-act="frp" data-f="${id}" data-m="month">📄 মাসিক PDF</button><button data-act="frp" data-f="${id}" data-m="range">📅 তারিখ বেছে PDF</button><button data-act="frp" data-f="${id}" data-m="year">🗓 বাৎসরিক PDF</button></div><div class="seg" style="margin-top:8px"><button data-act="frp" data-f="${id}" data-m="month" data-x="1">📊 মাসিক Excel</button><button data-act="frp" data-f="${id}" data-m="range" data-x="1">📅 তারিখ বেছে Excel</button><button data-act="frp" data-f="${id}" data-m="year" data-x="1">🗓 বাৎসরিক Excel</button></div><button class="btn ghost wide" data-act="audit" style="margin-top:10px">🔍 ভুল খোঁজো (সব হিসাবে)</button><p class="fhint">শুধু এই ফান্ডের হিসাব থাকবে — অন্য ফান্ডের সাথে মিশবে না। (ফান্ডের মধ্যে ট্রান্সফার ও শুরুর জের রিপোর্টে ধরা হয় না।)</p></section>`;
 const debtFunds = () => { const on = new Set(P.debtF || []); return allFunds().filter(f => on.has(f.id)).map(f => ({ f, b: f.bal })).filter(x => x.b > 0); };
 const fundLiab = () => debtFunds().reduce((a, x) => a + x.b, 0);
@@ -334,7 +338,7 @@ function pushWidget(m, bal, s) {
 }
 function viewHome() {
   const m = S.month, s = sums(m), mm = P.balMode !== 'cum', bal = mm ? monthNet(m) : totalBal(); const all = allItems(); const td = todayStr();
-  pushWidget(m, bal, s);
+  pushWidget(m, bal, s); armMonthEnd(); if (S.loaded.tx && !S.msDone) { S.msDone = 1; setTimeout(autoMonthSum, 2500); }
   if (!S.loaded.tx) return `<div class="skel"></div><div class="skel"></div><div class="skel" style="height:160px"></div>`;
   const sec = {
     recent: () => { const l = all.slice().sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 10); const o = !!S.recOpen; return `<section class="sec recsec"><button class="recbtn" data-act="rec" aria-expanded="${o}"><span>🧾 সাম্প্রতিক লেনদেন</span><i class="${o ? 'up' : ''}">›</i></button>${o ? (l.length ? `<div class="rows">${l.map(itemRow).join('')}</div><a href="#/book/all" class="lnk">সব লেনদেন দেখুন →</a>` : `<div class="empty3"><b>এখনো কোনো হিসাব নেই</b><small>আপনার প্রথম আয় বা ব্যয় যোগ করুন।</small></div>`) : ''}</section>`; },
@@ -600,7 +604,7 @@ function fundList(f) {
   const type = tab; let l = (DB.ftx[f.id] || []).filter(t => t.type === type && (S.fperiod === 'all' || (t.date || '').slice(0, 7) === S.fperiod));
   if (S.fq) l = l.filter(t => ((t.name || '') + (t.head || '') + (t.note || '') + (t.phone || '')).includes(S.fq.trim()));
   l.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
-  return l.length ? `<div class="rows">${l.map(t => `<${can ? 'button' : 'div'} class="row${can ? '' : ' static'}" ${can ? `data-act="edit-ftx" data-f="${f.id}" data-id="${esc(t.id)}"` : ''}><span class="rm"><b>${esc(t.name) || '—'}</b><small>${[t.date && dayLabel({ date: t.date }) + ' ' + toBn(t.date.slice(0, 4)), t.head && `<em class="tag">${esc(t.head)}</em>`, t.qty && esc(t.qty), t.note && esc(t.note)].filter(Boolean).join(' · ')}</small></span><span class="amt ${type === 'in' ? 'inc' : 'exp'}">${(+t.amt) ? tk(t.amt) : '—'}</span></${can ? 'button' : 'div'}>`).join('')}</div>` : `<div class="empty"><p>${S.fq ? 'কিছু পাওয়া যায়নি।' : 'কোনো এন্ট্রি নেই।'}</p></div>`;
+  return l.length ? `<div class="rows">${l.map(t => `<${can ? 'button' : 'div'} class="row${can ? '' : ' static'}" ${can ? `data-act="edit-ftx" data-f="${f.id}" data-id="${esc(t.id)}"` : ''}><span class="rm"><b>${esc(t.name) || '—'}${attIc(attFund(f.id), t.id, t)}</b><small>${[t.date && dayLabel({ date: t.date }) + ' ' + toBn(t.date.slice(0, 4)), t.head && `<em class="tag">${esc(t.head)}</em>`, t.qty && esc(t.qty), t.note && esc(t.note)].filter(Boolean).join(' · ')}</small></span><span class="amt ${type === 'in' ? 'inc' : 'exp'}">${(+t.amt) ? tk(t.amt) : '—'}</span></${can ? 'button' : 'div'}>`).join('')}</div>` : `<div class="empty"><p>${S.fq ? 'কিছু পাওয়া যায়নি।' : 'কোনো এন্ট্রি নেই।'}</p></div>`;
 }
 function viewFund(r) {
   const f = DB.funds.find(x => x.id === r.a);
@@ -662,7 +666,8 @@ function viewSettings() {
   <label>ব্যাকগ্রাউন্ড</label>${seg('pf', 'bg', P.bg, [['warm', 'উষ্ণ'], ['plain', 'সাদা'], ['cool', 'নীলচে']])}
   <label>রঙের ব্যবস্থা</label>${cp('cInc', '🟢 আয়', '--inc')}${cp('cExp', '🟠 ব্যয়', '--exp')}${cp('cLoan', '🟡 ঋণ', '--loan')}${cp('cSav', '🔵 সঞ্চয়', '--sav')}
   <label>হোম স্ক্রিনের অংশ</label>${P.dash.map((d, i) => `<div class="srow"><b>${esc(DASH.find(x => x[0] === d.id)[1])}</b><button data-act="dash-up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="ওপরে">▲</button><button data-act="dash-dn" data-i="${i}" ${i < P.dash.length - 1 ? '' : 'disabled'} aria-label="নিচে">▼</button><button data-act="dash-tg" data-i="${i}" class="${d.on ? 'on' : ''}">${d.on ? 'দেখাচ্ছে' : 'লুকানো'}</button></div>`).join('')}`;
-  const acct = `<label>ব্যালেন্সের ধরন (হোম পেজ)</label>${seg('pf', 'balMode', P.balMode, [['month', 'মাসভিত্তিক আলাদা'], ['cum', 'ধারাবাহিক জের']])}<p class="sub">${P.balMode === 'cum' ? 'আগের মাসের ব্যালেন্স পরের মাসে যোগ হয়ে চলে।' : 'প্রতিটি মাস নিজের আলাদা হিসাব — এক মাসের ক্লোজিং অন্য মাসের ওপেনিংয়ের সাথে মেলানো হয় না।'}</p>` + lnk('🗂️', 'আয়/ব্যয়ের খাত', 'ইমোজি, রং, সাজানো', '#/cats') + lnk('💰', 'টাকা/অ্যাকাউন্ট', 'ক্যাশ, ব্যাংক, মোবাইল ব্যাংকিং', '#/accounts') + lnk('🕌', 'ফান্ড ও ম্যানেজমেন্ট', 'মসজিদ/মাদ্রাসা ফান্ড ও অন্যান্য', '#/funds') + lnk('🎨', 'কাস্টমাইজেশন সেন্টার', 'ব্যক্তিগত · মসজিদ · মাদ্রাসা আলাদা সাজ', '#/custom');
+  const mend = `<label>মাস শেষের সারাংশ</label><button class="btn ghost" data-act="mend-toggle">${P.mend === false ? '🔕 বন্ধ — চালু করুন' : '🔔 চালু — প্রতি মাসের শেষ দিন রাত ৮টায় (বন্ধ করুন)'}</button><button class="btn ghost" data-act="msum-now">📅 এই মাসের সারাংশ এখনই দেখুন</button><p class="sub">নোটিফিকেশন মাসে একবার আসে; আগের মাসের সারাংশ নতুন মাসের প্রথম ৩ দিনে অ্যাপ খুললেও দেখানো হয়। ফোনে অ্যাপ একবার খুললে পরের মাসশেষের জন্য নিজে থেকে সেট হয়।</p>`;
+  const acct = mend + `<label>ব্যালেন্সের ধরন (হোম পেজ)</label>${seg('pf', 'balMode', P.balMode, [['month', 'মাসভিত্তিক আলাদা'], ['cum', 'ধারাবাহিক জের']])}<p class="sub">${P.balMode === 'cum' ? 'আগের মাসের ব্যালেন্স পরের মাসে যোগ হয়ে চলে।' : 'প্রতিটি মাস নিজের আলাদা হিসাব — এক মাসের ক্লোজিং অন্য মাসের ওপেনিংয়ের সাথে মেলানো হয় না।'}</p>` + lnk('🗂️', 'আয়/ব্যয়ের খাত', 'ইমোজি, রং, সাজানো', '#/cats') + lnk('💰', 'টাকা/অ্যাকাউন্ট', 'ক্যাশ, ব্যাংক, মোবাইল ব্যাংকিং', '#/accounts') + lnk('🕌', 'ফান্ড ও ম্যানেজমেন্ট', 'মসজিদ/মাদ্রাসা ফান্ড ও অন্যান্য', '#/funds') + lnk('🎨', 'কাস্টমাইজেশন সেন্টার', 'ব্যক্তিগত · মসজিদ · মাদ্রাসা আলাদা সাজ', '#/custom');
   const dat = `${cloud ? syncBox() : `<p class="sub">তথ্য শুধু এই ফোনে আছে — ফোন হারালে তথ্য হারাবে। নিয়মিত ব্যাকআপ রাখুন।</p>`}
   <label>ব্যাকআপ ও Restore</label><p class="sub">সর্বশেষ ব্যাকআপ ফাইল: ${(() => { const n = +localStorage.getItem('ah_lastfile') || 0; return n ? new Date(n).toLocaleDateString('bn-BD') : 'এখনও নেওয়া হয়নি'; })()}${' · '}প্রতি সপ্তাহে একবার নিতে স্মরণ করানো হবে।</p><button class="btn ${cloud ? 'ghost' : 'pri'}" data-act="export">ব্যাকআপ ফাইল (JSON)</button><button class="btn ghost" data-act="audit">🔍 ভুল খোঁজো (ডুপ্লিকেট/ভুল তারিখ)</button><button class="btn ghost" data-act="import">ব্যাকআপ ফাইল থেকে ফেরান</button>
   <label>Export</label><button class="btn ghost" data-act="csv-me">স্প্রেডশিট (CSV)</button><button class="btn ghost" data-act="csv-xlsx">Excel ফাইল (.xlsx)</button><input id="file" type="file" accept=".json,application/json" hidden>`;
@@ -738,6 +743,7 @@ function txForm(t, defType, pre) {
     values: base ? { ...base, acc: accId(base.acc), date: pre ? todayStr() : base.date, noIns: base.noIns ? '1' : '', recur: base.recur ? (base.noIns ? 'mx' : 'm') : '' } : { type: defType || 'expense', date: defDate(), item: '', amt: '', cat: '', note: '', acc: defAcc() },
     fields: v => { const ty = v.type, hasCat = ty === 'income' || ty === 'expense'; const f = [{ k: 'type', type: 'seg', options: Object.entries(TYPE_L).map(([k, l]) => ({ v: k, l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }];
       if (hasCat) f.push({ k: 'cat', label: ty === 'income' ? 'ধরন' : 'খাত', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(ty, v.cat)] });
+      if (ty === 'income' || ty === 'expense') f.push(photoField(attPersonal(), t?.id, t?.att));
       f.push({ k: 'item', label: 'আইটেম', type: 'text', adv: true, ph: ty === 'income' ? 'যেমন: বেতন' : 'যেমন: বিস্কুট' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text', adv: true }, { k: 'date', label: 'তারিখ', type: 'datep', req: true, adv: true }, { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(v.acc), adv: true }); if (ty === 'expense') f.push({ k: 'recur', label: recurHint(t, v), type: 'seg', adv: true, options: [{ v: '', l: 'সাধারণ' }, { v: 'm', l: '🔁 নিয়মিত (প্রতি মাসে)' }, { v: 'mx', l: '🔁 নিয়মিত + ইনসাইটে নয়' }] }); if (ty === 'expense') f.push({ k: 'noIns', label: '🎯 স্মার্ট ইনসাইট (শুধু বিশ্লেষণ — হিসাব ঠিকই থাকবে)', type: 'seg', adv: true, options: [{ v: '', l: 'ইনসাইটে আসবে' }, { v: '1', l: '🚫 ইনসাইটে দেখাবেন না' }] }); return f; },
     onSave: async o => {
       const data = { type: o.type, date: o.date, item: o.item, amt: o.amt, cat: o.type === 'income' || o.type === 'expense' ? (o.cat || '') : '', note: o.note, acc: accId(o.acc), ts: t?.ts || Date.now(), createdAt: t?.createdAt || t?.ts || Date.now(), updatedAt: Date.now() };
@@ -745,10 +751,11 @@ function txForm(t, defType, pre) {
       if (o.type === 'expense' && (o.recur === 'm' || o.recur === 'mx')) data.recur = 'month';
       if (t?.src) { data.src = t.src; data.srcId = t.srcId; }
       if (t?.dateUnknown && o.date === t.date) data.dateUnknown = true;
-      rem(data.acc); await D.set(txPath(), t ? t.id : newId(), data); S.month = o.date.slice(0, 7);
+      const tid = t ? t.id : newId(); data.att = (o.type === 'income' || o.type === 'expense') ? await attSave(attPersonal(), tid, o.photo, t?.att) : 0; if (!data.att) delete data.att;
+      rem(data.acc); await D.set(txPath(), tid, data); S.month = o.date.slice(0, 7);
       toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে');
     },
-    onDelete: t ? async () => { await D.del(txPath(), t.id); toast('মুছে ফেলা হয়েছে'); } : null,
+    onDelete: t ? async () => { await D.del(txPath(), t.id); if (t.att) { try { await D.del(attPersonal(), t.id); } catch (e) {} } toast('মুছে ফেলা হয়েছে'); } : null,
   });
 }
 const ICONS = ['🕌', '📚', '🌱', '🏠', '🤝', '💰', '🎓', '🗂'];
@@ -766,9 +773,9 @@ function ftxForm(f, type, t) {
   const inn = type === 'in'; let warned = '';
   formSheet({
     title: t ? (inn ? 'কালেকশন সম্পাদনা' : 'খরচ সম্পাদনা') : (inn ? 'নতুন কালেকশন' : 'নতুন খরচ'), values: t ? { ...t } : { date: defDate(), name: '', head: (f.heads || [])[0] || '', amt: '', phone: '', qty: '', note: '' }, zeroOk: !!(t && !t.amt),
-    fields: v => [{ k: 'name', label: inn ? 'দাতার নাম' : 'সামান', type: 'text', req: true }, { k: 'date', label: 'তারিখ', type: 'date', req: true }, { k: 'head', label: 'বাবদ', type: 'select', options: cellOpts(f.heads || [], v.head, '— নেই —') }, { k: 'amt', label: 'টাকা', type: 'money', req: true, ph: '০' }, inn ? { k: 'phone', label: 'ফোন নাম্বার (ঐচ্ছিক)', type: 'tel' } : { k: 'qty', label: 'পরিমাণ (ঐচ্ছিক, লিখে)', type: 'text', ph: 'যেমন: ১ কার্টুন' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
-    onSave: async o => { const dp = (DB.ftx[f.id] || []).find(x => x.id !== t?.id && x.type === type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, type].join('|'); if (dp && warned !== dk) { warned = dk; throw new Error(`⚠ এই ফান্ডে একই তারিখে একই টাকার (${tk(+o.amt)}) ${inn ? 'কালেকশন' : 'খরচ'} আগেই আছে: “${dp.name || '—'}”। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const d = { type, date: o.date, name: o.name, head: o.head, amt: o.amt, note: o.note, ts: t?.ts || Date.now() }; if (inn) d.phone = o.phone; else d.qty = o.qty; await D.set(`funds/${f.id}/tx`, t ? t.id : newId(), d); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
-    onDelete: t ? async () => { await D.del(`funds/${f.id}/tx`, t.id); toast('মুছে ফেলা হয়েছে'); } : null,
+    fields: v => [{ k: 'name', label: inn ? 'দাতার নাম' : 'সামান', type: 'text', req: true }, { k: 'date', label: 'তারিখ', type: 'date', req: true }, { k: 'head', label: 'বাবদ', type: 'select', options: cellOpts(f.heads || [], v.head, '— নেই —') }, { k: 'amt', label: 'টাকা', type: 'money', req: true, ph: '০' }, inn ? { k: 'phone', label: 'ফোন নাম্বার (ঐচ্ছিক)', type: 'tel' } : { k: 'qty', label: 'পরিমাণ (ঐচ্ছিক, লিখে)', type: 'text', ph: 'যেমন: ১ কার্টুন' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, photoField(attFund(f.id), t?.id, t?.att)],
+    onSave: async o => { const dp = (DB.ftx[f.id] || []).find(x => x.id !== t?.id && x.type === type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, type].join('|'); if (dp && warned !== dk) { warned = dk; throw new Error(`⚠ এই ফান্ডে একই তারিখে একই টাকার (${tk(+o.amt)}) ${inn ? 'কালেকশন' : 'খরচ'} আগেই আছে: “${dp.name || '—'}”। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const d = { type, date: o.date, name: o.name, head: o.head, amt: o.amt, note: o.note, ts: t?.ts || Date.now() }; if (inn) d.phone = o.phone; else d.qty = o.qty; const tid = t ? t.id : newId(); const at = await attSave(attFund(f.id), tid, o.photo, t?.att); if (at) d.att = 1; await D.set(`funds/${f.id}/tx`, tid, d); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
+    onDelete: t ? async () => { await D.del(`funds/${f.id}/tx`, t.id); if (t.att) { try { await D.del(attFund(f.id), t.id); } catch (e) {} } toast('মুছে ফেলা হয়েছে'); } : null,
   });
 }
 function fpersonForm(f, p) {
@@ -843,9 +850,9 @@ const TYL = { income: 'আয়', expense: 'ব্যয়', loan: 'ঋণ প
 function txRows() {
   return [['তারিখ', 'ধরন', 'শিরোনাম', 'খাত/ব্যক্তি', 'অ্যাকাউন্ট', 'টাকা', 'নোট'], ...allItems().sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts).map(i => [i.date, TYL[i.type] || i.type, i.title, i.cat || i.person || '', i.accs.map(accName).join(' → '), (i.sign < 0 ? -1 : 1) * i.amt, i.note || ''])];
 }
-function saveBin(name, mime, u8) {
+function saveBin(name, mime, u8, share) {
   let bin = ''; for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); const b64 = btoa(bin);
-  try { if (window.Android && window.Android.deliver && window.Android.deliver(name, mime, b64, 0)) return true; } catch (e) {}
+  try { if (window.Android && window.Android.deliver && window.Android.deliver(name, mime, b64, share ? 1 : 0)) return true; } catch (e) {}
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); return true;
 }
 function exportXlsx() {
@@ -920,6 +927,8 @@ $app.addEventListener('click', async e => {
       case 'rec': S.recOpen = !S.recOpen; return paint();
       case 'pf': { P[d.k] = d.k === 'fs' ? +d.v : d.v; return savePrefs(); }
       case 'pf-accent': P.accent = d.v; return savePrefs();
+      case 'mend-toggle': P.mend = P.mend === false; MEK = ''; savePrefs(); armMonthEnd(); toast(P.mend ? 'মাস শেষের নোটিফিকেশন চালু' : 'মাস শেষের নোটিফিকেশন বন্ধ'); return paint();
+      case 'msum-now': return showMonthSum(todayStr().slice(0, 7));
       case 'pf-clear': P[d.k] = ''; return savePrefs();
       case 'pf-logo': return document.getElementById('pf_logo').click();
       case 'pf-logo-clear': P.logo = ''; return savePrefs();
@@ -930,6 +939,7 @@ $app.addEventListener('click', async e => {
       case 'rall': S.rall = !S.rall; return paint();
       case 'calday': S.brng = 'custom'; S.bfrom = S.bto = d.d; S.bt = 'all'; S.q = ''; return go('#/book/all');
       case 'csv-xlsx': return exportXlsx();
+      case 'att-view': { toast('ছবি লোড হচ্ছে…', 1200); try { const r = await D.get(d.p, d.id); if (r && r.img) return viewPhoto(r.img); toast('ছবি পাওয়া যায়নি'); } catch (e) { toast('ছবি লোড হয়নি'); } return; }
       case 'audit': return auditAll();
       case 'f-unpaid': { const f = DB.funds.find(x => x.id === d.f); return f && unpaidList(f); }
       case 'frp': { const src = fundSrc(d.f); if (!src) return; const X = d.x === '1', gen = X ? rp.xlsxReport : rp.pdfReport, t = todayStr();
@@ -1111,9 +1121,52 @@ window.__INS = INS;
 setInterval(() => { if (document.hidden || Date.now() - INS.last < 5000 || INS.list.length < 2 || !document.querySelector('.insc')) return; if (document.getElementById('sheetRoot').classList.contains('open')) { INS.last = Date.now(); return; } insGo(1); }, 500);
 { let sx = 0, sy = 0, on = false; $app.addEventListener('touchstart', e => { on = !!e.target.closest('.insc'); if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
   $app.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { INS.swiped = Date.now(); insGo(dx < 0 ? 1 : -1); } }, { passive: true }); }
-const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll(), repCard: id => fundRepCard(id), shareText });
+const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll(), repCard: id => fundRepCard(id), shareText, photoField, attSave, attIc });
+// ---------- মাস শেষের সারাংশ ----------
+const mAdd = (m, n) => shiftMonth(m, n), lastDay = m => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
+function monthSumData(m) {
+  const s = sums(m), cats = {}; monthTx(m).filter(t => t.type === 'expense').forEach(t => { const c = t.cat || 'অন্যান্য'; cats[c] = (cats[c] || 0) + (+t.amt || 0); });
+  const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3), pm = mAdd(m, -1), ps = sums(pm), AF = allFunds();
+  return { m, s, net: monthNet(m), top, ps, pm, AF, neg: AF.filter(f => f.bal < 0), has: monthTx(m).length > 0 };
+}
+function monthSumText(d) {
+  const L = [`📅 ${monthLabel(d.m)} — মাসের সারাংশ`, '', `↗ আয়: ${tk(d.s.income)}`, `↘ ব্যয়: ${tk(d.s.expense)}`];
+  if (d.s.saving) L.push(`🐷 সঞ্চয়: ${tk(d.s.saving)}`); if (d.s.loan) L.push(`💳 ঋণ পরিশোধ: ${tk(d.s.loan)}`);
+  L.push(`💰 মাসের উদ্বৃত্ত: ${d.net < 0 ? '−' : ''}${tk(Math.abs(d.net))}`);
+  if (d.top.length) { L.push('', 'সবচেয়ে বেশি খরচ:'); d.top.forEach(([c, a]) => L.push(`• ${c}: ${tk(a)}`)); }
+  if (d.AF.length) { L.push('', 'ফান্ডের অবস্থা:'); d.AF.forEach(f => L.push(`• ${f.name}: ${f.bal < 0 ? '−' : ''}${tk(Math.abs(f.bal))}${f.bal < 0 ? ' (ঘাটতি)' : ''}`)); }
+  L.push('', '— আমার হিসাব'); return L.join('\n');
+}
+function showMonthSum(m) {
+  const d = monthSumData(m), diff = d.ps.expense > 0 ? Math.round((d.s.expense - d.ps.expense) / d.ps.expense * 100) : null;
+  const cmp = diff === null ? '' : `<p class="msc">গত মাসের (${monthLabel(d.pm)}) চেয়ে ব্যয় ${diff === 0 ? 'একই' : toBn(Math.abs(diff)) + '% ' + (diff > 0 ? '<b class="exp">বেশি</b>' : '<b class="inc">কম</b>')}</p>`;
+  const html = `<h3>📅 ${esc(monthLabel(m))} — মাসের সারাংশ</h3>
+  <div class="msg"><div class="msb inc"><small>↗ আয়</small><b>${tk(d.s.income)}</b></div><div class="msb exp"><small>↘ ব্যয়</small><b>${tk(d.s.expense)}</b></div></div>
+  <div class="msn ${d.net < 0 ? 'exp' : 'inc'}"><small>মাসের উদ্বৃত্ত</small><b>${d.net < 0 ? '−' : ''}${tk(Math.abs(d.net))}</b></div>${cmp}
+  ${d.has ? '' : '<p class="sub">এই মাসে কোনো হিসাব যোগ করা হয়নি।</p>'}
+  ${d.top.length ? `<h4 class="msh">সবচেয়ে বেশি খরচ</h4>${d.top.map(([c, a]) => `<div class="msr"><span>${esc(c)}</span><b>${tk(a)}</b></div>`).join('')}` : ''}
+  ${d.AF.length ? `<h4 class="msh">ফান্ডের অবস্থা</h4>${d.AF.map(f => `<div class="msr"><span>${esc(f.icon || '')} ${esc(f.name)}</span><b class="${f.bal < 0 ? 'exp' : ''}">${f.bal < 0 ? '−' : ''}${tk(Math.abs(f.bal))}</b></div>`).join('')}${d.neg.length ? `<p class="msc"><b class="exp">⚠️ ঘাটতি:</b> ${d.neg.map(f => esc(f.name)).join(', ')} — অন্য ফান্ড থেকে বিয়োগ করা হয়নি।</p>` : ''}` : ''}
+  <div class="row2" style="display:flex;gap:8px;margin-top:14px"><button class="btn gold" id="mssh" style="flex:1">💬 শেয়ার</button><button class="btn ghost" id="msx" style="flex:1">বন্ধ করুন</button></div>`;
+  openSheet(html, sh => { sh.querySelector('#msx').onclick = closeSheet; sh.querySelector('#mssh').onclick = () => shareText(`${monthLabel(m)} — মাসের সারাংশ`, monthSumText(d)); });
+}
+let MEK = '';
+function armMonthEnd() {
+  try { const A = window.Android; if (!A || typeof A.remind !== 'function' || !S.me || !S.loaded.tx) return;
+    if (P.mend === false) { if (MEK !== 'off') { MEK = 'off'; A.unremind('ah_monthend'); } return; }
+    const now = new Date(); let m = todayStr().slice(0, 7), t = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, lastDay(m), 20, 0, 0); if (t.getTime() <= now.getTime() + 60000) { m = mAdd(m, 1); t = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, lastDay(m), 20, 0, 0); }
+    const k = String(t.getTime()); if (MEK === k) return; MEK = k;
+    if (typeof A.setTone === 'function') A.setTone('ah_monthend', 'android.resource://bd.amarhishab.app/raw/ah_gentle');
+    A.remind('ah_monthend', '📅 মাস শেষ — হিসাবের সারাংশ', 'এই মাসের আয়, ব্যয় ও ফান্ডের অবস্থা এক নজরে দেখুন।', '#/msum', 0, k);
+  } catch (e) {}
+}
+function autoMonthSum() {
+  try { if (!S.me || S.intr) return; const td = todayStr(), cur = td.slice(0, 7); let m = '';
+    if (S.pms) { S.pms = 0; m = +td.slice(8) >= lastDay(cur) - 1 ? cur : mAdd(cur, -1); }
+    else if (P.mend !== false && +td.slice(8) <= 3) { const pm = mAdd(cur, -1); if ((localStorage.getItem('ah_msum_seen') || '') < pm && monthTx(pm).length) m = pm; }
+    if (!m) return; localStorage.setItem('ah_msum_seen', m); showMonthSum(m); } catch (e) {}
+}
 (async function boot() {
-  try { const g = window.Android && window.Android.pendingGo && window.Android.pendingGo(); if (g && /^#\/note\/[\w-]+$/.test(g)) S.pgo = g; else if (g === 'add:income' || g === 'add:expense') S.padd = g.slice(4); } catch (e) {}
+  try { const g = window.Android && window.Android.pendingGo && window.Android.pendingGo(); if (g === '#/msum') S.pms = 1; else if (g && /^#\/note\/[\w-]+$/.test(g)) S.pgo = g; else if (g === 'add:income' || g === 'add:expense') S.padd = g.slice(4); } catch (e) {}
   loadLocal(); applyPrefs(); applyTheme(curTheme()); applyUserFont();
   initLock({ intruder: v => { S.intr = !!v; try { document.querySelectorAll('.sheet,.sheetbg,.modal,.toast').forEach(e => e.remove()); } catch (e) {} render(); }, photo: () => P.logo || DEFAULT_LOGO, name: () => { const bnOnly = n => (/[\u0980-\u09FF]/.test(n || '') ? n : ''); try { return P.uname || bnOnly(S.me && S.me.name) || bnOnly(localStorage.getItem('ah_lastname')) || bnOnly(((JSON.parse(localStorage.getItem('ah_session_v1')) || {}).prof || {}).name); } catch (e) { return ''; } }, verify: pw => D.verify(pw) });
   const lat = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><polygon points='${starPoints(32, 32, 30, 19)}' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1'/></svg>`);

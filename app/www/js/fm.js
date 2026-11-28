@@ -23,7 +23,7 @@ const PERIODS = [['day', 'দৈনিক'], ['week', 'সাপ্তাহি�
 const BGS = { wifi: ['#e6f4f7', '#ffffff', '#fff4e0', '#eef2f7'], mosque: ['#eaf5ee', '#ffffff', '#f4efe3', '#e8f1f8'], madrasa: ['#efeefb', '#ffffff', '#fbf1e6', '#e8f6f4'] };
 
 export function install(c) {
-  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, shareText } = c;
+  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, shareText, photoField, attSave, attIc } = c;
   const FM = { ftx: [] }; KS.forEach(k => { FM[k] = { cfg: null, tx: [], acc: [], ppl: [] }; });
   const P = k => `users/${S.target}/fm_${k}_`;
   const FP = () => `users/${S.target}/ftx`;
@@ -89,12 +89,12 @@ export function install(c) {
   // ---------- ইউনিফায়েড আইটেম ----------
   function items(k) {
     const L = [];
-    FM[k].tx.forEach(t => { const i = catInfo(k, t.cat, t.type), p = t.who && person(k, t.who); L.push({ k: 'tx', id: t.id, date: t.date, ts: t.ts || 0, amt: +t.amt || 0, type: t.type, cat: t.cat || '', who: p ? p.name : '', note: t.note || '', title: p ? p.name : t.cat || (t.type === 'in' ? 'জমা' : 'খরচ'), sub: [p ? t.cat : '', FM[k].acc.length > 1 || true ? (accAll(k).find(a => a.id === accId(k, t.acc)) || {}).name : '', t.for ? 'মাস: ' + monthLabel(t.for) : '', t.note].filter(Boolean), e: i.e, c: i.c, accId: accId(k, t.acc) }); });
+    FM[k].tx.forEach(t => { const i = catInfo(k, t.cat, t.type), p = t.who && person(k, t.who); L.push({ k: 'tx', att: t.att ? 1 : 0, id: t.id, date: t.date, ts: t.ts || 0, amt: +t.amt || 0, type: t.type, cat: t.cat || '', who: p ? p.name : '', note: t.note || '', title: p ? p.name : t.cat || (t.type === 'in' ? 'জমা' : 'খরচ'), sub: [p ? t.cat : '', FM[k].acc.length > 1 || true ? (accAll(k).find(a => a.id === accId(k, t.acc)) || {}).name : '', t.for ? 'মাস: ' + monthLabel(t.for) : '', t.note].filter(Boolean), e: i.e, c: i.c, accId: accId(k, t.acc) }); });
     FM.ftx.forEach(x => { const [fa, fi] = epAcc(x.from), [ta, ti] = epAcc(x.to); if (fa !== k && ta !== k) return; const incoming = ta === k && fa !== k ? 1 : fa === k && ta !== k ? -1 : 0; L.push({ k: 'ft', id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, type: 'xf', cat: '', who: '', note: x.note || '', title: epName(x.from) + ' → ' + epName(x.to), sub: ['ট্রান্সফার', x.note].filter(Boolean), e: '🔁', c: '#2f6fd6', sign: incoming, accId: '' }); });
     return L;
   }
   const epName = ep => { const [a, id] = epAcc(ep); if (a === 'p') { const l = c.persAccs(); const x = l.find(y => y.id === id); return '👤 ' + (x ? x.name : 'ব্যক্তিগত'); } if (KINDS[a]) { const x = accAll(a).find(y => y.id === id); return cfg(a).e + ' ' + (x ? x.name : cfg(a).name); } return ep; };
-  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
+  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(P(k) + 'att', it.id, it) : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
   const empty = (t, k) => `<div class="empty2"><b>${t}</b>${k ? `<div class="eb"><button class="a" data-act="fm-new" data-k="${k}" data-t="in">＋ জমা যোগ করুন</button><button class="b" data-act="fm-new" data-k="${k}" data-t="out">− খরচ যোগ করুন</button></div>` : ''}</div>`;
 
   // ---------- মূল ভিউ ----------
@@ -241,9 +241,10 @@ export function install(c) {
         { k: 'cat', label: v.type === 'in' ? 'খাত (কোথা থেকে)' : 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, v.type, v.cat)] },
         { k: 'who', label: KINDS[k].per.split('/')[0] + ' (ঐচ্ছিক)', type: 'select', options: [{ v: '', l: '—' }, ...FM[k].ppl.filter(p => p.active !== false || p.id === v.who).map(p => ({ v: p.id, l: p.name }))], adv: true },
         ...(v.type === 'in' ? [{ k: 'for', label: 'যে মাসের জন্য (মাসিক হিসাবে)', type: 'select', options: monOpts(), adv: true }] : []),
+        photoField(P(k) + 'att', t?.id, t?.att),
         { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text', adv: true }, { k: 'date', label: 'তারিখ', type: 'datep', req: true, adv: true }, { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(k, base?.acc), adv: true }],
-      onSave: async o => { const dp = FM[k].tx.find(x => x.id !== t?.id && x.type === o.type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, o.type].join('|'); if (dp && warned !== dk) { warned = dk; const w = dp.who && person(k, dp.who); throw new Error(`⚠ একই তারিখে একই টাকার (${tk(+o.amt)}) ${o.type === 'in' ? 'জমা' : 'খরচ'} আগেই আছে${w ? ': “' + w.name + '”' : dp.cat ? ': ' + dp.cat : ''}। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } await D.set(P(k) + 'tx', t ? t.id : newId(), { type: o.type, amt: o.amt, date: o.date, cat: o.cat || '', who: o.who || '', for: o.type === 'in' ? (o.for || (o.who ? o.date.slice(0, 7) : '')) : '', note: o.note, acc: accId(k, o.acc), ts: t?.ts || Date.now() }); S.month = o.date.slice(0, 7); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
-      onDelete: t ? async () => { await D.del(P(k) + 'tx', t.id); toast('মুছে ফেলা হয়েছে'); } : null });
+      onSave: async o => { const dp = FM[k].tx.find(x => x.id !== t?.id && x.type === o.type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, o.type].join('|'); if (dp && warned !== dk) { warned = dk; const w = dp.who && person(k, dp.who); throw new Error(`⚠ একই তারিখে একই টাকার (${tk(+o.amt)}) ${o.type === 'in' ? 'জমা' : 'খরচ'} আগেই আছে${w ? ': “' + w.name + '”' : dp.cat ? ': ' + dp.cat : ''}। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const tid = t ? t.id : newId(), at = await attSave(P(k) + 'att', tid, o.photo, t?.att); const rec = { type: o.type, amt: o.amt, date: o.date, cat: o.cat || '', who: o.who || '', for: o.type === 'in' ? (o.for || (o.who ? o.date.slice(0, 7) : '')) : '', note: o.note, acc: accId(k, o.acc), ts: t?.ts || Date.now() }; if (at) rec.att = 1; await D.set(P(k) + 'tx', tid, rec); S.month = o.date.slice(0, 7); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
+      onDelete: t ? async () => { await D.del(P(k) + 'tx', t.id); if (t.att) { try { await D.del(P(k) + 'att', t.id); } catch (e) {} } toast('মুছে ফেলা হয়েছে'); } : null });
   }
   function personForm(k, p) {
     const cf = cfg(k), K = KINDS[k], has = f => cf.fields.includes(f);

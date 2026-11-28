@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true;globalThis.__calls=[];window.Android={remind:(...a)=>{__calls.push(['remind',...a]);return true},unremind:id=>__calls.push(['un',id]),setTone:(...a)=>__calls.push(['tone',...a]),ready(){},pendingGo:()=>'#/msum',widgetSet(){}}});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;const d=new Date().toISOString().slice(0,7)+'-02';L.docs['users/'+u+'/tx']={a:{type:'income',date:d,amt:5000,cat:'বেতন',ts:1},b:{type:'expense',date:d,amt:1200,cat:'খাবার',ts:2},c:{type:'expense',date:d,amt:300,cat:'যাতায়াত',ts:3}};L.docs['funds']={f1:{name:'মসজিদ',icon:'🕌',heads:['জেনারেল'],groups:[],createdBy:u,createdAt:1,members:{[u]:{r:'editor',n:'T',u:'tuser'}},memberIds:[u]}};L.docs['funds/f1/tx']={t:{type:'out',date:d,head:'জেনারেল',name:'x',amt:900,ts:1}};localStorage.setItem(k,JSON.stringify(L))});
+await p.reload();await w(4500);
+const c=await p.evaluate(()=>__calls);console.log(JSON.stringify(c));
+T('remind armed for #/msum',c.some(x=>x[0]==='remind'&&x[1]==='ah_monthend'&&x[4]==='#/msum'));
+const ms=+c.find(x=>x[0]==='remind')[6];const dt=new Date(ms);T('fires at 20:00 on last day',dt.getHours()===20&&new Date(ms+864e5).getDate()===1);
+T('sheet auto-opened from notification',await p.locator('.msg').count()===1);
+await p.click('#msx');await w(300);await p.goto(p.url().split('#')[0]+'#/settings');await w(800);await p.click('[data-act=sg][data-g=acct]');await w(300);await p.click('[data-act=msum-now]');await w(500);const tx=await p.locator('#sheetRoot').innerText();console.log(tx.replace(/\n/g,'|'));
+T('shows income/expense/top cat/fund deficit',tx.includes('৫,০০০')&&tx.includes('খাবার')&&tx.includes('মসজিদ')&&tx.includes('ঘাটতি'));
+await p.screenshot({path:'/tmp/ms.png'});await p.click('#msx');await w(300);
+await p.click('[data-act=mend-toggle]');await w(400);T('toggle off unreminds',(await p.evaluate(()=>__calls)).some(x=>x[0]==='un'&&x[1]==='ah_monthend'));
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

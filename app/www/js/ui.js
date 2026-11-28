@@ -16,6 +16,7 @@ function fieldHtml(f, v) {
   const val = v[f.k] ?? ''; const id = 'f_' + f.k; const lab = f.label ? `<label for="${id}">${esc(f.label)}</label>` : '';
   if (f.type === 'cats') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="cgrid" data-cats>${f.options.filter(o => o.v !== '').map(o => `<button type="button" class="cg${o.v === val ? ' on' : ''}" data-cv="${esc(o.v)}"><span class="cic" style="background:${o.c || hue(o.v)}">${esc(o.e || [...String(o.l).trim()][0] || '•')}</span><span>${esc(o.l)}</span></button>`).join('')}</div>`;
   if (f.type === 'datep') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${esc(dateText(val))}</b><em>পরিবর্তন</em></button>`;
+  if (f.type === 'photo') return `<div class="phf">${lab || '<label>বিলের ছবি</label>'}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
   if (f.type === 'fill') return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map(e => `<button type="button" data-e="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;
   if (f.type === 'swatch') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map(c => `<button type="button" data-c="${c}" class="${c === val ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc" title="নিজের পছন্দের রং">🎨<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : '#ff5a1f'}"></label></div>`;
   if (f.type === 'money' && f.big) return `<div class="amtf"><span>৳</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || '০')}" value="${esc(val)}" aria-label="${esc(f.label || '')}"></div>`;
@@ -37,6 +38,7 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
     sh.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = collect(sh, fs); cur[g.dataset.seg] = b.dataset.v; draw(sh); });
     sh.querySelectorAll('[data-cats]').forEach(g => g.onclick = e => { const b = e.target.closest('.cg'); if (!b) return; const inp = g.previousElementSibling; const was = b.classList.contains('on'); g.querySelectorAll('.cg').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); inp.value = was ? '' : b.dataset.cv; });
     sh.querySelectorAll('[data-datep]').forEach(b => b.onclick = () => { const inp = sh.querySelector('#' + b.dataset.datep); pickDate(inp.value || todayStr(), v => { inp.value = v; b.querySelector('b').textContent = dateText(v); }); });
+    sh.querySelectorAll('[data-photo]').forEach(box => initPhoto(box, sh.querySelector('#' + box.dataset.photo), fs.find(x => 'f_' + x.k === box.dataset.photo)));
     sh.querySelectorAll('[data-fill]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = sh.querySelector('#f_' + g.dataset.fill); if (t) { t.value = b.dataset.e; t.dispatchEvent(new Event('input')); } });
     sh.querySelectorAll('[data-sw]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); g.previousElementSibling.value = b.dataset.c; });
     sh.querySelectorAll('[data-sw] .swc input').forEach(i => i.oninput = () => { const g = i.closest('[data-sw]'); g.querySelectorAll('button').forEach(x => x.classList.remove('on')); g.previousElementSibling.value = i.value; });
@@ -57,6 +59,17 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
   };
   openSheet('', sh => draw(sh));
 }
+// ---------- বিলের ছবি ----------
+export function compressImage(file, edge = 1280) { return new Promise((res, rej) => { const url = URL.createObjectURL(file), im = new Image(); im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('ছবিটি পড়া যায়নি')); }; im.onload = () => { URL.revokeObjectURL(url); let w = im.naturalWidth, h = im.naturalHeight, sc = Math.min(1, edge / Math.max(w, h)), out = ''; for (let i = 0; i < 5; i++) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc)); const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); out = cv.toDataURL('image/jpeg', i < 2 ? .72 : .6); if (out.length < 420000) break; sc *= .78; } out.length < 700000 ? res(out) : rej(new Error('ছবিটি অনেক বড়')); }; im.src = url; }); }
+export function viewPhoto(src, title = 'বিলের ছবি') { openSheet(`<h3>📎 ${esc(title)}</h3><img class="phbig" src="${src}" alt=""><button class="btn ghost wide" id="phx">বন্ধ করুন</button>`, sh => { sh.querySelector('#phx').onclick = closeSheet; }); }
+function initPhoto(box, inp, f) {
+  const pick = cap => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cap) i.setAttribute('capture', 'environment'); i.onchange = async () => { const fl = i.files && i.files[0]; if (!fl) return; box.innerHTML = '<div class="phl">ছবি প্রস্তুত হচ্ছে…</div>'; try { inp.value = await compressImage(fl); } catch (e) { toast(e.message); } render(); }; i.click(); };
+  const render = async () => { const v = inp.value; let src = '';
+    if (v.startsWith('data:')) src = v; else if (v === '' && box.dataset.has === '1' && f && f.load) { box.innerHTML = '<div class="phl">ছবি লোড হচ্ছে…</div>'; try { src = await f.load(); } catch (e) {} if (!src) box.dataset.has = '0'; }
+    box.innerHTML = src ? `<img class="phi" src="${src}" alt=""><div class="phb"><button type="button" data-ph="gal">🖼 বদলান</button><button type="button" data-ph="del">🗑 সরান</button></div>` : `<div class="phb"><button type="button" data-ph="cam">📷 ছবি তুলুন</button><button type="button" data-ph="gal">🖼 গ্যালারি থেকে</button></div>`;
+    const im = box.querySelector('img'); if (im) im.onclick = () => viewPhoto(src);
+    box.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const a = b.dataset.ph; if (a === 'del') { inp.value = '__del'; box.dataset.has = '0'; render(); } else pick(a === 'cam'); }); };
+  render(); }
 export function confirmSheet(msg, ok = 'হ্যাঁ', danger = false) {
   return new Promise(res => {
     openSheet(`<h3>নিশ্চিত করুন</h3><p class="msg">${esc(msg)}</p><button class="btn ${danger ? 'danger-fill' : 'pri'}" data-ok>${esc(ok)}</button><button class="btn ghost" data-no>বাতিল</button>`, sh => {

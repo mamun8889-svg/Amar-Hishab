@@ -1,5 +1,5 @@
-import re,subprocess
-S='/tmp/claude-0/-home-claude/62b2875e-3675-586f-8357-42a4b5062fa0/scratchpad/ah/'
+import re,subprocess,os
+S=os.path.dirname(os.path.abspath(__file__))+'/'; os.makedirs(S+'bundle',exist_ok=True)
 subprocess.run(['/opt/npm-tools/node_modules/esbuild/bin/esbuild',S+'www/js/app.js','--bundle','--format=iife','--outfile='+S+'bundle/app.bundle.js','--log-level=warning'],check=True)
 h=open(S+'www/index.html').read();css=open(S+'www/css/app.css').read();js=open(S+'bundle/app.bundle.js').read().replace('</script>','<\\/script>')
 h=h.replace('<link rel="stylesheet" href="css/app.css">','<style>'+css+'</style>')

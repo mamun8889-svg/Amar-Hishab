@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+// make a jpeg
+const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');x.fillStyle='#4a8';x.fillRect(0,0,1600,1200);x.fillStyle='#fff';x.font='80px sans-serif';x.fillText('BILL',200,300);return c.toDataURL('image/png').split(',')[1]});
+const buf=Buffer.from(png,'base64');
+await p.click('[data-act=quick]');await w(500);
+const body=await p.locator('#sheetRoot').innerText();console.log(body.slice(0,200).replace(/\n/g,'|'));
+T('photo field visible',await p.locator('[data-photo]').count()===1);
+await p.locator('#sheetRoot input[inputmode=decimal], #sheetRoot input[type=text]').first().fill('120').catch(()=>{});
+const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-ph=gal]')]);await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:buf});await w(800);
+T('preview shown',await p.locator('.phi').count()===1);
+const len=await p.evaluate(()=>document.querySelector('input[type=hidden][id^=f_photo]').value.length);T('compressed <420k',len>1000&&len<420000);
+await p.screenshot({path:'/tmp/ph1.png'});
+await p.click('#sheetRoot button:has-text("সংরক্ষণ")');await w(900);
+const st=await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u=L.session;const tx=L.docs['users/'+u+'/tx']||{};const at=L.docs['users/'+u+'/att']||{};return {tx:Object.values(tx).map(t=>t.att),at:Object.keys(at).length,keys:Object.keys(L.docs).filter(k=>k.includes('/tx'))}});
+console.log(JSON.stringify(st));
+T('tx saved with att=1',st.tx.length===1&&st.tx[0]===1);T('att doc saved',st.at===1);
+console.log((await p.locator('.row').count())+' rows; url '+p.url()+' ; '+(await p.locator('body').innerText()).slice(0,300).replace(/\n/g,'|'));await p.goto(p.url().split('#')[0]+'#/book');await w(800);console.log((await p.locator('.row').count())+' rows list');T('📎 on row',await p.locator('.atic').count()>=1);
+await p.locator('.atic').first().click();await w(600);T('viewer opens',await p.locator('.phbig').count()===1);
+await p.click('#phx');await w(400);
+T('no errors',errs.length===0);if(errs.length)console.log(errs);
+console.log(pass+' pass '+fail+' fail');await b.close();})();

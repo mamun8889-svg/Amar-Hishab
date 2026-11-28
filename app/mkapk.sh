@@ -15,5 +15,5 @@ PY
 java -jar $SH/uber.jar -a un.apk --allowResign -o sg >/dev/null 2>&1
 cp $(ls sg/*.apk|head -1) /home/claude/Amar-Hishab-v$2.apk
 (cd www && rm -f /home/claude/Amar-Hishab-www.zip && zip -qr /home/claude/Amar-Hishab-www.zip .)
-B=/home/claude/amar-hishab-backup; rm -rf $B/www; cp -r www $B/www; mkdir -p $B/apk $B/tools; cp /home/claude/Amar-Hishab-v$2.apk $B/apk/; cp mkapk.sh build.py t3.cjs t4.cjs t5.cjs t6.cjs $B/tools/ 2>/dev/null
+B=/home/claude/amar-hishab-backup; mkdir -p $B/apk $B/tools; rm -rf $B/www; cp -r www $B/www; cp /home/claude/Amar-Hishab-v$2.apk $B/apk/; cp mkapk.sh build.py t3.cjs t4.cjs t5.cjs t6.cjs $B/tools/ 2>/dev/null
 ls -la /home/claude/Amar-Hishab-v$2.apk

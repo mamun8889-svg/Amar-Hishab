@@ -59,6 +59,14 @@ export function install(c) {
     if (typeof A.pickTone === 'function') it.push({ l: (cur === 'custom' ? '✓ ' : '') + '🎵 ফোনের সাউন্ড/রিংটোন থেকে বেছে নিন…' + (cur === 'custom' && n.tone.name ? ' (' + n.tone.name + ')' : ''), f: () => {
       window.__tonePicked = (uri, name) => { window.__tonePicked = null; if (!uri) return save(n, { tone: { k: 'default' } }).then(() => toast('ডিফল্ট রিংটোন')); save(n, { tone: { k: 'custom', uri, name: name || 'নিজের বাছাই' } }).then(() => toast('রিংটোন: ' + (name || 'নিজের বাছাই'))); };
       try { A.pickTone(n.tone && n.tone.k === 'custom' ? n.tone.uri || '' : ''); } catch (e) { toast('রিংটোন বাছাই খোলা যায়নি'); } } });
+    if (typeof A.saveTone === 'function') it.push({ l: '📁 নিজের অডিও ফাইল (MP3 ইত্যাদি) থেকে বেছে নিন', f: () => {
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'audio/*';
+      i.onchange = () => { const fl = i.files && i.files[0]; if (!fl) return; if (fl.size > 4e6) return toast('ফাইলটি ৪ MB-এর বেশি — ছোট অডিও বা ছোট করে কাটা ফাইল নিন');
+        const r = new FileReader(); r.onload = () => { let uri = ''; try { uri = A.saveTone(fl.name.replace(/[^\w.\-\u0980-\u09FF ]/g, '_'), fl.type || 'audio/mpeg', String(r.result).split(',')[1] || ''); } catch (e) {}
+          if (!uri) return toast('ফাইলটি ফোনে সংরক্ষণ করা যায়নি');
+          const nm = fl.name.replace(/\.[^.]+$/, '').replace(/['"\\]/g, ' ').slice(0, 40); save(n, { tone: { k: 'custom', uri, name: nm } }).then(() => toast('রিংটোন: ' + nm + ' — নোটের ⋮ মেনু থেকে “পরীক্ষা” করে দেখুন')); };
+        r.onerror = () => toast('ফাইল পড়া যায়নি'); r.readAsDataURL(fl); };
+      i.click(); } });
     menuSheet('🎵 অ্যালার্মের রিংটোন', it);
   }
   function sync() {
