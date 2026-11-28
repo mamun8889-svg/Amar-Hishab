@@ -568,3 +568,11 @@ button.slink span.sw{display:block!important}
 .slist{border:1px solid var(--line);border-radius:14px;overflow:hidden}.slist .srow{padding:8px 10px}.srow button.vis{background:var(--chip)}.srow button.vis.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
 .sgb .seg{margin:4px 0}
 .cchip .minibtn{display:grid;place-items:center;line-height:1;font-size:15px}
+
+/* v5.3 স্মার্ট সহায়ক */
+.smrow{display:flex;gap:8px;margin:8px 0}.smrow input{flex:1}.smrow .mini{width:46px}
+.smk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px}.smk>div{padding:12px;border-radius:14px;background:var(--chip)}.smk small{display:block;font-size:12px;color:var(--mut)}.smk b{font-size:20px}.smk.bad>div:last-child b{color:var(--exp)}.smk.ok>div:last-child b{color:var(--inc)}
+.smch{width:100%;height:auto;display:block}.smleg{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:2px 0 4px}.smleg i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--acc)}.smleg i.l2{opacity:.3;height:10px}
+.sma{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.sma:last-child{border:0}.sma span{font-size:20px}.sma small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.sma.s2 b{color:var(--exp)}
+.smem{padding:12px;border-radius:12px;background:var(--chip);color:var(--mut);font-size:13.5px;line-height:1.5}.smg{padding:10px 0;border-bottom:1px solid var(--line)}.smg:last-child{border:0}.smg small{display:block;color:var(--mut)}.smg p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+.smsum p{margin:6px 0;font-size:14.5px;line-height:1.5}

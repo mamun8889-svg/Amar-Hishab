@@ -8,6 +8,7 @@ import { xlsx } from './xlsx.js';
 import { install as installFm, KINDS as FMK } from './fm.js';
 import { install as installNt } from './notes.js';
 import { install as installPl } from './plan.js';
+import { install as installSm } from './smart.js';
 import { install as installRp } from './report.js';
 import { buildInsights, detailHtml } from './insight.js';
 import { P, DASH, ACCENTS, DEF, setPrefs, loadLocal, saveLocal, applyPrefs, appName, logo, brandHtml, normalize } from './prefs.js';
@@ -166,7 +167,7 @@ function render() {
   if (!S.me) return renderAuth();
   if (S.intr) return renderIntruder();
   const sy = scrollY, r = route(); let body = '';
-  try { body = r.name === 'book' ? viewBook(r) : r.name === 'funds' ? viewFunds() : r.name === 'fund' ? viewFund(r) : r.name === 'loans' ? viewLoans() : r.name === 'loan' ? viewLoan(r) : r.name === 'budget' ? pl.viewPlan() : r.name === 'search' ? viewSearch() : r.name === 'notes' ? nt.viewNotes() : r.name === 'note' ? nt.viewNote(r) : r.name === 'cats' ? viewCats() : r.name === 'accounts' ? viewAccounts() : r.name === 'reports' ? viewReports() : r.name === 'fm' ? fm.view(r) : r.name === 'custom' ? viewCustom() : r.name === 'settings' || r.name === 'me' ? viewSettings() : r.name === 'admin' && isSuper() ? viewAdmin() : viewHome(); }
+  try { body = r.name === 'book' ? viewBook(r) : r.name === 'funds' ? viewFunds() : r.name === 'fund' ? viewFund(r) : r.name === 'loans' ? viewLoans() : r.name === 'loan' ? viewLoan(r) : r.name === 'budget' ? pl.viewPlan() : r.name === 'smart' ? sm.view() : r.name === 'search' ? viewSearch() : r.name === 'notes' ? nt.viewNotes() : r.name === 'note' ? nt.viewNote(r) : r.name === 'cats' ? viewCats() : r.name === 'accounts' ? viewAccounts() : r.name === 'reports' ? viewReports() : r.name === 'fm' ? fm.view(r) : r.name === 'custom' ? viewCustom() : r.name === 'settings' || r.name === 'me' ? viewSettings() : r.name === 'admin' && isSuper() ? viewAdmin() : viewHome(); }
   catch (e) { console.error(e); (S.errs ||= []).push(String(e.stack || e).slice(0, 300)); body = `<div class="empty"><b>কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।</b><a class="btn pri" href="#/home">হোমে যান</a></div>`; }
   $app.innerHTML = shell(r, body);
   scrollTo(0, sy); nt.afterRender(); fitIns();
@@ -218,7 +219,7 @@ function shell(r, body) {
   const fnd = r.name === 'fund' ? DB.funds.find(x => x.id === r.a) : null;
   const lp = r.name === 'loan' ? DB.people.find(x => x.id === r.a) : null;
   const fk = r.name === 'fm' ? fm.cfg(r.a) : null;
-  const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', search: 'খুঁজুন', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
+  const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', search: 'খুঁজুন', smart: 'স্মার্ট সহায়ক', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
   const back = r.name === 'fm' ? (r.b === 'person' ? `#/fm/${r.a}/ppl` : '#/home') : r.name === 'custom' ? '#/settings' : r.name === 'fund' ? '#/funds' : r.name === 'loan' ? '#/loans' : r.name === 'note' ? '#/notes' : r.name === 'admin' || r.name === 'funds' || r.name === 'cats' ? '#/settings' : '#/home';
   const left = r.name === 'home' ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace('·', '•'))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="ফিরে যান">${I.back}</a><span class="ttl">${esc(title)}</span>`;
   const dm = (h, ic, l, on) => `<a class="dm${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
@@ -231,7 +232,7 @@ function shell(r, body) {
   ${bar ? `<div class="actbar">${bar}</div>` : ''}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="মেনু"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
+  ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/smart', I.rep, '✨ স্মার্ট সহায়ক', n === 'smart')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
   <div class="dsep"></div>${fm.KS.map(k => { const c = fm.cfg(k); return dm('#/fm/' + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === 'fm' && r.a === k); }).join('')}<div class="dsep"></div>${dm('#/settings', I.cog, '⚙️ সেটিংস', ['settings', 'me', 'cats', 'funds', 'fund', 'admin', 'custom'].includes(n))}</aside>`;
 }
 function fabOK(r) {
@@ -738,7 +739,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "5.1";
+const VER = "5.3";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -787,7 +788,7 @@ function txForm(t, defType, pre) {
   const base = t || pre; const rem = a => { try { localStorage.setItem('ah_lastacc', a); } catch (e) {} };
   formSheet({
     title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', advOpen: !!t,
-    values: base ? { ...base, acc: accId(base.acc), date: pre ? todayStr() : base.date, noIns: base.noIns ? '1' : '', recur: base.recur ? (base.noIns ? 'mx' : 'm') : '' } : { type: defType || 'expense', date: defDate(), item: '', amt: '', cat: '', note: '', acc: defAcc() },
+    values: base ? { ...base, acc: accId(base.acc), date: pre ? (pre.date || todayStr()) : base.date, noIns: base.noIns ? '1' : '', recur: base.recur ? (base.noIns ? 'mx' : 'm') : '' } : { type: defType || 'expense', date: defDate(), item: '', amt: '', cat: '', note: '', acc: defAcc() },
     fields: v => { const ty = v.type, hasCat = ty === 'income' || ty === 'expense'; const f = [{ k: 'type', type: 'seg', options: Object.entries(TYPE_L).map(([k, l]) => ({ v: k, l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }];
       if (hasCat) f.push({ k: 'cat', label: ty === 'income' ? 'ধরন' : 'খাত', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(ty, v.cat)] });
       if (ty === 'income' || ty === 'expense') f.push(photoField(attPersonal(), t?.id, t?.att));
@@ -985,6 +986,7 @@ $app.addEventListener('click', async e => {
       case 'rec': S.recOpen = !S.recOpen; return paint();
       case 'pf': { P[d.k] = d.k === 'fs' ? +d.v : d.v; return savePrefs(); }
       case 'pf-accent': P.accent = d.v; return savePrefs();
+      case 'sm-go': case 'sm-mic': return sm.onAct(a);
       case 'mend-toggle': P.mend = P.mend === false; MEK = ''; savePrefs(); armMonthEnd(); toast(P.mend ? 'মাস শেষের নোটিফিকেশন চালু' : 'মাস শেষের নোটিফিকেশন বন্ধ'); return paint();
       case 'msum-now': return showMonthSum(todayStr().slice(0, 7));
       case 'pf-clear': P[d.k] = ''; return savePrefs();
@@ -1141,6 +1143,7 @@ async function onUser(u) {
 }
 const nt = installNt({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === 'home', txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
 const pl = installPl({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
+const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, totalBal, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
 const rp = installRp({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
 // ---------- স্মার্ট ইনসাইট কার্ড ----------
 const INS = { list: [], state: 'few', i: 0, pause: 0, swiped: 0, last: Date.now() };

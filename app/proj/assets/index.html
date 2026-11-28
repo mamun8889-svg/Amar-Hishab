@@ -579,6 +579,14 @@ button.slink span.sw{display:block!important}
 .slist{border:1px solid var(--line);border-radius:14px;overflow:hidden}.slist .srow{padding:8px 10px}.srow button.vis{background:var(--chip)}.srow button.vis.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit}
 .sgb .seg{margin:4px 0}
 .cchip .minibtn{display:grid;place-items:center;line-height:1;font-size:15px}
+
+/* v5.3 স্মার্ট সহায়ক */
+.smrow{display:flex;gap:8px;margin:8px 0}.smrow input{flex:1}.smrow .mini{width:46px}
+.smk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px}.smk>div{padding:12px;border-radius:14px;background:var(--chip)}.smk small{display:block;font-size:12px;color:var(--mut)}.smk b{font-size:20px}.smk.bad>div:last-child b{color:var(--exp)}.smk.ok>div:last-child b{color:var(--inc)}
+.smch{width:100%;height:auto;display:block}.smleg{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:2px 0 4px}.smleg i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--acc)}.smleg i.l2{opacity:.3;height:10px}
+.sma{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.sma:last-child{border:0}.sma span{font-size:20px}.sma small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.sma.s2 b{color:var(--exp)}
+.smem{padding:12px;border-radius:12px;background:var(--chip);color:var(--mut);font-size:13.5px;line-height:1.5}.smg{padding:10px 0;border-bottom:1px solid var(--line)}.smg:last-child{border:0}.smg small{display:block;color:var(--mut)}.smg p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+.smsum p{margin:6px 0;font-size:14.5px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -3834,6 +3842,245 @@ button.slink span.sw{display:block!important}
     return { viewPlan, homeDue, onAct, insightData, bud, goals };
   }
 
+  // www/js/smart.js
+  function install4(c) {
+    const { DB: DB2, esc: esc2, tk: tk2, toBn: toBn2, todayStr: todayStr2, shiftMonth: shiftMonth2, monthLabel: monthLabel2, sums: sums2, monthTx: monthTx2, totalBal: totalBal2, pl: pl2, catList: catList2, txForm: txForm2, toast: toast2 } = c;
+    const mean = (a) => a.length ? a.reduce((x2, y) => x2 + y, 0) / a.length : 0, med = (a) => {
+      if (!a.length) return 0;
+      const s = [...a].sort((x2, y) => x2 - y), h = s.length >> 1;
+      return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+    };
+    const hist = () => {
+      const cur = todayStr2().slice(0, 7), r = [];
+      for (let i = 1; i <= 3; i++) {
+        const m = shiftMonth2(cur, -i);
+        if (monthTx2(m).some((t) => t.type === "income" || t.type === "expense")) r.push(m);
+      }
+      return r;
+    };
+    const dIn = (d, n) => {
+      const x2 = /* @__PURE__ */ new Date(d + "T12:00:00");
+      x2.setDate(x2.getDate() + n);
+      return x2.getFullYear() + "-" + String(x2.getMonth() + 1).padStart(2, "0") + "-" + String(x2.getDate()).padStart(2, "0");
+    };
+    function forecast() {
+      const H = hist();
+      if (!H.length) return null;
+      const n = H.length, cur = todayStr2().slice(0, 7), td = todayStr2();
+      const inc = Array(32).fill(0), out = Array(32).fill(0);
+      let aI = 0, aE = 0;
+      H.forEach((m) => {
+        const s = sums2(m);
+        aI += s.income / n;
+        aE += s.expense / n;
+        monthTx2(m).forEach((t) => {
+          const d = +t.date.slice(8);
+          if (t.type === "income") inc[d] += (+t.amt || 0) / n;
+          else if (t.type === "loan" || t.type === "saving") out[d] += (+t.amt || 0) / n;
+        });
+      });
+      const tpl = /* @__PURE__ */ new Map();
+      DB2.tx.forEach((x2) => {
+        if (x2.type === "expense" && x2.recur === "month" && x2.date && !x2.dateUnknown) {
+          const k = (x2.item || x2.cat || "") + "|" + +x2.amt, p = tpl.get(k);
+          if (!p || x2.date > p.date) tpl.set(k, x2);
+        }
+      });
+      const rec = Array(32).fill(0);
+      let fx = 0;
+      tpl.forEach((x2) => {
+        rec[Math.min(31, +x2.date.slice(8))] += +x2.amt || 0;
+        fx += +x2.amt || 0;
+      });
+      const varD = Math.max(0, aE - fx) / 30, got = monthTx2(cur).filter((t) => t.type === "income").reduce((a, t) => a + (+t.amt || 0), 0), f0 = aI > 0 ? Math.min(1, Math.max(0, (aI - got) / aI)) : 1;
+      const run = (im, em) => {
+        let b = totalBal2();
+        const pts = [b];
+        for (let i = 1; i <= 30; i++) {
+          const d = dIn(td, i), dom = +d.slice(8), f = d.slice(0, 7) === cur ? f0 : 1;
+          b += inc[dom] * im * f - out[dom] - rec[dom] - varD * em;
+          pts.push(b);
+        }
+        return pts;
+      };
+      const mid = run(1, 1), low = run(0.85, 1.2), high = run(1.05, 0.9);
+      let minI = 0;
+      mid.forEach((v, i) => {
+        if (v < mid[minI]) minI = i;
+      });
+      let negI = low.findIndex((v) => v < 0);
+      return { H, mid, low, high, now: mid[0], end: mid[30], minI, min: mid[minI], negI, aI, aE, td };
+    }
+    function chart(F) {
+      const W = 340, Hh = 130, P2 = 6, all = [...F.low, ...F.high, 0], mx = Math.max(...all), mn = Math.min(...all), sp = mx - mn || 1, X = (i) => P2 + i * (W - 2 * P2) / 30, Y = (v) => P2 + (mx - v) * (Hh - 2 * P2) / sp;
+      const line = (a) => a.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" "), band = F.high.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(" ") + F.low.map((v, i) => "L" + X(30 - i).toFixed(1) + " " + Y(F.low[30 - i]).toFixed(1)).join(" ") + "Z";
+      return `<svg viewBox="0 0 ${W} ${Hh}" class="smch" role="img" aria-label="\u09E9\u09E6 \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8"><path d="${band}" fill="var(--acc)" opacity=".16"/><line x1="${P2}" x2="${W - P2}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--exp)" stroke-dasharray="4 3" opacity=".7"/><path d="${line(F.mid)}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    }
+    function anomalies() {
+      const H = hist(), td = todayStr2(), cur = td.slice(0, 7), res = [], dim = new Date(+cur.slice(0, 4), +cur.slice(5, 7), 0).getDate(), frac = Math.max(+td.slice(8) / dim, 0.15);
+      if (H.length >= 2) {
+        const cats = {};
+        H.forEach((m) => monthTx2(m).forEach((t) => {
+          if (t.type === "expense") (cats[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] ||= {})[m] = ((cats[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] || {})[m] || 0) + (+t.amt || 0);
+        }));
+        const now = {};
+        monthTx2(cur).forEach((t) => {
+          if (t.type === "expense") now[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] = (now[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] || 0) + (+t.amt || 0);
+        });
+        Object.entries(now).forEach(([cat, v]) => {
+          const a = mean(H.map((m) => (cats[cat] || {})[m] || 0));
+          if (a > 0 && v > a * 1.5 && v - a >= 500) res.push({ sev: v > a * 2 ? 2 : 1, ic: "\u{1F4C8}", t: `${cat}: \u098F \u09AE\u09BE\u09B8\u09C7 \u0987\u09A4\u09BF\u09AE\u09A7\u09CD\u09AF\u09C7 ${tk2(v)}`, s: `\u0986\u0997\u09C7\u09B0 ${toBn2(H.length)} \u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A1\u09BC ${tk2(Math.round(a))} \u2014 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2((v / a).toFixed(1))} \u0997\u09C1\u09A3` });
+        });
+        const tot = mean(H.map((m) => sums2(m).expense)), sofar = sums2(cur).expense;
+        if (tot > 0 && sofar / frac > tot * 1.3 && sofar > tot * 0.5) res.push({ sev: 1, ic: "\u26A1", t: "\u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A4\u09BF \u09AC\u09C7\u09B6\u09BF", s: `\u098F \u0997\u09A4\u09BF\u09A4\u09C7 \u09AE\u09BE\u09B8 \u09B6\u09C7\u09B7\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${tk2(Math.round(sofar / frac))} \u0996\u09B0\u099A \u09B9\u09AC\u09C7 (\u0997\u09A1\u09BC ${tk2(Math.round(tot))})` });
+      }
+      const since = dIn(td, -30), byCat = {};
+      DB2.tx.forEach((t) => {
+        if (t.type === "expense" && t.date && t.date < since) (byCat[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] ||= []).push(+t.amt || 0);
+      });
+      DB2.tx.filter((t) => t.type === "expense" && t.date >= since && !t.dateUnknown).forEach((t) => {
+        const a = byCat[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] || [];
+        if (a.length >= 4) {
+          const m = med(a);
+          if (m > 0 && +t.amt >= m * 4 && +t.amt >= 1e3) res.push({ sev: 1, ic: "\u{1F50E}", t: `\u0985\u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u09AC\u09A1\u09BC \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF: ${tk2(t.amt)}`, s: `${t.item || t.cat || "\u09AC\u09CD\u09AF\u09AF\u09BC"} \xB7 ${toBn2(t.date.slice(8) + "/" + t.date.slice(5, 7))} \u2014 \u098F\u0987 \u0996\u09BE\u09A4\u09C7\u09B0 \u09B8\u09BE\u09A7\u09BE\u09B0\u09A3 \u0996\u09B0\u099A ${tk2(Math.round(m))}` });
+        }
+      });
+      return res.sort((a, b) => b.sev - a.sev).slice(0, 6);
+    }
+    function goalPlan() {
+      const H = hist(), gs = (pl2.goals ? pl2.goals() : []).filter((g) => +g.target > (+g.saved || 0));
+      if (!gs.length) return { none: 1 };
+      const n = H.length, net = n ? mean(H.map((m) => {
+        const s = sums2(m);
+        return s.income - s.expense - s.loan;
+      })) : 0;
+      const cats = {};
+      H.forEach((m) => monthTx2(m).forEach((t) => {
+        if (t.type === "expense") cats[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] = (cats[t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF"] || 0) + (+t.amt || 0) / n;
+      }));
+      const top = Object.entries(cats).sort((a, b) => b[1] - a[1])[0], cut = top ? Math.round(top[1] * 0.1) : 0;
+      return { net: Math.round(net), top, cut, n, list: gs.map((g) => {
+        const rem = g.target - (g.saved || 0), mo = net > 0 ? Math.ceil(rem / net) : 0, mo2 = net + cut > 0 && cut > 0 ? Math.ceil(rem / (net + cut)) : 0;
+        return { g, rem, mo, mo2 };
+      }) };
+    }
+    const nd2 = (s) => String(s).replace(/[০-৯]/g, (d) => "\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d)).replace(/(\d),(\d)/g, "$1$2");
+    function parseEntry(raw) {
+      let s = nd2(raw.trim());
+      if (!s) return null;
+      let amt = 0;
+      const mul = { "\u09B9\u09BE\u099C\u09BE\u09B0": 1e3, "\u09B2\u09BE\u0996": 1e5, "\u09B6": 100, "\u09B6\u09A4": 100 };
+      if (/দেড়\s*হাজার/.test(s)) amt = 1500;
+      else if (/আড়াই\s*হাজার/.test(s)) amt = 2500;
+      else {
+        const re = /(\d+(?:\.\d+)?)\s*(হাজার|লাখ|শত|শ(?![\u0980-\u09FF]))?/g;
+        let m, best = null;
+        while (m = re.exec(s)) {
+          if (/^\s*(তারিখ|জন|টা\b|টি\b|দিন|কেজি|পিস|লিটার|ঘণ্টা|মিনিট)/.test(s.slice(m.index + m[0].length, m.index + m[0].length + 8))) continue;
+          const nx = s.slice(m.index + m[0].length, m.index + m[0].length + 8);
+          const v = parseFloat(m[1]) * (mul[m[2]] || 1);
+          const near = /^\s*(টাকা|৳|tk)/i.test(nx) || /(৳|tk)\s*$/i.test(s.slice(Math.max(0, m.index - 3), m.index));
+          if (!best || near && !best.near) best = { v, near };
+          if (near) break;
+        }
+        amt = best ? best.v : 0;
+      }
+      if (!(amt > 0)) return null;
+      let type = "expense";
+      if (/পেলাম|পেয়েছি|পাইলাম|পেয়েছেন|আয়|ইনকাম|বেতন|জমা হয়েছে|এসেছে|পাওনা আদায়|ভাড়া পেলাম/.test(s) && !/খরচ|কিনলাম|দিলাম/.test(s)) type = "income";
+      else if (/সঞ্চয়|জমিয়েছি|সেভ/.test(s)) type = "saving";
+      else if (/কিস্তি|ঋণ পরিশোধ|লোন পরিশোধ|ধার শোধ/.test(s)) type = "loan";
+      let date = todayStr2();
+      if (/পরশু/.test(s)) date = dIn(date, -2);
+      else if (/গতকাল|গত কাল|কাল(?!কে আসবে)/.test(s) && !/আগামীকাল|আগামি/.test(s)) date = dIn(date, -1);
+      else {
+        const dm = s.match(/(\d{1,2})\s*তারিখ/);
+        if (dm) {
+          const d = Math.min(+dm[1], 31), m = todayStr2().slice(0, 7), dd = String(d).padStart(2, "0");
+          date = m + "-" + dd;
+          if (date > todayStr2()) date = shiftMonth2(m, -1) + "-" + dd;
+        }
+      }
+      let cat = "", item = "";
+      if (type === "expense" || type === "income") {
+        const L = catList2().filter((x2) => x2.type === type), hit = L.find((x2) => s.includes(x2.name));
+        if (hit) {
+          cat = hit.name;
+          item = hit.name;
+        } else {
+          const syn = type === "expense" ? [[/বাজার|সবজি|মাছ|মাংস|চাল|ডাল|তেল|মুদি|দোকান|বিস্কুট|ফল/, ["\u09AC\u09BE\u099C\u09BE\u09B0", "\u0996\u09BE\u09AC\u09BE\u09B0", "\u09AE\u09C1\u09A6\u09BF"]], [/বিদ্যুৎ|কারেন্ট|গ্যাস|পানি|বিল/, ["\u09AC\u09BF\u09A6\u09CD\u09AF\u09C1\u09CE", "\u09AC\u09BF\u09B2", "\u0987\u0989\u099F\u09BF\u09B2\u09BF\u099F\u09BF"]], [/রিকশা|বাস|ভাড়া|গাড়ি|পেট্রোল|অকটেন|সিএনজি|যাতায়াত|টিকিট/, ["\u09AF\u09BE\u09A4\u09BE\u09AF\u09BC\u09BE\u09A4", "\u09AA\u09B0\u09BF\u09AC\u09B9\u09A8"]], [/ঔষধ|ডাক্তার|হাসপাতাল|চিকিৎসা|টেস্ট/, ["\u099A\u09BF\u0995\u09BF\u09CE\u09B8\u09BE", "\u09B8\u09CD\u09AC\u09BE\u09B8\u09CD\u09A5\u09CD\u09AF", "\u0994\u09B7\u09A7"]], [/মোবাইল|রিচার্জ|ইন্টারনেট|ডাটা|ওয়াইফাই/, ["\u09AE\u09CB\u09AC\u09BE\u0987\u09B2", "\u0987\u09A8\u09CD\u099F\u09BE\u09B0\u09A8\u09C7\u099F", "\u09AF\u09CB\u0997\u09BE\u09AF\u09CB\u0997"]], [/স্কুল|মাদ্রাসা|বেতন দিলাম|ফি|বই|খাতা|কলম|শিক্ষা/, ["\u09B6\u09BF\u0995\u09CD\u09B7\u09BE", "\u09AA\u09A1\u09BC\u09BE\u09B6\u09CB\u09A8\u09BE"]], [/দান|সদকা|যাকাত|মসজিদ|চাঁদা/, ["\u09A6\u09BE\u09A8", "\u09B8\u09A6\u0995\u09BE", "\u09AF\u09BE\u0995\u09BE\u09A4"]], [/জামা|কাপড়|পোশাক|জুতা/, ["\u09AA\u09CB\u09B6\u09BE\u0995", "\u0995\u09BE\u09AA\u09A1\u09BC"]], [/খাবার|নাস্তা|হোটেল|রেস্টুরেন্ট|দাওয়াত/, ["\u0996\u09BE\u09AC\u09BE\u09B0", "\u09AC\u09BE\u099C\u09BE\u09B0"]]] : [[/বেতন|সম্মানি/, ["\u09AC\u09C7\u09A4\u09A8"]], [/ব্যবসা|বিক্রি|লাভ/, ["\u09AC\u09CD\u09AF\u09AC\u09B8\u09BE"]], [/ভাড়া/, ["\u09AD\u09BE\u09A1\u09BC\u09BE"]], [/উপহার|হাদিয়া/, ["\u0989\u09AA\u09B9\u09BE\u09B0", "\u09B9\u09BE\u09A6\u09BF\u09AF\u09BC\u09BE"]]];
+          for (const [re, names] of syn) if (re.test(s)) {
+            const f = L.find((x2) => names.some((n) => x2.name.includes(n)));
+            if (f) {
+              cat = f.name;
+              break;
+            }
+          }
+        }
+        if (!item) {
+          const w = s.match(/(বাজার|বিদ্যুৎ বিল|গ্যাস বিল|রিকশা ভাড়া|বাস ভাড়া|ঔষধ|ডাক্তার|রিচার্জ|বেতন|চাঁদা|দান)/);
+          item = w ? w[1] : "";
+        }
+      }
+      return { type, amt, date, cat, item, note: raw.trim() };
+    }
+    const makeEntry = (text) => {
+      const p = parseEntry(text);
+      if (!p) return toast2('\u099F\u09BE\u0995\u09BE\u09B0 \u0985\u0999\u09CD\u0995 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF \u2014 \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF"');
+      txForm2(null, p.type, p);
+    };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function view() {
+      const F = forecast(), A2 = anomalies(), G = goalPlan(), sig = [];
+      let fc;
+      if (!F) fc = `<div class="smem">\u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u0985\u09A8\u09CD\u09A4\u09A4 \u098F\u0995\u099F\u09BF \u09AA\u09C2\u09B0\u09CD\u09A3 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC-\u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u09A4\u09A5\u09CD\u09AF \u09A6\u09B0\u0995\u09BE\u09B0\u0964 \u0995\u09BF\u099B\u09C1\u09A6\u09BF\u09A8 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09AF\u09CB\u0997 \u0995\u09B0\u09A4\u09C7 \u09A5\u09BE\u0995\u09C1\u09A8\u0964</div>`;
+      else {
+        const bad = F.negI >= 0, tone = F.min < 0 ? "bad" : bad ? "warn" : "ok";
+        sig.push(F.min < 0 ? `\u{1F52E} \u098F\u0987 \u09B9\u09BE\u09B0\u09C7 \u099A\u09B2\u09B2\u09C7 ${toBn2(F.minI)} \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AE\u09A7\u09CD\u09AF\u09C7 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u098B\u09A3\u09BE\u09A4\u09CD\u09AE\u0995 \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7` : bad ? "\u{1F52E} \u0996\u09BE\u09B0\u09BE\u09AA \u09AA\u09B0\u09BF\u09B8\u09CD\u09A5\u09BF\u09A4\u09BF\u09A4\u09C7 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09B6\u09C2\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A8\u09BF\u099A\u09C7 \u09A8\u09BE\u09AE\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7 \u2014 \u09B8\u09A4\u09B0\u09CD\u0995 \u09A5\u09BE\u0995\u09C1\u09A8" : `\u{1F52E} \u09E9\u09E6 \u09A6\u09BF\u09A8 \u09AA\u09B0 \u0986\u09A8\u09C1\u09AE\u09BE\u09A8\u09BF\u0995 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 ${tk2(Math.round(F.end))}`);
+        fc = `<div class="smk ${tone}"><div><small>\u098F\u0996\u09A8 \u09B9\u09BE\u09A4\u09C7</small><b>${tk2(Math.round(F.now))}</b></div><div><small>\u09E9\u09E6 \u09A6\u09BF\u09A8 \u09AA\u09B0 (\u0986\u09A8\u09C1\u09AE\u09BE\u09A8\u09BF\u0995)</small><b>${F.end < 0 ? "\u2212" : ""}${tk2(Math.abs(Math.round(F.end)))}</b></div></div>${chart(F)}<div class="smleg"><span><i class="l1"></i>\u09B8\u09AE\u09CD\u09AD\u09BE\u09AC\u09CD\u09AF</span><span><i class="l2"></i>\u09AD\u09BE\u09B2\u09CB\u2013\u0996\u09BE\u09B0\u09BE\u09AA \u09AA\u09B0\u09BF\u09B8\u09C0\u09AE\u09BE</span></div>
+      <p class="shint">${F.min < 0 ? `\u26A0\uFE0F \u09B8\u09AE\u09CD\u09AD\u09BE\u09AC\u09CD\u09AF \u09B8\u09AC\u099A\u09C7\u09AF\u09BC\u09C7 \u0995\u09AE \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 ${tk2(Math.round(F.min))} (\u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2(F.minI)} \u09A6\u09BF\u09A8 \u09AA\u09B0\u09C7)\u0964` : `\u09B8\u09AE\u09CD\u09AD\u09BE\u09AC\u09CD\u09AF \u09B8\u09B0\u09CD\u09AC\u09A8\u09BF\u09AE\u09CD\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 ${tk2(Math.round(F.min))}\u0964`}${F.negI >= 0 && F.min >= 0 ? ` \u0996\u09BE\u09B0\u09BE\u09AA \u09AA\u09B0\u09BF\u09B8\u09CD\u09A5\u09BF\u09A4\u09BF\u09A4\u09C7 (\u0986\u09AF\u09BC \u09E7\u09EB% \u0995\u09AE, \u0996\u09B0\u099A \u09E8\u09E6% \u09AC\u09C7\u09B6\u09BF) ${toBn2(F.negI)} \u09A6\u09BF\u09A8\u09C7\u09B0 \u09A6\u09BF\u0995\u09C7 \u0998\u09BE\u099F\u09A4\u09BF \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7\u0964` : ""} \u0997\u09A4 ${toBn2(F.H.length)} \u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A1\u09BC \u0986\u09AF\u09BC ${tk2(Math.round(F.aI))}, \u0997\u09A1\u09BC \u0996\u09B0\u099A ${tk2(Math.round(F.aE))}, \u09A8\u09BF\u09AF\u09BC\u09AE\u09BF\u09A4 \u0996\u09B0\u099A \u0993 \u098B\u09A3/\u09B8\u099E\u09CD\u099A\u09AF\u09BC \u09A7\u09B0\u09C7 \u09B9\u09BF\u09B8\u09BE\u09AC\u0964 \u098F\u099F\u09BF \u0985\u09A8\u09C1\u09AE\u09BE\u09A8 \u2014 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u09A8\u09AF\u09BC\u0964</p>`;
+      }
+      const an = A2.length ? A2.map((a) => `<div class="sma s${a.sev}"><span>${a.ic}</span><div><b>${esc2(a.t)}</b><small>${esc2(a.s)}</small></div></div>`).join("") : `<div class="smem">${hist().length < 2 ? "\u09A4\u09C1\u09B2\u09A8\u09BE\u09B0 \u099C\u09A8\u09CD\u09AF \u0985\u09A8\u09CD\u09A4\u09A4 \u09E8 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09A4\u09A5\u09CD\u09AF \u09A6\u09B0\u0995\u09BE\u09B0\u0964" : "\u2705 \u098F\u0996\u09A8 \u09AA\u09B0\u09CD\u09AF\u09A8\u09CD\u09A4 \u0985\u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u0995\u09BF\u099B\u09C1 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964"}</div>`;
+      if (A2.length) sig.push("\u{1F6A8} " + A2[0].t);
+      let gl;
+      if (G.none) gl = `<div class="smem">\u0995\u09CB\u09A8\u09CB \u09B8\u099E\u09CD\u099A\u09AF\u09BC\u09C7\u09B0 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF \u09A8\u09C7\u0987\u0964 "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF" \u09A5\u09C7\u0995\u09C7 \u098F\u0995\u099F\u09BF \u09B2\u0995\u09CD\u09B7\u09CD\u09AF \u09A0\u09BF\u0995 \u0995\u09B0\u09C1\u09A8\u0964</div>`;
+      else gl = `<p class="shint">\u0997\u09A4 ${toBn2(G.n)} \u09AE\u09BE\u09B8\u09C7 \u0997\u09A1\u09BC\u09C7 \u09AE\u09BE\u09B8\u09C7 ${G.net > 0 ? tk2(G.net) + " \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 \u09A5\u09C7\u0995\u09C7\u099B\u09C7" : "\u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 \u09A5\u09BE\u0995\u09C7\u09A8\u09BF (\u0986\u09AF\u09BC \u2264 \u0996\u09B0\u099A)"}\u0964</p>` + G.list.map(({ g, rem, mo, mo2 }) => `<div class="smg"><b>${esc2(g.name)}</b><small>\u09AC\u09BE\u0995\u09BF ${tk2(rem)}</small><p>${mo ? `\u098F\u0987 \u09B9\u09BE\u09B0\u09C7 \u099A\u09B2\u09B2\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC <b>${toBn2(mo)} \u09AE\u09BE\u09B8</b> \u09B2\u09BE\u0997\u09AC\u09C7\u0964` : "\u098F\u0987 \u09B9\u09BE\u09B0\u09C7 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF\u09C7 \u09AA\u09CC\u0981\u099B\u09BE\u09A8\u09CB \u09B8\u09AE\u09CD\u09AD\u09AC \u09A8\u09AF\u09BC, \u0996\u09B0\u099A \u0995\u09AE\u09BE\u09A4\u09C7 \u09B9\u09AC\u09C7\u0964"}${G.top && G.cut > 0 ? ` "${esc2(G.top[0])}" \u0996\u09BE\u09A4\u09C7 \u09E7\u09E6% \u0995\u09AE\u09BE\u09B2\u09C7 (\u09AE\u09BE\u09B8\u09C7 ${tk2(G.cut)})${mo2 ? ` ${toBn2(mo2)} \u09AE\u09BE\u09B8\u09C7` : " \u09B8\u09AE\u09CD\u09AD\u09AC"}\u0964` : ""}</p></div>`).join("");
+      if (!G.none && G.list[0] && G.list[0].mo) sig.push(`\u{1F3AF} "${G.list[0].g.name}" \u09B2\u0995\u09CD\u09B7\u09CD\u09AF\u09C7 \u09AA\u09CC\u0981\u099B\u09BE\u09A4\u09C7 ~${toBn2(G.list[0].mo)} \u09AE\u09BE\u09B8`);
+      return `<h1 class="pg">\u2728 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995</h1>
+    <section class="card smi"><h2>\u{1F5E3}\uFE0F \u09B2\u09BF\u0996\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</h2><p class="shint">\u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF" \xB7 "\u0997\u09A4\u0995\u09BE\u09B2 \u09EB \u09B9\u09BE\u099C\u09BE\u09B0 \u099F\u09BE\u0995\u09BE \u09AC\u09C7\u09A4\u09A8 \u09AA\u09C7\u09B2\u09BE\u09AE"</p><div class="smrow"><input id="sm_txt" type="text" placeholder="\u098F\u0996\u09BE\u09A8\u09C7 \u09B2\u09BF\u0996\u09C1\u09A8 \u09AC\u09BE \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u{1F399} \u099A\u09BE\u09AA\u09C1\u09A8" autocomplete="off">${SR ? '<button class="mini" data-act="sm-mic" aria-label="\u09AD\u09AF\u09BC\u09C7\u09B8">\u{1F399}</button>' : ""}</div><button class="btn pri wide" data-act="sm-go">\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF\u09B0 \u09AB\u09B0\u09CD\u09AE \u0996\u09C1\u09B2\u09C1\u09A8</button><p class="shint">\u09AB\u09B0\u09CD\u09AE\u09C7 \u09A4\u09A5\u09CD\u09AF \u0986\u0997\u09C7 \u09A5\u09C7\u0995\u09C7 \u09AC\u09B8\u09C7 \u09AF\u09BE\u09AC\u09C7 \u2014 \u0986\u09AA\u09A8\u09BF \u09A6\u09C7\u0996\u09C7 \u09A8\u09BF\u09AF\u09BC\u09C7 \u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09AC\u09C7\u09A8\u0964 ${SR ? "" : "\u09AD\u09AF\u09BC\u09C7\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u09AB\u09CB\u09A8\u09C7\u09B0 \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u09AE\u09BE\u0987\u0995\u09CD\u09B0\u09CB\u09AB\u09CB\u09A8 \u09AC\u09CB\u09A4\u09BE\u09AE \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8\u0964"}</p></section>
+    ${sig.length ? `<section class="card smsum"><h2>\u{1F9E0} \u098F\u0995 \u09A8\u099C\u09B0\u09C7</h2>${sig.map((x2) => `<p>${esc2(x2)}</p>`).join("")}</section>` : ""}
+    <section class="card"><h2>\u{1F52E} \u09E9\u09E6 \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8</h2>${fc}</section>
+    <section class="card"><h2>\u{1F6A8} \u0985\u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u0996\u09B0\u099A</h2>${an}</section>
+    <section class="card"><h2>\u{1F3AF} \u09B2\u0995\u09CD\u09B7\u09CD\u09AF-\u09AA\u09B0\u09BF\u0995\u09B2\u09CD\u09AA\u09A8\u09BE</h2>${gl}</section>
+    <p class="shint" style="text-align:center">\u09B8\u09AC \u09B9\u09BF\u09B8\u09BE\u09AC \u0986\u09AA\u09A8\u09BE\u09B0 \u09AB\u09CB\u09A8\u09C7\u09B0 \u09AD\u09C7\u09A4\u09B0\u09C7\u0987 \u09B9\u09AF\u09BC; \u0995\u09BF\u099B\u09C1 \u09AC\u09BE\u0987\u09B0\u09C7 \u09AF\u09BE\u09AF\u09BC \u09A8\u09BE\u0964 \u098F\u099F\u09BF \u09A8\u09BF\u09AF\u09BC\u09AE \u0993 \u0997\u09A3\u09BF\u09A4-\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF\u0995 \u09B8\u09B9\u09BE\u09AF\u09BC\u0995, \u09B8\u09A4\u09CD\u09AF\u09BF\u0995\u09BE\u09B0\u09C7\u09B0 \u098F\u0986\u0987 \u09A8\u09AF\u09BC\u0964</p>`;
+    }
+    function onAct(a) {
+      if (a === "sm-go") {
+        const i = document.getElementById("sm_txt");
+        return makeEntry(i ? i.value : "");
+      }
+      if (a === "sm-mic") {
+        if (!SR) return toast2("\u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u09AD\u09AF\u09BC\u09C7\u09B8 \u099A\u09BE\u09B2\u09C1 \u09A8\u09C7\u0987 \u2014 \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u{1F399} \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8");
+        try {
+          const r = new SR();
+          r.lang = "bn-BD";
+          r.interimResults = false;
+          r.onresult = (e) => {
+            const i = document.getElementById("sm_txt");
+            if (i) i.value = e.results[0][0].transcript;
+          };
+          r.onerror = () => toast2("\u09AD\u09AF\u09BC\u09C7\u09B8 \u09B6\u09CB\u09A8\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF");
+          r.start();
+          toast2("\u09AC\u09B2\u09C1\u09A8\u2026");
+        } catch (e) {
+          toast2("\u09AD\u09AF\u09BC\u09C7\u09B8 \u099A\u09BE\u09B2\u09C1 \u0995\u09B0\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF");
+        }
+        return;
+      }
+    }
+    return { view, onAct, parseEntry, forecast, anomalies, goalPlan };
+  }
+
   // www/js/insight.js
   var dl = (d) => toBn(+d.slice(8, 10)) + " " + MONTHS[+d.slice(5, 7) - 1];
   var ord = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
@@ -3911,8 +4158,8 @@ button.slink span.sw{display:block!important}
       if (rem < 0) list.push({ big: tk(-rem), cs: `\u0986\u09AF\u09BC ${tk(sI)} \xB7 \u09AC\u09CD\u09AF\u09AF\u09BC ${tk(sEA)}`, id: "over", pri: 4, score: -rem, ic: "\u26A0\uFE0F", tone: "warn", title: `\u0986\u09AF\u09BC\u09C7\u09B0 \u099A\u09C7\u09AF\u09BC\u09C7 \u09AC\u09CD\u09AF\u09AF\u09BC ${tk(-rem)} \u09AC\u09C7\u09B6\u09BF`, sub: `\u0986\u09AF\u09BC: ${tk(sI)} \xB7 \u09AC\u09CD\u09AF\u09AF\u09BC: ${tk(sEA)}`, d: { k: "inc", sI, sE: sEA } });
     }
     {
-      const sm = E.filter((t) => +t.amt <= 100), ss = sum(sm);
-      if (sm.length >= 10 && ss >= 0.1 * sE && ss >= 300) list.push({ big: tk(ss), cs: `${toBn(sm.length)}\u099F\u09BF \u099B\u09CB\u099F \u0996\u09B0\u099A \u09AE\u09BF\u09B2\u09BF\u09AF\u09BC\u09C7 \u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 ${pctS(ss / sE)}%`, id: "small", pri: 3, score: ss, ic: "\u{1F9FE}", tone: "cat", title: "\u099B\u09CB\u099F \u099B\u09CB\u099F \u0996\u09B0\u099A \u099C\u09AE\u09C7 \u09AF\u09BE\u099A\u09CD\u099B\u09C7", sub: `${toBn(sm.length)}\u099F\u09BF \u099B\u09CB\u099F (\u2264 ${tk(100)}) \u0996\u09B0\u099A \u09AE\u09BF\u09B2\u09BF\u09AF\u09BC\u09C7 ${tk(ss)} \u2014 \u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 ${pctS(ss / sE)}%`, d: { k: "note" } });
+      const sm2 = E.filter((t) => +t.amt <= 100), ss = sum(sm2);
+      if (sm2.length >= 10 && ss >= 0.1 * sE && ss >= 300) list.push({ big: tk(ss), cs: `${toBn(sm2.length)}\u099F\u09BF \u099B\u09CB\u099F \u0996\u09B0\u099A \u09AE\u09BF\u09B2\u09BF\u09AF\u09BC\u09C7 \u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 ${pctS(ss / sE)}%`, id: "small", pri: 3, score: ss, ic: "\u{1F9FE}", tone: "cat", title: "\u099B\u09CB\u099F \u099B\u09CB\u099F \u0996\u09B0\u099A \u099C\u09AE\u09C7 \u09AF\u09BE\u099A\u09CD\u099B\u09C7", sub: `${toBn(sm2.length)}\u099F\u09BF \u099B\u09CB\u099F (\u2264 ${tk(100)}) \u0996\u09B0\u099A \u09AE\u09BF\u09B2\u09BF\u09AF\u09BC\u09C7 ${tk(ss)} \u2014 \u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 ${pctS(ss / sE)}%`, d: { k: "note" } });
     }
     {
       const g = /* @__PURE__ */ new Map();
@@ -4000,7 +4247,7 @@ button.slink span.sw{display:block!important}
   }
 
   // www/js/report.js
-  function install4(c) {
+  function install5(c) {
     const { S: S2, DB: DB2, tk: tk2, toBn: toBn2, monthLabel: monthLabel2, shiftMonth: shiftMonth2, monthTx: monthTx2, accName: accName2, saveBin: saveBin2, toast: toast2, pl: pl2, todayStr: todayStr2 } = c;
     const MN = ["\u099C\u09BE\u09A8\u09C1\u09AF\u09BC\u09BE\u09B0\u09BF", "\u09AB\u09C7\u09AC\u09CD\u09B0\u09C1\u09AF\u09BC\u09BE\u09B0\u09BF", "\u09AE\u09BE\u09B0\u09CD\u099A", "\u098F\u09AA\u09CD\u09B0\u09BF\u09B2", "\u09AE\u09C7", "\u099C\u09C1\u09A8", "\u099C\u09C1\u09B2\u09BE\u0987", "\u0986\u0997\u09B8\u09CD\u099F", "\u09B8\u09C7\u09AA\u09CD\u099F\u09C7\u09AE\u09CD\u09AC\u09B0", "\u0985\u0995\u09CD\u099F\u09CB\u09AC\u09B0", "\u09A8\u09AD\u09C7\u09AE\u09CD\u09AC\u09B0", "\u09A1\u09BF\u09B8\u09C7\u09AE\u09CD\u09AC\u09B0"], MS = ["\u099C\u09BE\u09A8\u09C1", "\u09AB\u09C7\u09AC\u09CD\u09B0\u09C1", "\u09AE\u09BE\u09B0\u09CD\u099A", "\u098F\u09AA\u09CD\u09B0\u09BF\u09B2", "\u09AE\u09C7", "\u099C\u09C1\u09A8", "\u099C\u09C1\u09B2\u09BE\u0987", "\u0986\u0997\u09B8\u09CD\u099F", "\u09B8\u09C7\u09AA\u09CD\u099F\u09C7", "\u0985\u0995\u09CD\u099F\u09CB", "\u09A8\u09AD\u09C7", "\u09A1\u09BF\u09B8\u09C7"];
     const pad22 = (n) => String(n).padStart(2, "0"), isoD = (d) => d.getFullYear() + "-" + pad22(d.getMonth() + 1) + "-" + pad22(d.getDate());
@@ -5761,7 +6008,7 @@ ${xr}
     const sy = scrollY, r = route();
     let body = "";
     try {
-      body = r.name === "book" ? viewBook(r) : r.name === "funds" ? viewFunds() : r.name === "fund" ? viewFund(r) : r.name === "loans" ? viewLoans() : r.name === "loan" ? viewLoan(r) : r.name === "budget" ? pl.viewPlan() : r.name === "search" ? viewSearch() : r.name === "notes" ? nt.viewNotes() : r.name === "note" ? nt.viewNote(r) : r.name === "cats" ? viewCats() : r.name === "accounts" ? viewAccounts() : r.name === "reports" ? viewReports() : r.name === "fm" ? fm.view(r) : r.name === "custom" ? viewCustom() : r.name === "settings" || r.name === "me" ? viewSettings() : r.name === "admin" && isSuper() ? viewAdmin() : viewHome();
+      body = r.name === "book" ? viewBook(r) : r.name === "funds" ? viewFunds() : r.name === "fund" ? viewFund(r) : r.name === "loans" ? viewLoans() : r.name === "loan" ? viewLoan(r) : r.name === "budget" ? pl.viewPlan() : r.name === "smart" ? sm.view() : r.name === "search" ? viewSearch() : r.name === "notes" ? nt.viewNotes() : r.name === "note" ? nt.viewNote(r) : r.name === "cats" ? viewCats() : r.name === "accounts" ? viewAccounts() : r.name === "reports" ? viewReports() : r.name === "fm" ? fm.view(r) : r.name === "custom" ? viewCustom() : r.name === "settings" || r.name === "me" ? viewSettings() : r.name === "admin" && isSuper() ? viewAdmin() : viewHome();
     } catch (e) {
       console.error(e);
       (S.errs ||= []).push(String(e.stack || e).slice(0, 300));
@@ -5832,7 +6079,7 @@ ${xr}
     const lp = r.name === "loan" ? DB.people.find((x2) => x2.id === r.a) : null;
     const fk = r.name === "fm" ? fm.cfg(r.a) : null;
     const ntn = r.name === "note" ? nt.byId(r.a) : null;
-    const title = ntn ? ((ntn.ic || "") + " " + (ntn.title || "\u09A8\u09CB\u099F")).trim() : fk ? fk.name : lp ? lp.name : { book: "\u09B9\u09BF\u09B8\u09BE\u09AC", funds: "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F", loans: "\u098B\u09A3/\u09A7\u09BE\u09B0", notes: "\u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", search: "\u0996\u09C1\u0981\u099C\u09C1\u09A8", note: "\u09A8\u09CB\u099F", budget: "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", cats: "\u0996\u09BE\u09A4\u09B8\u09AE\u09C2\u09B9", reports: "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", accounts: "\u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", custom: "\u0995\u09BE\u09B8\u09CD\u099F\u09AE\u09BE\u0987\u099C\u09C7\u09B6\u09A8 \u09B8\u09C7\u09A8\u09CD\u099F\u09BE\u09B0", settings: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", me: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", admin: "\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2" }[r.name] || (fnd ? (fnd.icon || "") + " " + fnd.name : "\u09AB\u09BE\u09A8\u09CD\u09A1");
+    const title = ntn ? ((ntn.ic || "") + " " + (ntn.title || "\u09A8\u09CB\u099F")).trim() : fk ? fk.name : lp ? lp.name : { book: "\u09B9\u09BF\u09B8\u09BE\u09AC", funds: "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F", loans: "\u098B\u09A3/\u09A7\u09BE\u09B0", notes: "\u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", search: "\u0996\u09C1\u0981\u099C\u09C1\u09A8", smart: "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", note: "\u09A8\u09CB\u099F", budget: "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", cats: "\u0996\u09BE\u09A4\u09B8\u09AE\u09C2\u09B9", reports: "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", accounts: "\u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", custom: "\u0995\u09BE\u09B8\u09CD\u099F\u09AE\u09BE\u0987\u099C\u09C7\u09B6\u09A8 \u09B8\u09C7\u09A8\u09CD\u099F\u09BE\u09B0", settings: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", me: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", admin: "\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2" }[r.name] || (fnd ? (fnd.icon || "") + " " + fnd.name : "\u09AB\u09BE\u09A8\u09CD\u09A1");
     const back = r.name === "fm" ? r.b === "person" ? `#/fm/${r.a}/ppl` : "#/home" : r.name === "custom" ? "#/settings" : r.name === "fund" ? "#/funds" : r.name === "loan" ? "#/loans" : r.name === "note" ? "#/notes" : r.name === "admin" || r.name === "funds" || r.name === "cats" ? "#/settings" : "#/home";
     const left = r.name === "home" ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace("\xB7", "\u2022"))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="\u09AB\u09BF\u09B0\u09C7 \u09AF\u09BE\u09A8">${I.back}</a><span class="ttl">${esc(title)}</span>`;
     const dm = (h, ic, l, on) => `<a class="dm${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
@@ -5845,7 +6092,7 @@ ${xr}
   ${bar2 ? `<div class="actbar">${bar2}</div>` : ""}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="\u09AE\u09C7\u09A8\u09C1"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm("#/home", I.home, "\u{1F3E0} \u09B9\u09CB\u09AE", n === "home")}${dm("#/book/all", I.book, "\u{1F4D2} \u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}${dm("#/reports", I.rep, "\u{1F4CA} \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports")}${dm("#/loans", I.loan, "\u{1F91D} \u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/accounts", I.wallet, "\u{1F4B0} \u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", n === "accounts")}${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
+  ${dm("#/home", I.home, "\u{1F3E0} \u09B9\u09CB\u09AE", n === "home")}${dm("#/book/all", I.book, "\u{1F4D2} \u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}${dm("#/reports", I.rep, "\u{1F4CA} \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports")}${dm("#/loans", I.loan, "\u{1F91D} \u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/accounts", I.wallet, "\u{1F4B0} \u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", n === "accounts")}${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/smart", I.rep, "\u2728 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", n === "smart")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
   <div class="dsep"></div>${fm.KS.map((k) => {
       const c = fm.cfg(k);
       return dm("#/fm/" + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === "fm" && r.a === k);
@@ -6775,7 +7022,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "5.1";
+  var VER = "5.3";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -6862,7 +7109,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     formSheet({
       title: t ? "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF",
       advOpen: !!t,
-      values: base ? { ...base, acc: accId(base.acc), date: pre ? todayStr() : base.date, noIns: base.noIns ? "1" : "", recur: base.recur ? base.noIns ? "mx" : "m" : "" } : { type: defType || "expense", date: defDate(), item: "", amt: "", cat: "", note: "", acc: defAcc() },
+      values: base ? { ...base, acc: accId(base.acc), date: pre ? pre.date || todayStr() : base.date, noIns: base.noIns ? "1" : "", recur: base.recur ? base.noIns ? "mx" : "m" : "" } : { type: defType || "expense", date: defDate(), item: "", amt: "", cat: "", note: "", acc: defAcc() },
       fields: (v) => {
         const ty = v.type, hasCat = ty === "income" || ty === "expense";
         const f = [{ k: "type", type: "seg", options: Object.entries(TYPE_L).map(([k, l]) => ({ v: k, l })) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }];
@@ -7337,6 +7584,9 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         case "pf-accent":
           P.accent = d.v;
           return savePrefs();
+        case "sm-go":
+        case "sm-mic":
+          return sm.onAct(a);
         case "mend-toggle":
           P.mend = P.mend === false;
           MEK = "";
@@ -7961,7 +8211,8 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   }
   var nt = install2({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === "home", txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
   var pl = install3({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
-  var rp = install4({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
+  var sm = install4({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, totalBal, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
+  var rp = install5({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
   var INS = { list: [], state: "few", i: 0, pause: 0, swiped: 0, last: Date.now() };
   var insInner = () => {
     const K = '<span class="ins-k">\u{1F9E0} \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3</span>';
