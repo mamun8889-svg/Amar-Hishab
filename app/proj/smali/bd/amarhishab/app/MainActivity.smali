@@ -379,6 +379,45 @@
 
     iput-object v1, p0, Lbd/amarhishab/app/MainActivity;->fileCb:Landroid/webkit/ValueCallback;
 
+    sget-object v2, Lbd/amarhishab/app/Chooser;->cam:Landroid/net/Uri;
+
+    if-eqz v2, :cond_std
+
+    const/4 v3, 0x0
+
+    sput-object v3, Lbd/amarhishab/app/Chooser;->cam:Landroid/net/Uri;
+
+    const/4 v4, -0x1
+
+    if-ne p2, v4, :cond_nocam
+
+    const/4 v4, 0x1
+
+    new-array v1, v4, [Landroid/net/Uri;
+
+    const/4 v4, 0x0
+
+    aput-object v2, v1, v4
+
+    goto :cond_deliver
+
+    :cond_nocam
+    :try_start_cam
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v2, v3, v3}, Landroid/content/ContentResolver;->delete(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I
+    :try_end_cam
+    .catch Ljava/lang/Throwable; {:try_start_cam .. :try_end_cam} :catch_cam
+
+    :catch_cam
+    :cond_deliver
+    invoke-interface {v0, v1}, Landroid/webkit/ValueCallback;->onReceiveValue(Ljava/lang/Object;)V
+
+    return-void
+
+    :cond_std
     invoke-static {p2, p3}, Landroid/webkit/WebChromeClient$FileChooserParams;->parseResult(ILandroid/content/Intent;)[Landroid/net/Uri;
 
     move-result-object v1
