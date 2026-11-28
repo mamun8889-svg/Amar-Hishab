@@ -2264,7 +2264,7 @@ button.slink span.sw{display:block!important}
   var PERIODS = [["day", "\u09A6\u09C8\u09A8\u09BF\u0995"], ["week", "\u09B8\u09BE\u09AA\u09CD\u09A4\u09BE\u09B9\u09BF\u0995"], ["month", "\u09AE\u09BE\u09B8\u09BF\u0995"], ["year", "\u09AC\u09BE\u09B0\u09CD\u09B7\u09BF\u0995"], ["custom", "\u0995\u09BE\u09B8\u09CD\u099F\u09AE"]];
   var BGS = { wifi: ["#e6f4f7", "#ffffff", "#fff4e0", "#eef2f7"], mosque: ["#eaf5ee", "#ffffff", "#f4efe3", "#e8f1f8"], madrasa: ["#efeefb", "#ffffff", "#fbf1e6", "#e8f6f4"] };
   function install(c) {
-    const { D: D2, S: S2, esc: esc2, tk: tk2, toBn: toBn2, todayStr: todayStr2, shiftMonth: shiftMonth2, monthLabel: monthLabel2, MONTHS: MONTHS2, dateText: dateText2, formSheet: formSheet2, confirmSheet: confirmSheet2, menuSheet: menuSheet2, toast: toast2, newId: newId2, firstGlyph: firstGlyph2, SWATCH: SWATCH2, donut: donut2, monthbar: monthbar2, go: go2, paint: paint2, strip: strip2, cicE: cicE2, shareText: shareText2, photoField: photoField2, attSave: attSave2, attIc: attIc2, docPdf, receiptOut, brand } = c;
+    const { D: D2, S: S2, openSheet: openSheet2, closeSheet: closeSheet2, esc: esc2, tk: tk2, toBn: toBn2, todayStr: todayStr2, shiftMonth: shiftMonth2, monthLabel: monthLabel2, MONTHS: MONTHS2, dateText: dateText2, formSheet: formSheet2, confirmSheet: confirmSheet2, menuSheet: menuSheet2, toast: toast2, newId: newId2, firstGlyph: firstGlyph2, SWATCH: SWATCH2, donut: donut2, monthbar: monthbar2, go: go2, paint: paint2, strip: strip2, cicE: cicE2, shareText: shareText2, photoField: photoField2, attSave: attSave2, attIc: attIc2, docPdf, receiptOut, brand } = c;
     const FM = { ftx: [] };
     KS.forEach((k) => {
       FM[k] = { cfg: null, tx: [], acc: [], ppl: [] };
@@ -2370,7 +2370,7 @@ button.slink span.sw{display:block!important}
         const [fa, fi] = epAcc(x2.from), [ta, ti] = epAcc(x2.to);
         if (fa !== k && ta !== k) return;
         const incoming = ta === k && fa !== k ? 1 : fa === k && ta !== k ? -1 : 0;
-        L.push({ k: "ft", id: x2.id, date: x2.date, ts: x2.ts || 0, amt: +x2.amt || 0, type: "xf", cat: "", who: "", note: x2.note || "", title: epName(x2.from) + " \u2192 " + epName(x2.to), sub: ["\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", x2.note].filter(Boolean), e: "\u{1F501}", c: "#2f6fd6", sign: incoming, accId: "" });
+        L.push({ k: "ft", id: x2.id, date: x2.date, ts: x2.ts || 0, amt: +x2.amt || 0, type: "xf", cat: "", who: "", note: x2.note || "", title: epName(x2.from) + " \u2192 " + epName(x2.to), sub: [x2.kind === "loan" ? "\u{1F91D} \u09A7\u09BE\u09B0" : x2.kind === "repay" ? "\u21A9\uFE0F \u09A7\u09BE\u09B0 \u09AB\u09C7\u09B0\u09A4" : "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", x2.note].filter(Boolean), e: "\u{1F501}", c: "#2f6fd6", sign: incoming, accId: "" });
       });
       return L;
     }
@@ -2631,7 +2631,7 @@ button.slink span.sw{display:block!important}
     <div class="fsrow"><label for="fmc1">\u09AA\u09CD\u09B0\u09BE\u0987\u09AE\u09BE\u09B0\u09BF \u09B0\u0982</label><input id="fmc1" type="color" value="${cf.c1}"></div><div class="fsrow"><label for="fmc2">\u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1\u09BE\u09B0\u09BF \u09B0\u0982</label><input id="fmc2" type="color" value="${cf.c2}"></div>
     <label>\u09AC\u09CD\u09AF\u09BE\u0995\u0997\u09CD\u09B0\u09BE\u0989\u09A8\u09CD\u09A1</label><div class="swrow">${BGS[k].map((b) => `<button type="button" data-act="fm-bg" data-k="${k}" data-v="${b}" class="${cf.bg === b ? "on" : ""}" style="background:${b};border:1.5px solid var(--line)"></button>`).join("")}<label class="swc">\u{1F3A8}<input id="fmbg" type="color" value="${cf.bg}"></label></div></section>
     <section class="card"><h2>\u0996\u09BE\u09A4 (\u0987\u09AE\u09CB\u099C\u09BF, \u09B0\u0982, \u0995\u09CD\u09B0\u09AE)</h2>${cl("in", "\u099C\u09AE\u09BE / \u0986\u09AF\u09BC\u09C7\u09B0 \u0996\u09BE\u09A4")}${cl("out", "\u0996\u09B0\u099A\u09C7\u09B0 \u0996\u09BE\u09A4")}</section>
-    <section class="card"><h2>\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F</h2><div class="rows">${accAll2(k).map((a) => `<button class="row${a.h ? " dim" : ""}" data-act="fm-aedit" data-k="${k}" data-id="${esc2(a.id)}">${cicE2(esc2(a.e), a.c)}<span class="rm"><b>${esc2(a.name)}${a.h ? ' <span class="tag hid">\u09B2\u09C1\u0995\u09BE\u09A8\u09CB</span>' : ""}</b><small>\u09B6\u09C1\u09B0\u09C1\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 ${tk2(+a.open || 0)}</small></span><span class="amt">${tk2(accBal2(k, a))}</span></button>`).join("")}</div><button class="btn ghost" data-act="fm-anew" data-k="${k}">\uFF0B \u09A8\u09A4\u09C1\u09A8 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F</button></section>
+    <section class="card"><h2>\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F</h2><div class="rows">${accAll2(k).map((a) => `<button class="row${a.h ? " dim" : ""}" data-act="fm-aedit" data-k="${k}" data-id="${esc2(a.id)}">${cicE2(esc2(a.e), a.c)}<span class="rm"><b>${esc2(a.name)}${a.h ? ' <span class="tag hid">\u09B2\u09C1\u0995\u09BE\u09A8\u09CB</span>' : ""}</b><small>\u09B6\u09C1\u09B0\u09C1\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 ${tk2(+a.open || 0)}</small></span><span class="amt">${tk2(accBal2(k, a))}</span></button>`).join("")}</div><button class="btn ghost" data-act="fm-anew" data-k="${k}">\uFF0B \u09A8\u09A4\u09C1\u09A8 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F</button><button class="btn ghost" data-act="fm-ft" data-k="${k}" data-from="${k}:${accAll2(k)[0] ? accAll2(k)[0].id : ""}">\u{1F501} \u0985\u09A8\u09CD\u09AF \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 / \u09A7\u09BE\u09B0</button><button class="btn ghost" data-act="fm-loans" data-k="${k}">\u{1F4D2} \u09A7\u09BE\u09B0\u09C7\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC \u09A6\u09C7\u0996\u09C1\u09A8</button></section>
     <section class="card"><h2>\u{1F4B2} \u09AB\u09BF-\u098F\u09B0 \u09B9\u09BE\u09B0</h2><p class="sub">\u09AF\u09C7\u09AE\u09A8: \u09AE\u09BE\u09B8\u09BF\u0995 \u09AB\u09BF, \u09A4\u09BE\u09A8\u099C\u09BF\u09AE \u09AB\u09BF, \u09AD\u09B0\u09CD\u09A4\u09BF \u09AB\u09BF \u2014 \u098F\u0995\u09AC\u09BE\u09B0 \u09A0\u09BF\u0995 \u0995\u09B0\u09B2\u09C7 \u099C\u09AE\u09BE\u09B0 \u09AB\u09B0\u09CD\u09AE\u09C7 \u098F\u0995 \u099F\u09CD\u09AF\u09BE\u09AA\u09C7 \u099F\u09BE\u0995\u09BE \u09AC\u09B8\u09AC\u09C7\u0964</p><button class="btn ghost" data-act="fm-rates" data-k="${k}">\u09B9\u09BE\u09B0 \u09A0\u09BF\u0995 \u0995\u09B0\u09C1\u09A8${Object.keys(cf.rates || {}).length ? " (" + toBn2(Object.keys(cf.rates).length) + "\u099F\u09BF \u09A0\u09BF\u0995 \u0986\u099B\u09C7)" : ""}</button></section>
     <section class="card"><h2>\u09A1\u09CD\u09AF\u09BE\u09B6\u09AC\u09CB\u09B0\u09CD\u09A1 \u0989\u0987\u099C\u09C7\u099F</h2>${cf.widgets.map((w, i) => `<div class="srow"><b>${WL[w.id]}</b><button data-act="fm-wmv" data-k="${k}" data-i="${i}" data-d="-1" ${i ? "" : "disabled"}>\u25B2</button><button data-act="fm-wmv" data-k="${k}" data-i="${i}" data-d="1" ${i < cf.widgets.length - 1 ? "" : "disabled"}>\u25BC</button><button data-act="fm-wtg" data-k="${k}" data-i="${i}" class="${w.on ? "on" : ""}">${w.on ? "\u09A6\u09C7\u0996\u09BE\u099A\u09CD\u099B\u09C7" : "\u09B2\u09C1\u0995\u09BE\u09A8\u09CB"}</button></div>`).join("")}</section>
     <section class="card"><h2>${K.per.split("/")[0]}-\u098F\u09B0 \u09A4\u09A5\u09CD\u09AF\u09C7\u09B0 \u0998\u09B0</h2><p class="sub">\u09A8\u09BE\u09AE \u09B8\u09AC\u09B8\u09AE\u09AF\u09BC \u09A5\u09BE\u0995\u09AC\u09C7\u0964 \u09AC\u09BE\u0995\u09BF\u0997\u09C1\u09B2\u09CB \u099A\u09BE\u09B2\u09C1/\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09C1\u09A8\u0964</p>${K.fields.map((f) => `<div class="srow"><b>${FL[f]}</b><button data-act="fm-ftg" data-k="${k}" data-f="${f}" class="${cf.fields.includes(f) ? "on" : ""}">${cf.fields.includes(f) ? "\u099A\u09BE\u09B2\u09C1" : "\u09AC\u09A8\u09CD\u09A7"}</button></div>`).join("")}</section>
@@ -2813,11 +2813,11 @@ button.slink span.sw{display:block!important}
       formSheet2({
         title: x2 ? "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09AB\u09BE\u09A8\u09CD\u09A1 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0",
         delMsg: "\u098F\u0987 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09A4\u09C7 \u099A\u09BE\u09A8?",
-        values: base ? { ...base, date: pre && !x2 ? todayStr2() : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find((y) => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: "", date: todayStr2(), note: "" },
-        fields: () => [{ k: "from", label: "\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7", type: "select", options: ex(base?.from) }, { k: "to", label: "\u0995\u09CB\u09A5\u09BE\u09AF\u09BC", type: "select", options: ex(base?.to) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
+        values: base ? { kind: "", ...base, date: pre && !x2 ? todayStr2() : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find((y) => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: "", date: todayStr2(), note: "", kind: "" },
+        fields: () => [{ k: "kind", type: "seg", options: [{ v: "", l: "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3" }, { v: "loan", l: "\u{1F91D} \u09A7\u09BE\u09B0 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE" }, { v: "repay", l: "\u21A9\uFE0F \u09A7\u09BE\u09B0 \u09AB\u09C7\u09B0\u09A4" }] }, { k: "from", label: "\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7", type: "select", options: ex(base?.from) }, { k: "to", label: "\u0995\u09CB\u09A5\u09BE\u09AF\u09BC", type: "select", options: ex(base?.to) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
         onSave: async (o2) => {
           if (o2.from === o2.to) throw new Error("\u09A6\u09C1\u099F\u09BF \u0986\u09B2\u09BE\u09A6\u09BE \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09AC\u09BE\u099B\u09C1\u09A8");
-          await D2.set(FP(), x2 ? x2.id : newId2(), { from: o2.from, to: o2.to, amt: o2.amt, date: o2.date, note: o2.note, ts: x2?.ts || Date.now() });
+          await D2.set(FP(), x2 ? x2.id : newId2(), { from: o2.from, to: o2.to, amt: o2.amt, date: o2.date, note: o2.note, kind: o2.kind || "", ts: x2?.ts || Date.now() });
           toast2("\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
         },
         onDelete: x2 ? async () => {
@@ -2873,6 +2873,26 @@ button.slink span.sw{display:block!important}
         case "fm-edit":
           if (d.kk === "ft") return ftForm(FM.ftx.find((x2) => x2.id === d.id));
           return txForm2(k, FM[k].tx.find((x2) => x2.id === d.id));
+        case "fm-loans": {
+          const net = {};
+          const nm = (e2) => {
+            const a2 = epAcc(e2)[0];
+            return a2 === "p" ? "\u{1F464} \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4" : (cfg(a2).e || "") + " " + cfg(a2).name;
+          };
+          FM.ftx.filter((x2) => x2.kind).forEach((x2) => {
+            const fa = epAcc(x2.from)[0], ta = epAcc(x2.to)[0];
+            if (fa === ta) return;
+            const am = +x2.amt || 0, mine = fa === k ? "from" : ta === k ? "to" : "";
+            if (!mine) return;
+            const c2 = mine === "from" ? x2.to : x2.from, key = nm(c2), sg = mine === "from" ? 1 : -1;
+            (net[key] = net[key] || { n: 0, h: [] }).n += sg * am;
+            net[key].h.push(`${x2.date} \xB7 ${x2.kind === "loan" ? mine === "from" ? "\u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF" : "\u09A8\u09BF\u09AF\u09BC\u09C7\u099B\u09BF" : mine === "from" ? "\u09AB\u09C7\u09B0\u09A4 \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF" : "\u09AB\u09C7\u09B0\u09A4 \u09AA\u09C7\u09AF\u09BC\u09C7\u099B\u09BF"} ${tk2(am)}`);
+          });
+          const e = Object.entries(net);
+          return openSheet2(`<h3>\u{1F4D2} \u09A7\u09BE\u09B0\u09C7\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 ${esc2(cfg(k).name)}</h3>${e.length ? e.map(([n, v]) => `<div class="dbrow"><span><b>${esc2(n)}</b><small>${v.n > 0 ? "\u0993\u09B0\u09BE \u0986\u09AE\u09BE\u09A6\u09C7\u09B0 \u09A6\u09C7\u09AC\u09C7" : v.n < 0 ? "\u0986\u09AE\u09B0\u09BE \u0993\u09A6\u09C7\u09B0 \u09A6\u09C7\u09AC" : "\u2705 \u09AE\u09BF\u099F\u09C7 \u0997\u09C7\u099B\u09C7"}</small>${v.h.map((h) => `<small>${esc2(h)}</small>`).join("")}</span><b class="${v.n < 0 ? "exp" : v.n > 0 ? "inc" : ""}">${tk2(Math.abs(v.n))}</b></div>`).join("") : '<p class="sub">\u0995\u09CB\u09A8\u09CB \u09A7\u09BE\u09B0 \u09A8\u09C7\u0987\u0964 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0\u09C7 "\u{1F91D} \u09A7\u09BE\u09B0 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE" \u09AC\u09BE "\u21A9\uFE0F \u09A7\u09BE\u09B0 \u09AB\u09C7\u09B0\u09A4" \u09AC\u09C7\u099B\u09C7 \u09A8\u09BF\u09B2\u09C7 \u098F\u0996\u09BE\u09A8\u09C7 \u09B9\u09BF\u09B8\u09BE\u09AC \u0986\u09B8\u09AC\u09C7\u0964</p>'}<button class="btn ghost wide" id="cls">\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09C1\u09A8</button>`, (r) => {
+            r.querySelector("#cls").onclick = closeSheet2;
+          });
+        }
         case "fm-ft":
           return ftForm(null, d.from ? { from: d.from } : null);
         case "fm-ct":
@@ -8060,7 +8080,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       }
     }, { passive: true });
   }
-  var fm = install({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue: hue2, persAccs: () => accAll(), repCard: (id) => fundRepCard(id), shareText, photoField, attSave, attIc, docPdf: (s) => rp.docPdf(s), receiptOut: (r, t) => rp.receiptOut(r, t), brand: () => appName() });
+  var fm = install({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue: hue2, persAccs: () => accAll(), repCard: (id) => fundRepCard(id), shareText, photoField, attSave, attIc, openSheet, closeSheet, docPdf: (s) => rp.docPdf(s), receiptOut: (r, t) => rp.receiptOut(r, t), brand: () => appName() });
   var mAdd = (m, n) => shiftMonth(m, n);
   var lastDay = (m) => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
   function monthSumData(m) {

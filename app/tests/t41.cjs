@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+const TD=await p.evaluate(()=>{const d=new Date();return d.toISOString().slice(0,10)});
+await p.evaluate(td=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;
+L.docs['users/'+u+'/fm_mosque_acc']={cash:{name:'ক্যাশ',e:'💵',c:'#1d9d73',open:5000,h:false,order:0,createdAt:1}};L.docs['users/'+u+'/fm_madrasa_acc']={cash:{name:'ক্যাশ',e:'💵',c:'#1d9d73',open:0,h:false,order:0,createdAt:1}};
+L.docs['users/'+u+'/ftx']={x1:{date:td,from:'mosque:cash',to:'madrasa:cash',amt:1000,kind:'loan',ts:1},x2:{date:td,from:'madrasa:cash',to:'mosque:cash',amt:400,kind:'repay',ts:2}};localStorage.setItem(k,JSON.stringify(L))},TD);
+await p.reload();await w(1500);
+await p.goto(p.url().split('#')[0]+'#/fm/mosque/set');await w(800);
+T('buttons',await p.locator('[data-act=fm-loans]').count()===1&&await p.locator('[data-act=fm-ft]').count()>=1);
+await p.click('[data-act=fm-loans]');await w(500);const t=await p.locator('#sheetRoot').innerText();console.log(t.replace(/\n/g,'|'));
+T('net 600 madrasa owes',t.includes('৬০০')&&t.includes('ওরা আমাদের দেবে'));
+await p.click('#cls');await w(300);await p.click('[data-act=fm-ft]');await w(500);T('kind seg in form',await p.locator('#sheetRoot >> text=ধার দেওয়া').count()>0);
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();
