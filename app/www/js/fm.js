@@ -23,7 +23,7 @@ const PERIODS = [['day', 'দৈনিক'], ['week', 'সাপ্তাহি�
 const BGS = { wifi: ['#e6f4f7', '#ffffff', '#fff4e0', '#eef2f7'], mosque: ['#eaf5ee', '#ffffff', '#f4efe3', '#e8f1f8'], madrasa: ['#efeefb', '#ffffff', '#fbf1e6', '#e8f6f4'] };
 
 export function install(c) {
-  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, shareText, photoField, attSave, attIc } = c;
+  const { D, S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, shareText, photoField, attSave, attIc, docPdf, receiptOut, brand } = c;
   const FM = { ftx: [] }; KS.forEach(k => { FM[k] = { cfg: null, tx: [], acc: [], ppl: [] }; });
   const P = k => `users/${S.target}/fm_${k}_`;
   const FP = () => `users/${S.target}/ftx`;
@@ -38,7 +38,7 @@ export function install(c) {
     const cats = Array.isArray(r.cats) ? r.cats : [...K.cats.in.map(x => mkCat(k, 'in', x)), ...K.cats.out.map(x => mkCat(k, 'out', x))];
     const ws = []; const seen = new Set(); (Array.isArray(r.widgets) ? r.widgets : []).forEach(w => { if (WL[w.id] && K.widgets.includes(w.id) && !seen.has(w.id)) { seen.add(w.id); ws.push({ id: w.id, on: w.on !== false }); } });
     K.widgets.forEach(id => { if (!seen.has(id)) ws.push({ id, on: true }); });
-    return { name: r.name || K.n, e: r.e || K.e, logo: r.logo || '', c1: r.c1 || K.c1, c2: r.c2 || K.c2, bg: r.bg || K.bg, cats, widgets: ws, fields: Array.isArray(r.fields) ? r.fields : K.fields, rp: r.rp || 'month', billAmt: r.billAmt === undefined ? 600 : +r.billAmt || 0 };
+    return { name: r.name || K.n, e: r.e || K.e, logo: r.logo || '', c1: r.c1 || K.c1, c2: r.c2 || K.c2, bg: r.bg || K.bg, cats, widgets: ws, fields: Array.isArray(r.fields) ? r.fields : K.fields, rp: r.rp || 'month', rates: (r.rates && typeof r.rates === 'object') ? r.rates : {}, billAmt: r.billAmt === undefined ? 600 : +r.billAmt || 0 };
   }
   const saveCfg = (k, patch) => D.set(P(k) + 'cfg', 'cfg', { ...cfg(k), ...patch });
   const accAll = k => FM[k].acc.length ? FM[k].acc.slice().sort((a, b) => (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0)) : (k === 'wifi' ? [{ id: 'cash', name: 'ক্যাশ (মাসিক বিল)', e: '💵', c: '#1d9d73', open: 0, order: 0 }, { id: 'setup', name: 'সেটআপ হিসাব', e: '🧰', c: '#2f6fd6', open: 0, order: 1 }] : [{ id: 'cash', name: 'ক্যাশ', e: '💵', c: '#1d9d73', open: 0, order: 0 }, { id: 'bank', name: 'ব্যাংক', e: '🏦', c: '#2f6fd6', open: 0, order: 1 }]);
@@ -94,7 +94,7 @@ export function install(c) {
     return L;
   }
   const epName = ep => { const [a, id] = epAcc(ep); if (a === 'p') { const l = c.persAccs(); const x = l.find(y => y.id === id); return '👤 ' + (x ? x.name : 'ব্যক্তিগত'); } if (KINDS[a]) { const x = accAll(a).find(y => y.id === id); return cfg(a).e + ' ' + (x ? x.name : cfg(a).name); } return ep; };
-  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(P(k) + 'att', it.id, it) : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
+  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(P(k) + 'att', it.id, it) : ''}${it.k === 'tx' && it.type === 'in' ? `<span class="atic" data-act="fm-rcpt" data-k="${k}" data-id="${esc(it.id)}" aria-label="রশিদ">🧾</span>` : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
   const empty = (t, k) => `<div class="empty2"><b>${t}</b>${k ? `<div class="eb"><button class="a" data-act="fm-new" data-k="${k}" data-t="in">＋ জমা যোগ করুন</button><button class="b" data-act="fm-new" data-k="${k}" data-t="out">− খরচ যোগ করুন</button></div>` : ''}</div>`;
 
   // ---------- মূল ভিউ ----------
@@ -173,7 +173,7 @@ export function install(c) {
     const p = person(k, id); if (!p) return `<div class="empty"><b>ব্যক্তিকে পাওয়া যায়নি</b></div>`;
     const y = S.fmy || S.month.slice(0, 4); const tot = sum(FM[k].tx.filter(t => t.type === 'in' && t.who === id));
     const rows = Array.from({ length: 12 }, (_, i) => { const mon = y + '-' + pad(i + 1), st = status(k, p, mon), pd = paidFor(k, id, mon); return `<button class="row" data-act="fm-collect" data-k="${k}" data-p="${id}" data-m="${mon}"><span class="cic" style="background:var(--chip)">${SL[st][0]}</span><span class="rm"><b>${MONTHS[i]} ${toBn(y)}</b><small>${SL[st][1]}${+p.monthly ? ' · নির্ধারিত ' + tk(p.monthly) : ''}</small></span><span class="amt ${pd ? 'inc' : ''}">${pd ? tk(pd) : '—'}</span></button>`; }).join('');
-    return `<section class="fmcard"><div class="lt">${pavh(p, true)}<div><b style="font-size:20px">${esc(p.name)}</b><small>${[p.guardian && 'অভিভাবক: ' + p.guardian, p.cls && 'ক্লাস: ' + p.cls, p.sid && 'আইডি: ' + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc).join(' · ')}</small></div></div><p class="hn2">মোট দিয়েছেন: <b>${tk(tot)}</b></p><button class="minibtn" data-act="fm-pedit" data-k="${k}" data-id="${id}">সম্পাদনা</button></section>
+    return `<section class="fmcard"><div class="lt">${pavh(p, true)}<div><b style="font-size:20px">${esc(p.name)}</b><small>${[p.guardian && 'অভিভাবক: ' + p.guardian, p.cls && 'ক্লাস: ' + p.cls, p.sid && 'আইডি: ' + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc).join(' · ')}</small></div></div><p class="hn2">মোট দিয়েছেন: <b>${tk(tot)}</b></p><button class="minibtn" data-act="fm-pedit" data-k="${k}" data-id="${id}">সম্পাদনা</button> <button class="minibtn" data-act="fm-pstmt" data-k="${k}" data-id="${id}">📄 স্টেটমেন্ট PDF</button></section>
     <div class="monthbar"><button data-act="fm-yr" data-d="-1">‹</button><label class="mlabel"><span>${toBn(y)}</span></label><button data-act="fm-yr" data-d="1">›</button></div><div class="rows">${rows}</div>`;
   }
   // মাসিক
@@ -225,6 +225,7 @@ export function install(c) {
     <label>ব্যাকগ্রাউন্ড</label><div class="swrow">${BGS[k].map(b => `<button type="button" data-act="fm-bg" data-k="${k}" data-v="${b}" class="${cf.bg === b ? 'on' : ''}" style="background:${b};border:1.5px solid var(--line)"></button>`).join('')}<label class="swc">🎨<input id="fmbg" type="color" value="${cf.bg}"></label></div></section>
     <section class="card"><h2>খাত (ইমোজি, রং, ক্রম)</h2>${cl('in', 'জমা / আয়ের খাত')}${cl('out', 'খরচের খাত')}</section>
     <section class="card"><h2>অ্যাকাউন্ট</h2><div class="rows">${accAll(k).map(a => `<button class="row${a.h ? ' dim' : ''}" data-act="fm-aedit" data-k="${k}" data-id="${esc(a.id)}">${cicE(esc(a.e), a.c)}<span class="rm"><b>${esc(a.name)}${a.h ? ' <span class="tag hid">লুকানো</span>' : ''}</b><small>শুরুর ব্যালেন্স ${tk(+a.open || 0)}</small></span><span class="amt">${tk(accBal(k, a))}</span></button>`).join('')}</div><button class="btn ghost" data-act="fm-anew" data-k="${k}">＋ নতুন অ্যাকাউন্ট</button></section>
+    <section class="card"><h2>💲 ফি-এর হার</h2><p class="sub">যেমন: মাসিক ফি, তানজিম ফি, ভর্তি ফি — একবার ঠিক করলে জমার ফর্মে এক ট্যাপে টাকা বসবে।</p><button class="btn ghost" data-act="fm-rates" data-k="${k}">হার ঠিক করুন${Object.keys(cf.rates || {}).length ? ' (' + toBn(Object.keys(cf.rates).length) + 'টি ঠিক আছে)' : ''}</button></section>
     <section class="card"><h2>ড্যাশবোর্ড উইজেট</h2>${cf.widgets.map((w, i) => `<div class="srow"><b>${WL[w.id]}</b><button data-act="fm-wmv" data-k="${k}" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button data-act="fm-wmv" data-k="${k}" data-i="${i}" data-d="1" ${i < cf.widgets.length - 1 ? '' : 'disabled'}>▼</button><button data-act="fm-wtg" data-k="${k}" data-i="${i}" class="${w.on ? 'on' : ''}">${w.on ? 'দেখাচ্ছে' : 'লুকানো'}</button></div>`).join('')}</section>
     <section class="card"><h2>${K.per.split('/')[0]}-এর তথ্যের ঘর</h2><p class="sub">নাম সবসময় থাকবে। বাকিগুলো চালু/বন্ধ করুন।</p>${K.fields.map(f => `<div class="srow"><b>${FL[f]}</b><button data-act="fm-ftg" data-k="${k}" data-f="${f}" class="${cf.fields.includes(f) ? 'on' : ''}">${cf.fields.includes(f) ? 'চালু' : 'বন্ধ'}</button></div>`).join('')}</section>
     <section class="card"><h2>রিপোর্ট অপশন</h2><label>ডিফল্ট রিপোর্ট সময়</label><div class="seg wrap">${PERIODS.map(([v, l]) => `<button data-act="fm-rpd" data-k="${k}" data-v="${v}" class="${cf.rp === v ? 'on' : ''}">${l}</button>`).join('')}</div></section>`;
@@ -233,11 +234,18 @@ export function install(c) {
   const catOpts = (k, t, cur) => { const o = cfg(k).cats.filter(x => x.type === t && (!x.h || x.name === cur)).map(x => ({ v: x.name, l: x.name, e: x.e, c: x.c })); if (cur && !o.some(x => x.v === cur)) { const i = catInfo(k, cur, t); o.push({ v: cur, l: cur, e: i.e, c: i.c }); } return o; };
   const accOpts = (k, cur) => { const o = accVis(k).map(a => ({ v: a.id, l: a.e + ' ' + a.name })); if (cur && !o.some(x => x.v === cur)) { const a = accAll(k).find(x => x.id === cur); if (a) o.push({ v: a.id, l: a.e + ' ' + a.name }); } return o; };
   const monOpts = () => { const out = [{ v: '', l: '— তারিখের মাস —' }]; const base = todayStr().slice(0, 7); for (let i = -18; i <= 6; i++) { const m = shiftMonth(base, i); out.push({ v: m, l: monthLabel(m) }); } return out.reverse().sort((a, b) => a.v ? (b.v ? b.v.localeCompare(a.v) : -1) : 1); };
+  const rateChips = (k, cat) => { const R = cfg(k).rates || {}, ks = cat && R[cat] ? [cat] : Object.keys(R).filter(x => +R[x] > 0); return ks.length ? [{ type: 'fill', target: 'amt', options: ks.map(x => [String(+R[x]), `💲 ${x} ${tk(+R[x])}`]) }] : []; };
+  function ratesForm(k) {
+    const ins = cfg(k).cats.filter(x => x.type === 'in' && !x.h); const R = cfg(k).rates || {};
+    formSheet({ title: '💲 ফি-এর হার (একবার ঠিক করুন)', zeroOk: true, saveLabel: 'সংরক্ষণ করুন', values: Object.fromEntries(ins.map((c, i) => ['r' + i, R[c.name] || ''])),
+      fields: () => [...ins.map((c, i) => ({ k: 'r' + i, label: c.e + ' ' + c.name, type: 'money', ph: 'হার নেই' }))],
+      onSave: async o => { const rates = {}; ins.forEach((c, i) => { if (+o['r' + i] > 0) rates[c.name] = +o['r' + i]; }); await saveCfg(k, { rates }); toast('হার সংরক্ষিত'); } });
+  }
   function txForm(k, t, type, pre) {
     const base = t || pre, ty0 = base ? base.type : type || 'in'; let warned = '';
     formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', advOpen: !!t || !!pre,
       values: base ? { ...base, acc: accId(k, base.acc), date: pre && !t ? (pre.date || todayStr()) : base.date, who: base.who || '', for: base.for || '' } : { type: ty0, date: todayStr(), amt: '', cat: '', note: '', who: '', for: '', acc: accVis(k)[0].id },
-      fields: v => [{ k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' },
+      fields: v => [{ k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, ...(v.type === 'in' ? rateChips(k, v.cat) : []),
         { k: 'cat', label: v.type === 'in' ? 'খাত (কোথা থেকে)' : 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, v.type, v.cat)] },
         { k: 'who', label: KINDS[k].per.split('/')[0] + ' (ঐচ্ছিক)', type: 'select', options: [{ v: '', l: '—' }, ...FM[k].ppl.filter(p => p.active !== false || p.id === v.who).map(p => ({ v: p.id, l: p.name }))], adv: true },
         ...(v.type === 'in' ? [{ k: 'for', label: 'যে মাসের জন্য (মাসিক হিসাবে)', type: 'select', options: monOpts(), adv: true }] : []),
@@ -282,6 +290,8 @@ export function install(c) {
 
   // ---------- অ্যাকশন/ইনপুট ----------
   const mv = (arr, i, d) => { const j = i + d; if (arr[j]) [arr[i], arr[j]] = [arr[j], arr[i]]; return arr; };
+  const rcptSpec = (k, t, p) => ({ brand: brand(), no: 'R-' + t.date.replace(/-/g, '').slice(2) + '-' + String(t.id).slice(-3).toUpperCase(), date: t.date, file: `Receipt-${t.date}-${String(t.id).slice(-4)}`, amt: tk(t.amt),
+    lines: [['নাম', (p && p.name) || t.cat || '—'], ['খাত', t.cat || '—'], ...(t.for ? [['কোন মাসের', monthLabel(t.for)]] : []), ['প্রতিষ্ঠান/ফান্ড', cfg(k).name]] });
   async function onAct(a, d) {
     const k = d.k;
     switch (a) {
@@ -293,6 +303,13 @@ export function install(c) {
       case 'fm-ct': S.fmct = d.v; return paint();
       case 'fm-t': S.fmt = d.v; return paint();
       case 'fm-pa': S.fmpa = d.v; return paint();
+      case 'fm-pstmt': { const p = person(k, d.id); if (!p) return; const l = FM[k].tx.filter(t => t.type === 'in' && t.who === p.id).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0)); const tot = sum(l), dm = x => toBn(x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4));
+        return docPdf({ file: `Statement-${todayStr()}-${String(p.id).slice(-4)}`, brand: brand(), title: cfg(k).name + ' — স্টেটমেন্ট', name: p.name, sub: [p.guardian && 'অভিভাবক: ' + p.guardian, p.cls && 'ক্লাস: ' + p.cls, p.phone].filter(Boolean).join(' · ') || cfg(k).name, share: 1,
+          summary: [['মোট জমা', tk(tot), '#047857'], ['লেনদেন', toBn(l.length) + 'টি'], ['সর্বশেষ', l.length ? dm(l[l.length - 1].date) : '—'], ...(+p.monthly ? [['মাসিক নির্ধারিত', tk(p.monthly)]] : [])],
+          cols: [{ h: 'তারিখ', w: 2 }, { h: 'খাত', w: 3 }, { h: 'মাস', w: 2 }, { h: 'টাকা', w: 2, al: 'right', b: 1 }], rows: l.map(t => [dm(t.date), t.cat || '—', t.for ? monthLabel(t.for) : '—', tk(t.amt)]), foot: ['মোট জমা', tk(tot)] }); }
+      case 'fm-rcpt': { const t = FM[k].tx.find(x => x.id === d.id); if (!t) return; const p = t.who ? person(k, t.who) : null;
+        return menuSheet('🧾 রশিদ — কোন রূপে?', [{ l: '🖼 ছবি (হোয়াটসঅ্যাপে পাঠাতে সুবিধা)', f: () => receiptOut(rcptSpec(k, t, p), 'png') }, { l: '📄 PDF', f: () => receiptOut(rcptSpec(k, t, p), 'pdf') }]); }
+      case 'fm-rates': return ratesForm(k);
       case 'fm-pnew': return personForm(k);
       case 'fm-pedit': return personForm(k, person(k, d.id));
       case 'fm-yr': S.fmy = String(+(S.fmy || S.month.slice(0, 4)) + +d.d); return paint();

@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;L.docs['users/'+u+'/tx']={a:{type:'expense',date:'2026-11-02',amt:777,cat:'খাবার',item:'বিরিয়ানি',ts:1}};L.docs['funds']={f1:{name:'মক্তব',icon:'📚',heads:['মাসিক ফি'],groups:[],createdBy:u,createdAt:1,members:{[u]:{r:'editor',n:'T',u:'tuser'}},memberIds:[u]}};L.docs['funds/f1/people']={p1:{name:'রাহিম',guardian:'করিম',phone:'01711111111',ts:1}};L.docs['funds/f1/tx']={t1:{type:'in',date:'2026-10-05',head:'মাসিক ফি',name:'রাহিম',amt:300,ts:1}};localStorage.setItem(k,JSON.stringify(L))});
+await p.reload();await w(1500);await p.goto(p.url().split('#')[0]+'#/search');await w(700);
+const q=async v=>{await p.fill('#gsq',v);await w(300);return p.locator('#gsl').innerText()};
+let t=await q('রাহিম');T('finds fund person+tx',t.includes('মক্তব')&&t.includes('৩০০'));
+t=await q('৭৭৭');T('bangla digit amount',t.includes('বিরিয়ানি'));
+t=await q('777');T('ascii amount',t.includes('বিরিয়ানি'));
+t=await q('01711');T('phone',t.includes('রাহিম'));
+t=await q('zzzz');T('none',t.includes('কিছু পাওয়া যায়নি'));
+await q('বিরিয়ানি');await p.click('#gsl [data-act=edit-tx]');await w(500);T('opens edit sheet',await p.locator('#sheetRoot .sheet').count()>0);
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

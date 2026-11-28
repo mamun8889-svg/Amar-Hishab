@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const fs=require('fs');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900},acceptDownloads:true});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;L.docs['funds']={f1:{name:'মক্তব',icon:'📚',heads:['মাসিক ফি','ভর্তি'],groups:[],createdBy:u,createdAt:1,members:{[u]:{r:'editor',n:'T',u:'tuser'}},memberIds:[u]}};L.docs['funds/f1/people']={p1:{name:'রাহিম',guardian:'করিম',phone:'01711111111',ts:1}};L.docs['funds/f1/tx']={t1:{type:'in',date:'2026-10-05',head:'মাসিক ফি',name:'রাহিম',amt:300,ts:1},t2:{type:'in',date:'2026-11-05',head:'মাসিক ফি',name:'রাহিম',amt:300,ts:2},t3:{type:'in',date:'2026-11-06',head:'ভর্তি',name:'অন্য',amt:900,ts:3}};localStorage.setItem(k,JSON.stringify(L))});
+await p.reload();await w(1500);
+const dl=async(fn)=>{const [d]=await Promise.all([p.waitForEvent('download',{timeout:20000}),fn()]);const path=await d.path();return {n:d.suggestedFilename(),b:fs.readFileSync(path)}};
+await p.goto(p.url().split('#')[0]+'#/fund/f1/people');await w(800);
+let r=await dl(()=>p.click('[data-act=f-pstmt]'));console.log(r.n,r.b.length);T('statement pdf',r.n.startsWith('Statement-')&&r.b.slice(0,4).toString()==='%PDF'&&r.b.length>20000);fs.writeFileSync('/tmp/stmt.pdf',r.b);
+await p.goto(p.url().split('#')[0]+'#/fund/f1/in');await w(800);
+T('receipt icon',await p.locator('[data-act=f-rcpt]').count()===3);
+await p.locator('[data-act=f-rcpt]').first().click();await w(400);
+r=await dl(()=>p.click('#sheetRoot >> text=ছবি'));T('receipt png',r.n.endsWith('.png')&&r.b.slice(1,4).toString()==='PNG');fs.writeFileSync('/tmp/rc.png',r.b);
+await p.locator('[data-act=f-rcpt]').first().click();await w(400);
+r=await dl(()=>p.click('#sheetRoot >> text=PDF'));T('receipt pdf',r.n.endsWith('.pdf')&&r.b.slice(0,4).toString()==='%PDF');
+// fm
+await p.goto(p.url().split('#')[0]+'#/fm/madrasa/ppl');await w(900);
+await p.click('[data-act=fm-pnew]');await w(500);await p.fill('#f_name','আলী');await p.click('#sheetRoot button[type=submit]');await w(700);
+await p.click('.lrow');await w(700);
+r=await dl(()=>p.click('[data-act=fm-pstmt]'));T('fm statement',r.b.slice(0,4).toString()==='%PDF');
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

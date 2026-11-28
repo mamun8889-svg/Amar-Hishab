@@ -306,6 +306,59 @@ export function install(c) {
       saveBin(fn, 'application/pdf', pdfOf(pgs)); toast((d.type === 'month' ? 'মাসিক' : d.type === 'year' ? 'বাৎসরিক' : 'সময়কালের') + ' PDF রিপোর্ট তৈরি হয়েছে');
     } catch (e) { console.error('PDFERR', e && e.stack); toast('PDF তৈরি হয়নি: ' + (e.message || '')); }
   }
+
+  // ---- ব্যক্তির স্টেটমেন্ট ও পেমেন্ট রশিদ (PDF / ছবি) ----
+  function replay(ops, g) { ops.forEach(([t, k, a]) => { if (t === 0) g[k] = a; else if (k === 'roundRect' && !g.roundRect) g.rect(a[0], a[1], a[2], a[3]); else g[k](...a); }); }
+  const dsp = d => d ? toBn(d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4)) : '';
+  function docOps(spec) {
+    const pages = []; let x, y;
+    const font = (sz, wt) => `${wt || 400} ${sz * PT}px ${F}`;
+    const meas = (s, sz, wt) => { mc.font = font(sz, wt); return mc.measureText(String(s)).width; };
+    const T = (s, px, cy, sz, wt, col, al) => { x.font = font(sz, wt); x.fillStyle = col || '#0f172a'; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.fillText(strip(s), px, cy); };
+    const fit = (s, mw, sz, wt) => { s = strip(s); if (meas(s, sz, wt) <= mw) return s; while (s.length > 1 && meas(s + '…', sz, wt) > mw) s = s.slice(0, -1); return s + '…'; };
+    const RR = (a, b, w, h, fill, r, stroke) => { x.beginPath(); x.roundRect(a, b, w, h, r || 0); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1.5; x.stroke(); } };
+    const np = () => { const o = []; pages.push(o); x = rec(o); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); y = TOP; };
+    const head = (first) => { RR(L, y, CW, first ? 190 : 90, '#1e3a8a', 18); T(spec.brand || 'আমার হিসাব', L + 34, y + 38, 11, 600, '#bfdbfe'); T(spec.title, R - 34, y + 38, 11, 600, '#bfdbfe', 'right');
+      if (first) { T(fit(spec.name, CW - 70, 22, 700), L + 34, y + 96, 22, 700, '#fff'); T(fit(spec.sub || '', CW - 70, 10.5, 400), L + 34, y + 146, 10.5, 400, '#cbd5e1'); } else T(fit(spec.name, CW - 70, 14, 700), L + 34, y + 62, 14, 700, '#fff'); y += (first ? 190 : 90) + 24; };
+    np(); head(true);
+    if (spec.summary) { const n = spec.summary.length, gw = (CW - (n - 1) * 14) / n; spec.summary.forEach(([l, v, col], i) => { const bx = L + i * (gw + 14); RR(bx, y, gw, 104, '#f1f5f9', 14); T(l, bx + gw / 2, y + 30, 9.5, 500, '#64748b', 'center'); T(fit(v, gw - 20, 16, 700), bx + gw / 2, y + 72, 16, 700, col || '#0f172a', 'center'); }); y += 104 + 30; }
+    const cols = spec.cols, tw = cols.reduce((a, c) => a + c.w, 0); let cx = [], ax = L + 16; cols.forEach(c => { cx.push(ax); ax += c.w / tw * (CW - 32); });
+    const th = () => { RR(L, y, CW, 60, '#e2e8f0', 10); cols.forEach((c, i) => { const w = c.w / tw * (CW - 32); T(c.h, c.al === 'right' ? cx[i] + w - 4 : cx[i], y + 30, 10, 700, '#334155', c.al); }); y += 60; };
+    th(); let cnt = 0;
+    spec.rows.forEach((r, ri) => { if (y + RH > BOT - 40) { np(); head(false); th(); }
+      if (ri % 2) RR(L, y, CW, RH, '#f8fafc', 0); cols.forEach((c, i) => { const w = c.w / tw * (CW - 32); T(fit(r[i], w - 10, 10.5, c.b ? 700 : 400), c.al === 'right' ? cx[i] + w - 4 : cx[i], y + RH / 2, 10.5, c.b ? 700 : 400, c.col && c.col(r) || '#0f172a', c.al); });
+      x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, y + RH); x.lineTo(R, y + RH); x.stroke(); y += RH; cnt++; });
+    if (!spec.rows.length) { T('কোনো লেনদেন নেই', W / 2, y + 50, 11, 400, '#94a3b8', 'center'); y += 100; }
+    if (spec.foot) { y += 20; if (y + 110 > BOT) { np(); head(false); } RR(L, y, CW, 90, '#eff6ff', 14); T(spec.foot[0], L + 30, y + 45, 12, 600, '#1e3a8a'); T(spec.foot[1], R - 30, y + 45, 16, 700, '#1e3a8a', 'right'); y += 110; }
+    pages.forEach((o, i) => { const g = rec(o); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(8.5, 400); g.fillStyle = '#94a3b8'; g.fillText(`${spec.brand || 'আমার হিসাব'} · ${dsp(todayStr())} · পৃষ্ঠা ${toBn(i + 1)}/${toBn(pages.length)}`, W / 2, H - 36); });
+    return pages;
+  }
+  async function docPdf(spec) {
+    try { if (document.fonts) { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 20px AhSans`, 'আমার'))).catch(() => {}); await document.fonts.ready; }
+      const pgs = docOps(spec).map(q => bands(q)); saveBin(spec.file + '.pdf', 'application/pdf', pdfOf(pgs), spec.share); toast('PDF তৈরি হয়েছে' + (spec.share ? '' : ' — ডাউনলোডে সংরক্ষিত')); return true;
+    } catch (e) { console.error('DOCERR', e && e.stack); toast('PDF তৈরি হয়নি: ' + (e.message || '')); return false; }
+  }
+  // রশিদ: একটি কার্ড — ছবি (PNG) ও PDF দুটোই
+  function receiptOps(r) {
+    const o = []; const x = rec(o), font = (sz, wt) => `${wt || 400} ${sz * PT}px ${F}`; x.fillStyle = '#fff'; x.fillRect(0, 0, W, 1000);
+    const T = (s, px, cy, sz, wt, col, al) => { x.font = font(sz, wt); x.fillStyle = col || '#0f172a'; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.fillText(strip(s), px, cy); };
+    const RR = (a, b, w, h, fill, rr, stroke) => { x.beginPath(); x.roundRect(a, b, w, h, rr || 0); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 2; x.stroke(); } };
+    const cl = 60, cw = W - 120; RR(cl, 50, cw, 900, '#fff', 26, '#cbd5e1'); RR(cl, 50, cw, 190, '#1e3a8a', 26); RR(cl, 190, cw, 50, '#1e3a8a', 0);
+    T(r.brand, W / 2, 112, 15, 700, '#fff', 'center'); T('পেমেন্ট রশিদ', W / 2, 176, 11, 500, '#bfdbfe', 'center');
+    T('রশিদ নং: ' + r.no, cl + 50, 292, 10, 500, '#64748b'); T('তারিখ: ' + dsp(r.date), cl + cw - 50, 292, 10, 500, '#64748b', 'right');
+    let yy = 360; r.lines.forEach(([l, v]) => { T(l, cl + 50, yy, 10.5, 400, '#64748b'); T(v, cl + cw - 50, yy, 12, 600, '#0f172a', 'right'); x.strokeStyle = '#e2e8f0'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cl + 50, yy + 34); x.lineTo(cl + cw - 50, yy + 34); x.stroke(); yy += 74; });
+    RR(cl + 50, yy + 10, cw - 100, 150, '#ecfdf5', 18); T('প্রাপ্ত টাকা', W / 2, yy + 56, 10.5, 500, '#047857', 'center'); T(r.amt, W / 2, yy + 112, 26, 700, '#047857', 'center');
+    T(r.thanks || 'জাযাকাল্লাহু খাইরান — ধন্যবাদ', W / 2, yy + 230, 10.5, 500, '#475569', 'center'); T('এটি কম্পিউটার-তৈরি রশিদ', W / 2, 920, 8.5, 400, '#94a3b8', 'center');
+    return o;
+  }
+  async function receiptOut(r, kind) {
+    try { if (document.fonts) { await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 20px AhSans`, 'আমার'))).catch(() => {}); await document.fonts.ready; }
+      const ops = receiptOps(r);
+      if (kind === 'pdf') { saveBin(r.file + '.pdf', 'application/pdf', pdfOf([bands(ops)]), 1); return toast('রশিদ PDF তৈরি হয়েছে'); }
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = 1000; const g = cv.getContext('2d'); replay(ops, g);
+      const u8 = b64u8(cv.toDataURL('image/png').split(',')[1]); saveBin(r.file + '.png', 'image/png', u8, 1); toast('রশিদের ছবি তৈরি হয়েছে');
+    } catch (e) { console.error('RCPTERR', e && e.stack); toast('রশিদ তৈরি হয়নি: ' + (e.message || '')); }
+  }
   const monthPdf = () => pdfReport({ type: 'month', from: S.month + '-01', to: S.month + '-' + pad2(new Date(+S.month.slice(0, 4), +S.month.slice(5, 7), 0).getDate()) });
-  return { monthXlsx, xlsxReport, monthPdf, pdfReport, data };
+  return { monthXlsx, xlsxReport, monthPdf, pdfReport, data, docPdf, receiptOut };
 }

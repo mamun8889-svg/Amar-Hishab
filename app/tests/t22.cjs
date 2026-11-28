@@ -25,16 +25,16 @@ await p.evaluate(t=>{document.querySelector('#f_rd').value=t;document.querySelec
 await p.click('.sheet .btn.pri');await w(900);
 t=await txt();T('home preview shows reminder tomorrow 06:30 PM',t.includes('আগামীকাল • ০৬:৩০ PM')&&t.includes('২টি আইটেম বাকি'));
 const calls=await p.evaluate(()=>window.__calls);
-const rc=calls.filter(c=>c[0]==='remind');T('native alarm scheduled once with go-hash & ms',rc.length>=1&&/^#\/note\//.test(rc[0][4])&&Math.abs(+rc[0][6]-new Date(tmr+'T18:30').getTime())<1000&&rc[0][5]===0);
+const rc=calls.filter(c=>c[0]==='remind'&&c[1]!=='ah_monthend');T('native alarm scheduled once with go-hash & ms',rc.length>=1&&/^#\/note\//.test(rc[0][4])&&Math.abs(+rc[0][6]-new Date(tmr+'T18:30').getTime())<1000&&rc[0][5]===0);
 await w(900);T('permission prompt shown',(await txt()).includes('নোটিফিকেশনের অনুমতি'));await p.click('.sheet .btn.pri, .sheet button:has-text("অনুমতি দিন")');await w(400);T('permission requested after tap',(await p.evaluate(()=>window.__calls)).some(c=>c[0]==='ask'));
-const n1=rc.length;await p.evaluate(()=>location.hash='#/home');await w(300);await p.evaluate(()=>location.hash='#/notes');await w(300);T('no duplicate scheduling on re-render',(await p.evaluate(()=>window.__calls.filter(c=>c[0]==='remind').length))===n1);
+const n1=rc.length;await p.evaluate(()=>location.hash='#/home');await w(300);await p.evaluate(()=>location.hash='#/notes');await w(300);T('no duplicate scheduling on re-render',(await p.evaluate(()=>window.__calls.filter(c=>c[0]==='remind'&&c[1]!=='ah_monthend').length))===n1);
 // due-now + ack: write a past reminder directly
 await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const col=L.docs['users/'+L.session+'/notes'];const id=Object.keys(col)[0];col[id].rem={d:'2026-11-20',t:'09:00',rep:'once',ack:0};localStorage.setItem(k,JSON.stringify(L))});
 await p.reload();await w(1500);t=await txt();T('due-now badge shown',t.includes('এখন করার সময়')&&!!(await p.$('.ntp.due')));
 await p.click('.ntp.due');await w(900);await p.evaluate(()=>location.hash='#/home');await w(600);t=await txt();T('opening note clears badge',!t.includes('এখন করার সময়')&&t.includes('সময় পার হয়েছে'));
 // repeat: daily in the past → next occurrence in future, scheduled with rep=1
 await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const col=L.docs['users/'+L.session+'/notes'];const id=Object.keys(col)[0];col[id].rem={d:'2026-11-01',t:'07:15',rep:'day',ack:Date.now()};localStorage.setItem(k,JSON.stringify(L));window.__calls.length=0});
-await p.reload();await w(1500);const rc2=await p.evaluate(()=>window.__calls.filter(c=>c[0]==='remind'));
+await p.reload();await w(1500);const rc2=await p.evaluate(()=>window.__calls.filter(c=>c[0]==='remind'&&c[1]!=='ah_monthend'));
 T('daily repeat scheduled for next future occurrence (rep=1)',rc2.length===1&&rc2[0][5]===1&&+rc2[0][6]>Date.now()&&+rc2[0][6]-Date.now()<=864e5+1000);
 // disable reminder → unremind
 await p.click('.ntp >> nth=0');await w(500);await p.click('[data-act=nt-menu]');await w(300);await p.click('.sheet button:has-text("রিমাইন্ডার পরিবর্তন")');await w(400);await p.click('.seg[data-seg=rem] button[data-v=off]');await w(200);await p.click('.sheet .btn.pri');await w(800);

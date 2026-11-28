@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');const fs=require('fs');const {execSync}=require('child_process');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900},acceptDownloads:true});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();ctx.setDefaultTimeout(60000);const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+const TD=await p.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
+await p.evaluate(td=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;
+L.docs['users/'+u+'/fm_mosque_tx']={m1:{type:'in',amt:4000,date:td,cat:'',who:'',for:'',note:'',ts:1}};
+L.docs['users/'+u+'/fm_mosque_acc']={cash:{name:'ক্যাশ',e:'💵',c:'#1d9d73',open:1500,h:false,order:0,createdAt:1}};
+L.docs['users/'+u+'/fm_madrasa_acc']={cash:{name:'ক্যাশ',e:'💵',c:'#1d9d73',open:0,h:false,order:0,createdAt:1}};
+L.docs['users/'+u+'/ftx']={x1:{date:td,from:'mosque:cash',to:'madrasa:cash',amt:500,ts:2}};
+localStorage.setItem(k,JSON.stringify(L))},TD);
+await p.reload();await w(1500);
+await p.goto(p.url().split('#')[0]+'#/fm/mosque');await w(600);await p.evaluate(()=>{location.hash='#/fm/mosque/rep'});await w(900);
+const [d]=await Promise.all([p.waitForEvent('download',{timeout:120000}),p.click('[data-act=frp][data-m=month][data-x]')]);const f='/tmp/fr.xlsx';await d.saveAs(f);
+const ss=execSync('cd /tmp && rm -rf frx && mkdir frx && cd frx && unzip -q ../fr.xlsx && cat xl/worksheets/*.xml; cat xl/sharedStrings.xml 2>/dev/null; true').toString();
+T('opening line present',ss.includes('প্রারম্ভিক জের'));T('transfer out line present',ss.includes('ট্রান্সফার (প্রদান)'));
+const bal=await p.evaluate(()=>document.body.innerText);console.log(bal.slice(0,150).replace(/\n/g,'|'));
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

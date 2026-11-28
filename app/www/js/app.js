@@ -166,7 +166,7 @@ function render() {
   if (!S.me) return renderAuth();
   if (S.intr) return renderIntruder();
   const sy = scrollY, r = route(); let body = '';
-  try { body = r.name === 'book' ? viewBook(r) : r.name === 'funds' ? viewFunds() : r.name === 'fund' ? viewFund(r) : r.name === 'loans' ? viewLoans() : r.name === 'loan' ? viewLoan(r) : r.name === 'budget' ? pl.viewPlan() : r.name === 'notes' ? nt.viewNotes() : r.name === 'note' ? nt.viewNote(r) : r.name === 'cats' ? viewCats() : r.name === 'accounts' ? viewAccounts() : r.name === 'reports' ? viewReports() : r.name === 'fm' ? fm.view(r) : r.name === 'custom' ? viewCustom() : r.name === 'settings' || r.name === 'me' ? viewSettings() : r.name === 'admin' && isSuper() ? viewAdmin() : viewHome(); }
+  try { body = r.name === 'book' ? viewBook(r) : r.name === 'funds' ? viewFunds() : r.name === 'fund' ? viewFund(r) : r.name === 'loans' ? viewLoans() : r.name === 'loan' ? viewLoan(r) : r.name === 'budget' ? pl.viewPlan() : r.name === 'search' ? viewSearch() : r.name === 'notes' ? nt.viewNotes() : r.name === 'note' ? nt.viewNote(r) : r.name === 'cats' ? viewCats() : r.name === 'accounts' ? viewAccounts() : r.name === 'reports' ? viewReports() : r.name === 'fm' ? fm.view(r) : r.name === 'custom' ? viewCustom() : r.name === 'settings' || r.name === 'me' ? viewSettings() : r.name === 'admin' && isSuper() ? viewAdmin() : viewHome(); }
   catch (e) { console.error(e); (S.errs ||= []).push(String(e.stack || e).slice(0, 300)); body = `<div class="empty"><b>কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।</b><a class="btn pri" href="#/home">হোমে যান</a></div>`; }
   $app.innerHTML = shell(r, body);
   scrollTo(0, sy); nt.afterRender(); fitIns();
@@ -218,7 +218,7 @@ function shell(r, body) {
   const fnd = r.name === 'fund' ? DB.funds.find(x => x.id === r.a) : null;
   const lp = r.name === 'loan' ? DB.people.find(x => x.id === r.a) : null;
   const fk = r.name === 'fm' ? fm.cfg(r.a) : null;
-  const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
+  const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', search: 'খুঁজুন', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
   const back = r.name === 'fm' ? (r.b === 'person' ? `#/fm/${r.a}/ppl` : '#/home') : r.name === 'custom' ? '#/settings' : r.name === 'fund' ? '#/funds' : r.name === 'loan' ? '#/loans' : r.name === 'note' ? '#/notes' : r.name === 'admin' || r.name === 'funds' || r.name === 'cats' ? '#/settings' : '#/home';
   const left = r.name === 'home' ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace('·', '•'))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="ফিরে যান">${I.back}</a><span class="ttl">${esc(title)}</span>`;
   const dm = (h, ic, l, on) => `<a class="dm${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
@@ -231,7 +231,7 @@ function shell(r, body) {
   ${bar ? `<div class="actbar">${bar}</div>` : ''}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="মেনু"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}
+  ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
   <div class="dsep"></div>${fm.KS.map(k => { const c = fm.cfg(k); return dm('#/fm/' + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === 'fm' && r.a === k); }).join('')}<div class="dsep"></div>${dm('#/settings', I.cog, '⚙️ সেটিংস', ['settings', 'me', 'cats', 'funds', 'fund', 'admin', 'custom'].includes(n))}</aside>`;
 }
 function fabOK(r) {
@@ -282,7 +282,11 @@ function secChart(m) {
 }
 const allFunds = () => [...DB.funds.map(f => ({ id: f.id, name: f.name, icon: f.icon || '🗂', bal: fundBalance(f), href: `#/fund/${f.id}/dash` })), ...fm.KS.map(k => { const c = fm.cfg(k); return { id: 'fm_' + k, name: c.name, icon: c.e, bal: fm.bal(k), href: '#/fm/' + k }; })];
 const fundSrc = id => { const f = allFunds().find(x => x.id === id); if (!f) return null; const mk = t => ({ id: t.id, date: t.date, type: t.type === 'in' ? 'income' : 'expense', amt: +t.amt || 0, ts: t.ts || 0, note: t.note || '' });
-  if (id.startsWith('fm_')) { const k = id.slice(3), F = fm.FM[k]; return { name: f.name, slug: k, tx: F.tx.filter(t => t.date).map(t => { const p = t.who && F.ppl.find(x => x.id === t.who); return { ...mk(t), cat: t.cat || '', item: p ? p.name : '' }; }) }; }
+  if (id.startsWith('fm_')) { const k = id.slice(3), F = fm.FM[k]; const base = F.tx.filter(t => t.date).map(t => { const p = t.who && F.ppl.find(x => x.id === t.who); return { ...mk(t), cat: t.cat || '', item: p ? p.name : '' }; });
+    const ep = e => String(e).split(':')[0], xs = fm.FM.ftx.filter(x => ep(x.from) === k || ep(x.to) === k).map(x => { const inn = ep(x.to) === k && ep(x.from) !== k, out = ep(x.from) === k && ep(x.to) !== k; return inn || out ? { id: 'xf_' + x.id, date: x.date, type: inn ? 'income' : 'expense', amt: +x.amt || 0, ts: x.ts || 0, note: x.note || '', cat: inn ? 'ট্রান্সফার (প্রাপ্তি)' : 'ট্রান্সফার (প্রদান)', item: fm.epName ? fm.epName(inn ? x.from : x.to) : '' } : null; }).filter(Boolean);
+    const net = l => l.reduce((a, t) => a + (t.type === 'income' ? 1 : -1) * t.amt, 0), op = Math.round(fm.bal(k) - net(base) - net(xs)), ds = [...base, ...xs].map(t => t.date).sort();
+    const opening = op ? [{ id: 'open_' + k, date: ds[0] || todayStr(), type: op > 0 ? 'income' : 'expense', amt: Math.abs(op), ts: 0, note: 'শুরুর/প্রারম্ভিক ব্যালেন্স', cat: 'প্রারম্ভিক জের', item: 'আগের জের' }] : [];
+    return { name: f.name, slug: k, tx: [...opening, ...base, ...xs] }; }
   return { name: f.name, slug: id, tx: (DB.ftx[id] || []).filter(t => t.date).map(t => ({ ...mk(t), cat: t.head || '', item: t.name || '' })) }; };
 async function shareText(title, text) { const C = window.Capacitor; try { if (C?.Plugins?.Share) { await C.Plugins.Share.share({ title, text, dialogTitle: title }); return; } if (navigator.share) { await navigator.share({ title, text }); return; } } catch (e) { if (/cancel|abort/i.test(e.message || e.name || '')) return; } try { await navigator.clipboard.writeText(text); toast('তালিকা কপি হয়েছে — যেখানে ইচ্ছা পেস্ট করুন'); } catch (e) { toast('শেয়ার করা যায়নি'); } }
 function auditAll() { const t = todayStr(), out = [], dupKey = x => [x.type, x.date, +x.amt].join('|');
@@ -298,6 +302,37 @@ const attPersonal = () => txPath().replace(/tx$/, 'att'), attFund = id => `funds
 const photoField = (path, id, has) => ({ k: 'photo', type: 'photo', label: 'বিলের ছবি (ঐচ্ছিক)', has: !!(has && id), load: () => D.get(path, id).then(r => (r && r.img) || '') });
 async function attSave(path, id, photo, had) { if (photo && photo.startsWith('data:')) { await D.set(path, id, { img: photo, ts: Date.now() }); return 1; } if (photo === '__del') { try { await D.del(path, id); } catch (e) {} return 0; } return had ? 1 : 0; }
 const attIc = (path, id, t) => t && t.att ? `<span class="atic" data-act="att-view" data-p="${path}" data-id="${esc(id)}" aria-label="ছবি দেখুন">📎</span>` : '';
+// ---------- সব জায়গায় খুঁজুন ----------
+const nd = s => String(s == null ? '' : s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).toLowerCase();
+function searchAll(raw) {
+  const q = nd(raw).trim(); if (!q) return []; const hit = (...a) => a.some(v => v != null && v !== '' && nd(v).includes(q)), R = [];
+  DB.tx.forEach(t => hit(t.item, t.cat, t.note, t.person, t.amt) && R.push({ g: '💰 ব্যক্তিগত হিসাব', t: t.item || t.cat || TYPE_L[t.type] || '—', s: [dmy(t.date), TYPE_L[t.type], t.cat, t.note].filter(Boolean).join(' · '), amt: t.amt, d: t.date, act: 'edit-tx', id: t.id }));
+  DB.people.forEach(p => hit(p.name, p.phone) && R.push({ g: '🤝 ঋণ/ধার', t: p.name, s: p.phone || '', href: '#/loan/' + p.id }));
+  DB.funds.forEach(f => {
+    (DB.ftx[f.id] || []).forEach(t => hit(t.name, t.head, t.note, t.phone, t.qty, t.amt) && R.push({ g: '🗂 ' + f.name, t: t.name || '—', s: [dmy(t.date), t.type === 'in' ? 'কালেকশন' : 'খরচ', t.head, t.note].filter(Boolean).join(' · '), amt: t.amt, d: t.date, href: '#/fund/' + f.id + '/' + (t.type === 'in' ? 'in' : 'out') }));
+    (DB.fpeople[f.id] || []).forEach(p => hit(p.name, p.guardian, p.phone, p.address) && R.push({ g: '🗂 ' + f.name + ' — ব্যক্তি', t: p.name, s: [p.guardian && 'অভি: ' + p.guardian, p.phone].filter(Boolean).join(' · '), href: '#/fund/' + f.id + '/people' }));
+  });
+  fm.KS.forEach(k => { const c = fm.cfg(k), X = fm.FM[k]; if (!X) return;
+    (X.tx || []).forEach(t => { const p = t.who && (X.ppl || []).find(x => x.id === t.who); hit(t.cat, t.note, p && p.name, t.amt) && R.push({ g: c.e + ' ' + c.name, t: (p && p.name) || t.cat || '—', s: [dmy(t.date), t.type === 'in' ? 'জমা' : 'খরচ', t.cat, t.note].filter(Boolean).join(' · '), amt: t.amt, d: t.date, href: '#/fm/' + k + '/tx' }); });
+    (X.ppl || []).forEach(p => hit(p.name, p.guardian, p.phone, p.cls, p.sid) && R.push({ g: c.e + ' ' + c.name + ' — ব্যক্তি', t: p.name, s: [p.guardian && 'অভি: ' + p.guardian, p.phone].filter(Boolean).join(' · '), href: '#/fm/' + k + '/person/' + p.id })); });
+  return R.sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 80);
+}
+function searchList(q) {
+  const R = searchAll(q); if (!q.trim()) return '<div class="empty"><p>নাম, ফোন, টাকার অঙ্ক, খাত বা নোটের যেকোনো অংশ লিখুন।</p></div>'; if (!R.length) return '<div class="empty"><p>কিছু পাওয়া যায়নি।</p></div>';
+  let last = '', h = ''; R.sort((a, b) => a.g.localeCompare(b.g, 'bn')).forEach(r => { if (r.g !== last) { last = r.g; h += `<h4 class="msh">${esc(r.g)}</h4>`; } const inner = `<span class="rm"><b>${esc(r.t)}</b><small>${esc(r.s || '')}</small></span>${r.amt ? `<span class="amt">${tk(r.amt)}</span>` : ''}`; h += r.act ? `<button class="row" data-act="${r.act}" data-id="${esc(r.id)}">${inner}</button>` : `<a class="row" href="${r.href}">${inner}</a>`; });
+  return `<p class="sub">${toBn(R.length)}টি ফলাফল${R.length >= 80 ? ' (প্রথম ৮০টি)' : ''}</p><div class="rows">${h}</div>`;
+}
+function viewSearch() { return `<input class="search" id="gsq" type="search" placeholder="🔍 সব জায়গায় খুঁজুন — নাম, ফোন, টাকা, নোট…" value="${esc(S.gq || '')}" autocomplete="off" autofocus><div id="gsl">${searchList(S.gq || '')}</div>`; }
+const dmy = x => toBn(x.slice(8) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4));
+function stmtFund(f, p) {
+  const nm = (p.name || '').trim(), l = (DB.ftx[f.id] || []).filter(t => t.type === 'in' && (t.name || '').trim() === nm).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)), tot = l.reduce((a, t) => a + (+t.amt || 0), 0);
+  const per = {}; l.forEach(t => { const h = t.head || 'অন্যান্য'; per[h] = (per[h] || 0) + (+t.amt || 0); });
+  return rp.docPdf({ file: `Statement-${todayStr()}-${String(p.id).slice(-4)}`, brand: appName(), title: f.name + ' — স্টেটমেন্ট', name: nm, share: 1, sub: [p.guardian && 'অভিভাবক: ' + p.guardian, p.phone, p.group].filter(Boolean).join(' · ') || f.name,
+    summary: [['মোট জমা', tk(tot), '#047857'], ['লেনদেন', toBn(l.length) + 'টি'], ['সর্বশেষ', l.length ? dmy(l[l.length - 1].date) : '—']],
+    cols: [{ h: 'তারিখ', w: 2 }, { h: 'বাবদ', w: 3 }, { h: 'বিবরণ', w: 3 }, { h: 'টাকা', w: 2, al: 'right', b: 1 }], rows: l.map(t => [dmy(t.date), t.head || '—', t.note || (t.qty ? String(t.qty) : '') || '—', tk(t.amt)]),
+    foot: ['মোট জমা (' + Object.entries(per).map(([h, a]) => h + ' ' + tk(a)).join(', ') + ')', tk(tot)] });
+}
+const rcptFund = (f, t) => menuSheet('🧾 রশিদ — কোন রূপে?', [['🖼 ছবি (হোয়াটসঅ্যাপে পাঠাতে সুবিধা)', 'png'], ['📄 PDF', 'pdf']].map(([l, k]) => ({ l, f: () => rp.receiptOut({ brand: appName(), no: 'R-' + t.date.replace(/-/g, '').slice(2) + '-' + String(t.id).slice(-3).toUpperCase(), date: t.date, file: `Receipt-${t.date}-${String(t.id).slice(-4)}`, amt: tk(t.amt), lines: [['নাম', t.name || '—'], ['বাবদ', t.head || '—'], ...(t.note ? [['বিবরণ', t.note]] : []), ['ফান্ড', f.name]] }, k) })));
 const fundRepCard = id => `<section class="card"><h2>📄 রিপোর্ট (PDF / Excel)</h2><div class="seg"><button data-act="frp" data-f="${id}" data-m="month">📄 মাসিক PDF</button><button data-act="frp" data-f="${id}" data-m="range">📅 তারিখ বেছে PDF</button><button data-act="frp" data-f="${id}" data-m="year">🗓 বাৎসরিক PDF</button></div><div class="seg" style="margin-top:8px"><button data-act="frp" data-f="${id}" data-m="month" data-x="1">📊 মাসিক Excel</button><button data-act="frp" data-f="${id}" data-m="range" data-x="1">📅 তারিখ বেছে Excel</button><button data-act="frp" data-f="${id}" data-m="year" data-x="1">🗓 বাৎসরিক Excel</button></div><button class="btn ghost wide" data-act="audit" style="margin-top:10px">🔍 ভুল খোঁজো (সব হিসাবে)</button><p class="fhint">শুধু এই ফান্ডের হিসাব থাকবে — অন্য ফান্ডের সাথে মিশবে না। (ফান্ডের মধ্যে ট্রান্সফার ও শুরুর জের রিপোর্টে ধরা হয় না।)</p></section>`;
 const debtFunds = () => { const on = new Set(P.debtF || []); return allFunds().filter(f => on.has(f.id)).map(f => ({ f, b: f.bal })).filter(x => x.b > 0); };
 const fundLiab = () => debtFunds().reduce((a, x) => a + x.b, 0);
@@ -599,12 +634,12 @@ function fundList(f) {
   if (tab === 'people') {
     const unp = `<button class="btn ghost wide" data-act="f-unpaid" data-f="${f.id}" style="margin:8px 0">📋 এই মাসে কে দেয়নি</button>`;
     const all = DB.fpeople[f.id] || []; let l = all; if (S.pgroup) l = l.filter(p => p.group === S.pgroup); if (S.fq) l = l.filter(p => ((p.name || '') + (p.guardian || '') + (p.phone || '')).includes(S.fq.trim()));
-    return unp + (l.length ? `<div class="rows">${l.map((p, i) => `<div class="row static"><span class="no">${toBn(all.indexOf(p) + 1)}</span><span class="rm"><b>${esc(p.name)}</b><small>${[p.guardian && 'অভি: ' + esc(p.guardian), p.address && esc(p.address)].filter(Boolean).join(' · ')}</small></span>${p.phone ? `<a class="call" href="tel:${esc(p.phone)}" aria-label="ফোন করুন">☎</a>` : ''}${p.group ? `<span class="grp">${esc(p.group)}</span>` : ''}${can ? `<button class="mini" data-act="edit-person" data-f="${f.id}" data-id="${esc(p.id)}" aria-label="সম্পাদনা">✎</button>` : ''}</div>`).join('')}</div>` : `<div class="empty"><p>${S.fq || S.pgroup ? 'কিছু পাওয়া যায়নি।' : 'এখনও কেউ যোগ করা হয়নি।'}</p></div>`);
+    return unp + (l.length ? `<div class="rows">${l.map((p, i) => `<div class="row static"><span class="no">${toBn(all.indexOf(p) + 1)}</span><span class="rm"><b>${esc(p.name)}</b><small>${[p.guardian && 'অভি: ' + esc(p.guardian), p.address && esc(p.address)].filter(Boolean).join(' · ')}</small></span>${p.phone ? `<a class="call" href="tel:${esc(p.phone)}" aria-label="ফোন করুন">☎</a>` : ''}<button class="mini" data-act="f-pstmt" data-f="${f.id}" data-id="${esc(p.id)}" aria-label="স্টেটমেন্ট">📄</button>${p.group ? `<span class="grp">${esc(p.group)}</span>` : ''}${can ? `<button class="mini" data-act="edit-person" data-f="${f.id}" data-id="${esc(p.id)}" aria-label="সম্পাদনা">✎</button>` : ''}</div>`).join('')}</div>` : `<div class="empty"><p>${S.fq || S.pgroup ? 'কিছু পাওয়া যায়নি।' : 'এখনও কেউ যোগ করা হয়নি।'}</p></div>`);
   }
   const type = tab; let l = (DB.ftx[f.id] || []).filter(t => t.type === type && (S.fperiod === 'all' || (t.date || '').slice(0, 7) === S.fperiod));
   if (S.fq) l = l.filter(t => ((t.name || '') + (t.head || '') + (t.note || '') + (t.phone || '')).includes(S.fq.trim()));
   l.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
-  return l.length ? `<div class="rows">${l.map(t => `<${can ? 'button' : 'div'} class="row${can ? '' : ' static'}" ${can ? `data-act="edit-ftx" data-f="${f.id}" data-id="${esc(t.id)}"` : ''}><span class="rm"><b>${esc(t.name) || '—'}${attIc(attFund(f.id), t.id, t)}</b><small>${[t.date && dayLabel({ date: t.date }) + ' ' + toBn(t.date.slice(0, 4)), t.head && `<em class="tag">${esc(t.head)}</em>`, t.qty && esc(t.qty), t.note && esc(t.note)].filter(Boolean).join(' · ')}</small></span><span class="amt ${type === 'in' ? 'inc' : 'exp'}">${(+t.amt) ? tk(t.amt) : '—'}</span></${can ? 'button' : 'div'}>`).join('')}</div>` : `<div class="empty"><p>${S.fq ? 'কিছু পাওয়া যায়নি।' : 'কোনো এন্ট্রি নেই।'}</p></div>`;
+  return l.length ? `<div class="rows">${l.map(t => `<${can ? 'button' : 'div'} class="row${can ? '' : ' static'}" ${can ? `data-act="edit-ftx" data-f="${f.id}" data-id="${esc(t.id)}"` : ''}><span class="rm"><b>${esc(t.name) || '—'}${attIc(attFund(f.id), t.id, t)}${type === 'in' ? `<span class="atic" data-act="f-rcpt" data-f="${f.id}" data-id="${esc(t.id)}" aria-label="রশিদ">🧾</span>` : ''}</b><small>${[t.date && dayLabel({ date: t.date }) + ' ' + toBn(t.date.slice(0, 4)), t.head && `<em class="tag">${esc(t.head)}</em>`, t.qty && esc(t.qty), t.note && esc(t.note)].filter(Boolean).join(' · ')}</small></span><span class="amt ${type === 'in' ? 'inc' : 'exp'}">${(+t.amt) ? tk(t.amt) : '—'}</span></${can ? 'button' : 'div'}>`).join('')}</div>` : `<div class="empty"><p>${S.fq ? 'কিছু পাওয়া যায়নি।' : 'কোনো এন্ট্রি নেই।'}</p></div>`;
 }
 function viewFund(r) {
   const f = DB.funds.find(x => x.id === r.a);
@@ -630,7 +665,7 @@ function viewFund(r) {
 function fundSettings(f) {
   const mem = Object.entries(f.members || {}); const mng = canManageFund(f);
   return `${(() => { const i = (P.debtF || []).includes(f.id); return `<section class="card dbcard"><button class="dbrow${i ? ' on' : ''}" data-act="fund-debt" data-f="${esc(f.id)}" role="switch" aria-checked="${i}"><span class="fi">🔴</span><span class="dn">আমার দেনায় অন্তর্ভুক্ত করুন<small>${i ? 'এই ফান্ডের জমা হোম পেজের “আমার দেনা”-তে আছে' : 'দেনার হিসাবে নেই'}</small></span><i class="sw"></i></button></section>`; })()}<section class="card"><h2>সদস্য ও অনুমতি</h2><p class="sub">যাকে যোগ করবেন, শুধু সে-ই এই ফান্ড দেখতে পারবে।</p>${mem.map(([id, m]) => `<div class="mem"><span class="rm"><b>${esc(m.n || id)}</b><small>@${esc(m.u || '')}${id === f.createdBy ? ' · মালিক' : ''}</small></span><span class="chip">${m.r === 'editor' ? 'সম্পাদক' : 'দর্শক'}</span>${mng && id !== f.createdBy ? `<button class="mini" data-act="rm-member" data-f="${f.id}" data-id="${esc(id)}" aria-label="সরান">✕</button>` : ''}</div>`).join('')}${mng ? `<button class="btn pri" data-act="add-member" data-f="${f.id}">সদস্য যোগ করুন</button>` : ''}</section>
-  ${mng ? `<section class="card"><h2>ফান্ডের তথ্য</h2><button class="btn ghost" data-act="edit-fund" data-f="${f.id}">নাম, বাবদ ও গ্রুপ বদলান</button><button class="btn ghost" data-act="csv-fund" data-f="${f.id}">CSV ডাউনলোড</button>${isSuper() || f.createdBy === S.me.uid ? `<button class="btn ghost danger" data-act="del-fund" data-f="${f.id}">এই ফান্ড মুছে ফেলুন</button>` : ''}</section>` : ''}`;
+  ${mng ? `<section class="card"><h2>ফান্ডের তথ্য</h2><button class="btn ghost" data-act="edit-fund" data-f="${f.id}">নাম, বাবদ ও গ্রুপ বদলান</button><button class="btn ghost" data-act="fund-rates" data-f="${f.id}">💲 ফি-এর হার ঠিক করুন</button><button class="btn ghost" data-act="csv-fund" data-f="${f.id}">CSV ডাউনলোড</button>${isSuper() || f.createdBy === S.me.uid ? `<button class="btn ghost danger" data-act="del-fund" data-f="${f.id}">এই ফান্ড মুছে ফেলুন</button>` : ''}</section>` : ''}`;
 }
 
 // ---------- প্রোফাইল ----------
@@ -769,11 +804,18 @@ function newFund() {
 function editFund(f) {
   formSheet({ title: 'ফান্ডের তথ্য', values: { name: f.name, icon: f.icon, heads: (f.heads || []).join('\n'), groups: (f.groups || []).join(', '), id: f.id }, fields: fundFields, onSave: async o => { await D.set('funds', f.id, { ...strip(f), name: o.name, icon: o.icon, heads: lines(o.heads), groups: o.groups.split(/[,،]/).map(x => x.trim()).filter(Boolean) }); toast('বদলানো হয়েছে'); } });
 }
+const rateChips = (rates, key, toBnF = true) => { const R = rates || {}, ks = key && R[key] ? [key] : Object.keys(R).filter(x => +R[x] > 0); return ks.length ? [{ type: 'fill', target: 'amt', options: ks.map(x => [String(+R[x]), `💲 ${x} ${tk(+R[x])}`]) }] : []; };
+function ratesForm(f) {
+  const hs = f.heads || []; if (!hs.length) return toast('আগে ফান্ডে "বাবদ" যোগ করুন');
+  formSheet({ title: '💲 ফি-এর হার (একবার ঠিক করুন)', zeroOk: true, saveLabel: 'সংরক্ষণ করুন', values: Object.fromEntries(hs.map((h, i) => ['r' + i, (f.rates || {})[h] || ''])),
+    fields: () => [...hs.map((h, i) => ({ k: 'r' + i, label: h, type: 'money', ph: 'হার নেই' }))],
+    onSave: async o => { const rates = {}; hs.forEach((h, i) => { if (+o['r' + i] > 0) rates[h] = +o['r' + i]; }); await D.set('funds', f.id, { ...strip(f), rates }); toast('হার সংরক্ষিত'); } });
+}
 function ftxForm(f, type, t) {
   const inn = type === 'in'; let warned = '';
   formSheet({
-    title: t ? (inn ? 'কালেকশন সম্পাদনা' : 'খরচ সম্পাদনা') : (inn ? 'নতুন কালেকশন' : 'নতুন খরচ'), values: t ? { ...t } : { date: defDate(), name: '', head: (f.heads || [])[0] || '', amt: '', phone: '', qty: '', note: '' }, zeroOk: !!(t && !t.amt),
-    fields: v => [{ k: 'name', label: inn ? 'দাতার নাম' : 'সামান', type: 'text', req: true }, { k: 'date', label: 'তারিখ', type: 'date', req: true }, { k: 'head', label: 'বাবদ', type: 'select', options: cellOpts(f.heads || [], v.head, '— নেই —') }, { k: 'amt', label: 'টাকা', type: 'money', req: true, ph: '০' }, inn ? { k: 'phone', label: 'ফোন নাম্বার (ঐচ্ছিক)', type: 'tel' } : { k: 'qty', label: 'পরিমাণ (ঐচ্ছিক, লিখে)', type: 'text', ph: 'যেমন: ১ কার্টুন' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, photoField(attFund(f.id), t?.id, t?.att)],
+    title: t ? (inn ? 'কালেকশন সম্পাদনা' : 'খরচ সম্পাদনা') : (inn ? 'নতুন কালেকশন' : 'নতুন খরচ'), values: t ? { ...t } : { date: defDate(), name: '', head: (f.heads || [])[0] || '', amt: inn && (f.heads || [])[0] && (f.rates || {})[(f.heads || [])[0]] || '', phone: '', qty: '', note: '' }, zeroOk: !!(t && !t.amt),
+    fields: v => [{ k: 'name', label: inn ? 'দাতার নাম' : 'সামান', type: 'text', req: true }, { k: 'date', label: 'তারিখ', type: 'date', req: true }, { k: 'head', label: 'বাবদ', type: 'select', options: cellOpts(f.heads || [], v.head, '— নেই —') }, { k: 'amt', label: 'টাকা', type: 'money', req: true, ph: '০' }, ...(inn ? rateChips(f.rates, '') : []), inn ? { k: 'phone', label: 'ফোন নাম্বার (ঐচ্ছিক)', type: 'tel' } : { k: 'qty', label: 'পরিমাণ (ঐচ্ছিক, লিখে)', type: 'text', ph: 'যেমন: ১ কার্টুন' }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, photoField(attFund(f.id), t?.id, t?.att)],
     onSave: async o => { const dp = (DB.ftx[f.id] || []).find(x => x.id !== t?.id && x.type === type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, type].join('|'); if (dp && warned !== dk) { warned = dk; throw new Error(`⚠ এই ফান্ডে একই তারিখে একই টাকার (${tk(+o.amt)}) ${inn ? 'কালেকশন' : 'খরচ'} আগেই আছে: “${dp.name || '—'}”। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const d = { type, date: o.date, name: o.name, head: o.head, amt: o.amt, note: o.note, ts: t?.ts || Date.now() }; if (inn) d.phone = o.phone; else d.qty = o.qty; const tid = t ? t.id : newId(); const at = await attSave(attFund(f.id), tid, o.photo, t?.att); if (at) d.att = 1; await D.set(`funds/${f.id}/tx`, tid, d); toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
     onDelete: t ? async () => { await D.del(`funds/${f.id}/tx`, t.id); if (t.att) { try { await D.del(attFund(f.id), t.id); } catch (e) {} } toast('মুছে ফেলা হয়েছে'); } : null,
   });
@@ -939,6 +981,8 @@ $app.addEventListener('click', async e => {
       case 'rall': S.rall = !S.rall; return paint();
       case 'calday': S.brng = 'custom'; S.bfrom = S.bto = d.d; S.bt = 'all'; S.q = ''; return go('#/book/all');
       case 'csv-xlsx': return exportXlsx();
+      case 'f-pstmt': { const f = fundOf(d.f), p = f && (DB.fpeople[f.id] || []).find(x => x.id === d.id); return p && stmtFund(f, p); }
+      case 'f-rcpt': { const f = fundOf(d.f), t = f && (DB.ftx[f.id] || []).find(x => x.id === d.id); return t && rcptFund(f, t); }
       case 'att-view': { toast('ছবি লোড হচ্ছে…', 1200); try { const r = await D.get(d.p, d.id); if (r && r.img) return viewPhoto(r.img); toast('ছবি পাওয়া যায়নি'); } catch (e) { toast('ছবি লোড হয়নি'); } return; }
       case 'audit': return auditAll();
       case 'f-unpaid': { const f = DB.funds.find(x => x.id === d.f); return f && unpaidList(f); }
@@ -973,6 +1017,7 @@ $app.addEventListener('click', async e => {
       case 'debt-close': return closeSheet();
       case 'fund-debt': { const f = allFunds().find(x => x.id === d.f); if (!f) return; if (!(P.debtF || []).includes(f.id)) { P.debtF = [...(P.debtF || []), f.id]; toast('আমার দেনায় অন্তর্ভুক্ত হয়েছে'); return savePrefs(); } return debtToggle(f); }
       case 'fund-debt-all': { if (d.v === '1') { P.debtF = allFunds().map(f => f.id); toast('সব ফান্ড অন্তর্ভুক্ত হয়েছে'); } else { if (!(P.debtF || []).length) return; if (!(await confirmSheet('সব ফান্ড “আমার দেনা” থেকে বাদ দেবেন? ফান্ডের মূল হিসাব অক্ষত থাকবে।', 'সব বাদ দিন'))) return; P.debtF = []; toast('সব ফান্ড দেনার হিসাব থেকে বাদ হয়েছে'); } return savePrefs(); }
+      case 'fund-rates': return ratesForm(fundOf(d.f));
       case 'edit-fund': return editFund(fundOf(d.f));
       case 'del-fund': { const f = fundOf(d.f); if (await confirmSheet(`"${f.name}" ফান্ড ও এর সব লেনদেন চিরতরে মুছে যাবে।`, 'মুছে ফেলুন', true)) { await D.delTree('funds', f.id); go('#/funds'); toast('ফান্ড মুছে ফেলা হয়েছে'); } return; }
       case 'edit-ftx': { const f = fundOf(d.f); return ftxForm(f, route().b, (DB.ftx[f.id] || []).find(t => t.id === d.id)); }
@@ -1021,6 +1066,7 @@ $app.addEventListener('click', async e => {
 });
 $app.addEventListener('input', e => {
   if (fm.onInput(e.target.id, e.target.value)) return;
+  if (e.target.id === 'gsq') { S.gq = e.target.value; const l = document.getElementById('gsl'); if (l) l.innerHTML = searchList(S.gq); return; }
   if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('list').innerHTML = bookList(); }
   if (e.target.id === 'lq') { S.lq = e.target.value; document.getElementById('llist').innerHTML = loanRows(); }
   if (e.target.id === 'q' && false) {}
@@ -1121,7 +1167,7 @@ window.__INS = INS;
 setInterval(() => { if (document.hidden || Date.now() - INS.last < 5000 || INS.list.length < 2 || !document.querySelector('.insc')) return; if (document.getElementById('sheetRoot').classList.contains('open')) { INS.last = Date.now(); return; } insGo(1); }, 500);
 { let sx = 0, sy = 0, on = false; $app.addEventListener('touchstart', e => { on = !!e.target.closest('.insc'); if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
   $app.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { INS.swiped = Date.now(); insGo(dx < 0 ? 1 : -1); } }, { passive: true }); }
-const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll(), repCard: id => fundRepCard(id), shareText, photoField, attSave, attIc });
+const fm = installFm({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, esc, tk, toBn, todayStr, shiftMonth, monthLabel, MONTHS, dateText, formSheet, confirmSheet, menuSheet, toast, newId, firstGlyph, SWATCH, donut, monthbar, go, paint, strip, cicE, hue, persAccs: () => accAll(), repCard: id => fundRepCard(id), shareText, photoField, attSave, attIc, docPdf: s => rp.docPdf(s), receiptOut: (r, t) => rp.receiptOut(r, t), brand: () => appName() });
 // ---------- মাস শেষের সারাংশ ----------
 const mAdd = (m, n) => shiftMonth(m, n), lastDay = m => new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
 function monthSumData(m) {
