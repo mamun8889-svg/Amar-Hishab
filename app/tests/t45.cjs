@@ -18,11 +18,11 @@ console.log('score',await p.locator('.smhs').innerText().then(x=>x.replace(/\n/g
 T('score multiple of 5',/[০৫]\s*\n?\s*\//.test(await p.locator('.smhn').innerText()));
 T('6 indicators',await p.locator('.smhc').count()===6);
 await p.click('[data-act=sm-why]');await w(200);T('why opens',await p.locator('#sm_why.open').count()===1&&(await p.locator('#sm_why').innerText()).includes('ক্যাশ ফ্লো'));
-T('briefing 1-5 items',(await p.locator('.smbr').count())>=1&&(await p.locator('.smbr').count())<=5);
+T('briefing 1-5 items',(await p.locator('[data-sec=brief] .smbr').count())>=1&&(await p.locator('[data-sec=brief] .smbr').count())<=5);
 T('briefing tip',await p.locator('.smtip').count()===1);
 T('snapshot big balance',await p.locator('.smbig b').count()===1&&await p.locator('.smtri b').count()===3);
 const open0=await p.evaluate(()=>[...document.querySelectorAll('.smsec')].map(x=>x.dataset.sec+':'+x.classList.contains('open')).join(','));console.log(open0);
-T('default open/closed',open0==='health:true,brief:true,snap:true,fc:true,warn:true,goal:false');
+T('default open/closed',open0==='health:true,brief:true,snap:true,fc:true,spend:false,warn:true,goal:false');
 await p.click('[data-sec=goal] .smhd');await w(150);T('goal expands',await p.locator('[data-sec=goal].open').count()===1);
 await p.click('[data-sec=fc] .smhd');await w(150);T('fc collapses',await p.locator('[data-sec=fc].open').count()===0&&!(await p.locator('[data-sec=fc] .smch').isVisible()));
 await p.reload();await w(1200);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);T('open state persisted',await p.locator('[data-sec=goal].open').count()===1&&await p.locator('[data-sec=fc].open').count()===0);
