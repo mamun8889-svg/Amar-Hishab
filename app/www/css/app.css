@@ -627,3 +627,8 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .smgc .btn{margin-top:6px}
 .smwm button{flex:1 1 45%}.smwm{flex-wrap:wrap;overflow:visible}
 .smleg i.l5{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}.smleg i.l6{background:#16a36a}.smleg i.l6.risk{background:#e5484d}
+
+/* v5.8 প্রশ্ন-উত্তর ও দ্রুত অ্যাকশন */
+.smans{margin:10px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,#8b5cf6 30%,transparent);background:color-mix(in srgb,#8b5cf6 8%,transparent)}.smans p{margin:6px 0;font-size:14.5px;line-height:1.6}.smans .smaq{color:var(--mut);font-size:13px;margin-top:0}
+.smchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button.smch2{display:block;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left;margin:4px 4px 0 0}
+.smqa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.smqa button{min-height:46px;padding:4px 6px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer}

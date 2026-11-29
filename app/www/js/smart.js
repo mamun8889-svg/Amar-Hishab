@@ -1,7 +1,7 @@
 // স্মার্ট সহায়ক: ৩০ দিনের পূর্বাভাস, অস্বাভাবিক খরচ, লক্ষ্য-পরিকল্পনা, লেখা/ভয়েস থেকে এন্ট্রি।
 // সবই ফোনের ভেতরে নিয়ম ও হিসাব দিয়ে চলে — কোনো তথ্য বাইরে যায় না, এটি সত্যিকারের AI মডেল নয়।
 export function install(c) {
-  const { DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, pl, catList, txForm, toast, debts, funds, memo, memoDrop, paint, dayInfo, debtRows, fundTx } = c;
+  const { DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, pl, catList, txForm, toast, debts, funds, memo, memoDrop, paint, dayInfo, debtRows, fundTx, menuSheet, fundForm, ftForm, loanQuick } = c;
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, med = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
   const hist = () => { const cur = todayStr().slice(0, 7), r = []; for (let i = 1; i <= 3; i++) { const m = shiftMonth(cur, -i); if (monthTx(m).some(t => t.type === 'income' || t.type === 'expense')) r.push(m); } return r; };
   const dIn = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
@@ -48,7 +48,7 @@ export function install(c) {
   // ---------- লেখা/ভয়েস থেকে এন্ট্রি ----------
   const nd = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/(\d),(\d)/g, '$1$2');
   function parseEntry(raw) {
-    let s = nd(raw.trim()); if (!s) return null; let amt = 0;
+    let s = nd(raw.trim()); if (!s) return null; let amt = 0; const full = s, mk = s.search(/(এর|যার|তার)\s*মধ্যে/); if (mk >= 0) s = s.slice(0, mk);
     const mul = { 'হাজার': 1e3, 'লাখ': 1e5, 'শ': 100, 'শত': 100 };
     if (/দেড়\s*হাজার/.test(s)) amt = 1500; else if (/আড়াই\s*হাজার/.test(s)) amt = 2500; else {
       const re = /(\d+(?:\.\d+)?)\s*(হাজার|লাখ|শত|শ(?![\u0980-\u09FF]))?/g; let m, best = null;
@@ -62,9 +62,89 @@ export function install(c) {
         const syn = type === 'expense' ? [[/বাজার|সবজি|মাছ|মাংস|চাল|ডাল|তেল|মুদি|দোকান|বিস্কুট|ফল/, ['বাজার', 'খাবার', 'মুদি']], [/বিদ্যুৎ|কারেন্ট|গ্যাস|পানি|বিল/, ['বিদ্যুৎ', 'বিল', 'ইউটিলিটি']], [/রিকশা|বাস|ভাড়া|গাড়ি|পেট্রোল|অকটেন|সিএনজি|যাতায়াত|টিকিট/, ['যাতায়াত', 'পরিবহন']], [/ঔষধ|ডাক্তার|হাসপাতাল|চিকিৎসা|টেস্ট/, ['চিকিৎসা', 'স্বাস্থ্য', 'ঔষধ']], [/মোবাইল|রিচার্জ|ইন্টারনেট|ডাটা|ওয়াইফাই/, ['মোবাইল', 'ইন্টারনেট', 'যোগাযোগ']], [/স্কুল|মাদ্রাসা|বেতন দিলাম|ফি|বই|খাতা|কলম|শিক্ষা/, ['শিক্ষা', 'পড়াশোনা']], [/দান|সদকা|যাকাত|মসজিদ|চাঁদা/, ['দান', 'সদকা', 'যাকাত']], [/জামা|কাপড়|পোশাক|জুতা/, ['পোশাক', 'কাপড়']], [/খাবার|নাস্তা|হোটেল|রেস্টুরেন্ট|দাওয়াত/, ['খাবার', 'বাজার']]] : [[/বেতন|সম্মানি/, ['বেতন']], [/ব্যবসা|বিক্রি|লাভ/, ['ব্যবসা']], [/ভাড়া/, ['ভাড়া']], [/উপহার|হাদিয়া/, ['উপহার', 'হাদিয়া']]];
         for (const [re, names] of syn) if (re.test(s)) { const f = L.find(x => names.some(n => x.name.includes(n))); if (f) { cat = f.name; break; } } }
       if (!item) { const w = s.match(/(বাজার|বিদ্যুৎ বিল|গ্যাস বিল|রিকশা ভাড়া|বাস ভাড়া|ঔষধ|ডাক্তার|রিচার্জ|বেতন|চাঁদা|দান)/); item = w ? w[1] : ''; } }
-    return { type, amt, date, cat, item, note: raw.trim() };
+    let subs = null, subsBad = false;
+    if (mk >= 0) { const parts = full.slice(mk).replace(/^(এর|যার|তার)\s*মধ্যে/, '').split(/\s*(?:,|আর|এবং|ও)\s*/).map(x => x.trim()).filter(Boolean), L = [];
+      parts.forEach(x => { let m = x.match(/^(\d+(?:\.\d+)?)\s*(?:টাকা|৳)?\s*([^\d]+?)\s*(?:খরচ|হয়েছে|করেছি|।)*$/) || x.match(/^([^\d]+?)\s*(\d+(?:\.\d+)?)\s*(?:টাকা|৳)?\s*(?:খরচ|হয়েছে|করেছি|।)*$/); if (m) { const a1 = /^\d/.test(m[1]); L.push({ amt: parseFloat(a1 ? m[1] : m[2]), name: (a1 ? m[2] : m[1]).replace(/\s*টাকা\s*$/, '').trim() }); } });
+      if (L.length >= 2 && L.every(x => x.amt > 0 && x.name) && Math.abs(L.reduce((a, x) => a + x.amt, 0) - amt) < .5) subs = L; else subsBad = true; }
+    return { type, amt, date, cat, item, note: raw.trim(), subs, subsBad, fund: detectFund(full) };
   }
-  const makeEntry = text => { const p = parseEntry(text); if (!p) return toast('টাকার অঙ্ক পাওয়া যায়নি — যেমন: "আজ বাজারে ৮৫০ টাকা খরচ করেছি"'); txForm(null, p.type, p); };
+  function detectFund(s) { const hasW = /ফান্ড|ফাণ্ড|তহবিল/.test(s); let best = null; funds().forEach(f => { const nm = f.name || '', base = nm.replace(/ফান্ড|ফাণ্ড|তহবিল/g, '').trim(); if ((nm && s.includes(nm)) || (hasW && base.length >= 2 && s.includes(base))) if (!best || nm.length > best.name.length) best = f; }); return best; }
+  // ---------- প্রশ্ন-উত্তর (নিয়মভিত্তিক; সীমিত ধরনের প্রশ্ন) ----------
+  const BNW = { এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, ছয়: 6, সাত: 7, আট: 8, নয়: 9, দশ: 10, এগারো: 11, বারো: 12 };
+  const normQ = t => nd(String(t || '').trim()).replace(/(এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো)(?=\s*(?:মাস|বছর|দিন|সপ্তাহ))/g, w => BNW[w]);
+  const isQ = t => { const q = nd(t); return /[?？]/.test(q) || /(^|\s)(কত|কী|কি|কেমন|কোন|কখন|কিভাবে|কীভাবে|কতটা|কতদিন)(\s|$|[?？])/.test(q) || /(সম্ভব হবে|চলবে|পারব)\s*$/.test(q); };
+  function qPeriod(s) {
+    const td = todayStr(), cur = td.slice(0, 7); let m; const mon = (arr, label) => ({ label, months: arr, test: d => arr.includes(d.slice(0, 7)), n: arr.length });
+    if (/গতকাল|গত কাল/.test(s)) { const d = dIn(td, -1); return { label: `গতকাল (${dText(d)})`, test: x => x === d, months: [d.slice(0, 7)], n: 1 }; }
+    if (/(^|\s)আজ(কে)?(\s|$)/.test(s)) return { label: `আজ (${dText(td)})`, test: x => x === td, months: [cur], n: 1 };
+    if ((m = s.match(/গত\s*(\d+)\s*দিন/))) { const n = +m[1], from = dIn(td, -n); return { label: `গত ${toBn(n)} দিন`, test: x => x > from && x <= td, months: [], n: Math.max(1, n / 30) }; }
+    if ((m = s.match(/গত\s*(\d+)\s*মাস/)) && +m[1] > 1) { const n = Math.min(24, +m[1]), arr = []; for (let i = n - 1; i >= 0; i--) arr.push(shiftMonth(cur, -i)); return mon(arr, `গত ${toBn(n)} মাস (চলতি মাস সহ, ${monthLabel(arr[0])} থেকে আজ পর্যন্ত)`); }
+    if (/গত\s*(১|1)?\s*মাস|আগের\s*মাস|গত\s*মাস/.test(s)) { const p = shiftMonth(cur, -1); return mon([p], `গত মাস (${monthLabel(p)})`); }
+    if ((m = s.match(/(\d+)\s*বছর/)) && /গত|শেষ|সর্বশেষ|বছরে/.test(s)) { const n = Math.min(3, +m[1]), arr = []; for (let i = 12 * n - 1; i >= 0; i--) arr.push(shiftMonth(cur, -i)); return mon(arr, `গত ${toBn(n)} বছর (চলতি মাস সহ)`); }
+    if (/গত\s*বছর/.test(s)) { const y = +cur.slice(0, 4) - 1, arr = Array.from({ length: 12 }, (_, i) => y + '-' + String(i + 1).padStart(2, '0')); return mon(arr, `গত বছর (${toBn(y)})`); }
+    if (/এই\s*বছর|চলতি\s*বছর/.test(s)) { const y = cur.slice(0, 4), arr = Array.from({ length: +cur.slice(5) }, (_, i) => y + '-' + String(i + 1).padStart(2, '0')); return mon(arr, `এই বছর (${toBn(y)}, আজ পর্যন্ত)`); }
+    return mon([cur], `এই মাস (${monthLabel(cur)}, আজ পর্যন্ত)`);
+  }
+  function ask(raw) {
+    const s = normQ(raw), td = todayStr(), cur = td.slice(0, 7), A = (t, why) => ({ t, why }); let m;
+    const fundHit = detectFund(s) || (/ফান্ড|তহবিল/.test(s) ? null : (funds().find(f => { const b = (f.name || '').replace(/ফান্ড|তহবিল/g, '').trim(); return b.length >= 2 && s.includes(b) && /কত|আছে|ব্যালেন্স/.test(s) && !/খরচ|আয়|দিয়েছি/.test(s); }) || null));
+    if (fundHit || /ফান্ড|তহবিল/.test(s)) { const L = fundHit ? [fundHit] : funds(); if (!L.length) return A('আপনার কোনো ফান্ড নেই।', ''); return A(L.map(f => `${esc(f.icon || '🗂')} <b>${esc(f.name)}</b>: ${money(f.bal)}`).join('<br>') + '<br><small>ফান্ডের টাকা আলাদা হিসাব, ব্যক্তিগত ব্যালেন্সে ধরা হয় না।</small>', 'ভিত্তি: ফান্ডের এখনকার ব্যালেন্স'); }
+    if (/(চল(া|বে|তে|ব)|যথেষ্ট|টিকবে|সম্ভব)/.test(s) && /(দিন|মাস|সপ্তাহ|ব্যালেন্স)/.test(s) && !/সঞ্চয়/.test(s)) {
+      const F = forecast(); if (!F) return A('পূর্বাভাসের জন্য অন্তত একটি পূর্ণ মাসের আয়-ব্যয়ের তথ্য দরকার। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।', '');
+      let h = 30; if ((m = s.match(/(\d+)\s*(দিন|মাস|সপ্তাহ)/))) h = +m[1] * ({ 'দিন': 1, 'মাস': 30, 'সপ্তাহ': 7 }[m[2]]); let note = ''; if (h > 90) { h = 90; note = ' (পূর্বাভাস সর্বোচ্চ ৯০ দিন পর্যন্ত)'; } h = Math.max(1, h);
+      const mid = F.full.mid.slice(0, h + 1), low = F.full.low.slice(0, h + 1), mn = Math.min(...mid), mi = mid.indexOf(mn), ng = low.findIndex(v => v < 0), cf = fconf(F, h > 60 ? 90 : 30);
+      const v = mn >= 0 && ng < 0 ? '✅ হ্যাঁ, বর্তমান ধারায় সম্ভবত চলবে।' : mn >= 0 ? `🟡 স্বাভাবিক অবস্থায় চলবে, তবে খরচ বেশি বা আয় কম হলে প্রায় ${toBn(ng)} দিনের দিকে ঘাটতি হতে পারে।` : `🔴 এই ধারায় চললে প্রায় ${toBn(mi)} দিন পরে ব্যালেন্স ঋণাত্মক হতে পারে।`;
+      return A(`${v}<br>${toBn(h)} দিন পর আনুমানিক ব্যালেন্স <b>${money(mid[h])}</b>; সম্ভাব্য সর্বনিম্ন ${money(mn)}${note}।<br>${cf.tag} <small>${cf.why}</small>`, `ভিত্তি: ৩০/৯০ দিনের পূর্বাভাস (গত ${toBn(F.H.length)} মাসের গড় আয়-ব্যয়, নিয়মিত খরচ)। এটি অনুমান।`);
+    }
+    if (/সঞ্চয়/.test(s) && /(বছর|মাস)/.test(s) && /(কত হবে|হবে|করলে|করি|জমাই)/.test(s) && /\d/.test(s)) {
+      const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s*(টাকা|৳|বছর|মাস)?/g)].map(x => ({ v: +x[1], u: x[2] || '' })), amt = (nums.find(x => /টাকা|৳/.test(x.u)) || nums.find(x => !/বছর|মাস/.test(x.u)) || {}).v, y = nums.find(x => x.u === 'বছর'), mo2 = nums.find(x => x.u === 'মাস' && !/প্রতি\s*মাস/.test(s.slice(0, 0)));
+      let months = y ? y.v * 12 : null; if (months === null) { const tm = [...s.matchAll(/(\d+)\s*মাসে/g)].pop(); months = tm ? +tm[1] : 12; }
+      if (!amt) return null; return A(`প্রতি মাসে ${tk(amt)} করে জমালে ${toBn(months)} মাসে মোট <b>${tk(Math.round(amt * months))}</b> হবে।<br><small>এখানে শুধু জমার যোগফল ধরা হয়েছে, কোনো লাভ/সুদ ধরা হয়নি।</small>`, 'ভিত্তি: আপনার দেওয়া অঙ্ক × মাস');
+    }
+    if (/তুলনায়|আগের মাস|গত মাসের/.test(s) && /(বেশি|কম)/.test(s) && /(খরচ|ব্যয়)/.test(s)) {
+      const dd = +td.slice(8), pm = shiftMonth(cur, -1), cats = catList().filter(x => x.type === 'expense').map(x => x.name).sort((a, b) => b.length - a.length), cat = cats.find(n => s.includes(n)) || '';
+      const ex = (mm, lim) => monthTx(mm).filter(t => t.type === 'expense' && (!lim || +t.date.slice(8) <= lim) && (!cat || (t.cat || 'অন্যান্য') === cat)).reduce((a, t) => a + (+t.amt || 0), 0), so = ex(cur), pv = ex(pm, dd);
+      if (!(pv > 0)) return A('গত মাসের একই সময়ের তথ্য নেই, তাই তুলনা করা গেল না। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।', '');
+      const df = (so - pv) / pv, w = Math.abs(df) < .05 ? 'প্রায় একই আছে' : df > 0 ? `হ্যাঁ, প্রায় ${pct(df)}% বেশি` : `না, প্রায় ${pct(-df)}% কম`;
+      return A(`${cat ? `"${esc(cat)}" খাতে ` : ''}${w}।<br>এ মাসে ১–${toBn(dd)} তারিখ ${tk(Math.round(so))}; গত মাসের একই সময়ে ${tk(Math.round(pv))}।`, `ভিত্তি: ${monthLabel(cur)} ও ${monthLabel(pm)}-এর ১–${toBn(dd)} তারিখের খরচের এন্ট্রি`);
+    }
+    if (/(পাওনা|দেনা|(^|\s)ধার(\s|$|ে))/.test(s) && !/(খরচ|আয়)/.test(s)) { const D = debtData(); return A(`🤝 আমার পাওনা <b>${tk(Math.round(D.get))}</b>${D.g.length ? ` (${D.g.slice(0, 3).map(r => esc(r.name) + ' ' + tk(Math.round(r.amt))).join(', ')})` : ''}<br>💳 আমার দেনা <b>${tk(Math.round(D.give))}</b>${D.v.length ? ` (${D.v.slice(0, 3).map(r => esc(r.name) + ' ' + tk(Math.round(r.amt))).join(', ')})` : ''}`, 'ভিত্তি: ঋণ/ধারের এন্ট্রি'); }
+    if (/(ব্যালেন্স|হাতে কত|কত টাকা আছে|কতটাকা আছে)/.test(s) && !/(খরচ|আয়|সঞ্চয়)/.test(s)) return A(`আপনার বর্তমান ব্যালেন্স <b>${money(totalBal())}</b>।`, 'ভিত্তি: সব অ্যাকাউন্টের এখনকার ব্যালেন্স (ফান্ড বাদে)');
+    if (/(খরচ|ব্যয়|আয়|ইনকাম|রোজগার|সঞ্চয়)/.test(s) && /(কত|কী|কি)/.test(s)) {
+      const ty = /সঞ্চয়/.test(s) ? 'saving' : /(খরচ|ব্যয়)/.test(s) ? 'expense' : 'income', P = qPeriod(s), cats = ty === 'saving' ? [] : catList().filter(x => x.type === ty).map(x => x.name).sort((a, b) => b.length - a.length), cat = cats.find(n => s.includes(n)) || '';
+      const L = DB.tx.filter(t => t.type === ty && t.date && !t.dateUnknown && P.test(t.date) && (!cat || (t.cat || 'অন্যান্য') === cat)), tot = L.reduce((a, t) => a + (+t.amt || 0), 0), nm = { expense: 'খরচ', income: 'আয়', saving: 'সঞ্চয়' }[ty];
+      if (!L.length) return A(`${P.label}-এ ${cat ? `"${esc(cat)}" খাতে ` : ''}কোনো ${nm}র এন্ট্রি পাওয়া যায়নি।`, `সময়: ${P.label}`);
+      const avg = P.n > 1 ? `<br><small>গড়ে মাসে প্রায় ${tk(Math.round(tot / P.n))}</small>` : '';
+      return A(`${P.label}-এ ${cat ? `<b>${esc(cat)}</b> খাতে ` : ''}মোট ${nm} <b>${tk(Math.round(tot))}</b> (${toBn(L.length)}টি এন্ট্রি)।${avg}`, `ভিত্তি: ${P.label}-এর ${toBn(L.length)}টি ${nm}ের এন্ট্রি${cat ? `, খাত "${cat}"` : ''}`);
+    }
+    return null;
+  }
+  const HELP = ['এই মাসে কত খরচ হয়েছে?', 'গত ৩ মাসে বাজার খরচ কত?', 'আমার বর্তমান ব্যালেন্স কত?', 'আগামী ৩০ দিন চলা সম্ভব হবে?', 'গত মাসের তুলনায় বেশি খরচ করছি কি?', 'মাদ্রাসা ফান্ডে এখন কত টাকা আছে?', 'প্রতি মাসে ৫০০০ টাকা সঞ্চয় করলে এক বছরে কত হবে?'];
+  function showAns(q, r) { const o = document.getElementById('sm_ans'); if (!o) return; o.innerHTML = r ? `<div class="smans"><p class="smaq">❓ ${esc(q)}</p><p>${r.t}</p>${r.why ? `<small class="shint">ⓘ ${esc(r.why)}</small>` : ''}</div>` : `<div class="smans"><p class="smaq">❓ ${esc(q)}</p><p>এই প্রশ্নটা আমি বুঝতে পারিনি। আমি শুধু নির্দিষ্ট ধরনের প্রশ্ন বুঝতে পারি, ভুল উত্তর দেব না। যেমন:</p>${HELP.slice(0, 5).map(h => `<button class="smch2" data-act="sm-ex" data-q="${esc(h)}">${esc(h)}</button>`).join('')}</div>`; }
+  // ---------- এন্ট্রি (জটিল বাক্য, ভাগ, ফান্ড) ----------
+  function fundChoice(p, f) {
+    const pre = { amt: p.amt, date: p.date, note: p.note }, fm_ = String(f.id).startsWith('fm_'), shared = !fm_, hint = shared ? () => toast(`${tk(p.amt)} লিখুন`) : () => {};
+    const items = [{ l: `📥 ${f.name}-এ জমা (ফান্ডের আয়)`, f: () => { fundForm(f.id, 'in', pre); hint(); } }, { l: `📤 ${f.name} থেকে খরচ (ফান্ডের ব্যয়)`, f: () => { fundForm(f.id, 'out', pre); hint(); } }];
+    if (fm_) items.push({ l: '🔁 আমার ব্যক্তিগত অ্যাকাউন্ট থেকে এই ফান্ডে ট্রান্সফার', f: () => ftForm(pre, f.id) });
+    items.push({ l: '👤 ফান্ডের নয় — আমার সাধারণ ব্যক্তিগত হিসাব', f: () => txForm(null, p.type, p) });
+    menuSheet(`${f.icon || '🗂'} ${f.name} · ${tk(p.amt)} · ${dText(p.date)} — এটি কোন ধরনের লেনদেন?`, items);
+  }
+  function splitChoice(p) {
+    const txt = p.subs.map(x => `${x.name} ${tk(x.amt)}`).join(', '), seq = i => txForm(null, p.type, { ...p, amt: p.subs[i].amt, item: p.subs[i].name, subs: null, fund: null, after: i + 1 < p.subs.length ? () => { toast(`এন্ট্রি ${toBn(i + 2)}/${toBn(p.subs.length)}`); seq(i + 1); } : null });
+    menuSheet(`${p.cat || p.item || 'খরচ'} · মোট ${tk(p.amt)} — ভাগ শনাক্ত হয়েছে`, [{ l: `📝 একটি এন্ট্রি ${tk(p.amt)} (ভাগ: ${txt}, নোটে থাকবে)`, f: () => txForm(null, p.type, { ...p, note: `${p.note} [ভাগ: ${txt}]`, subs: null, fund: null }) }, { l: `✂️ আলাদা ${toBn(p.subs.length)}টি এন্ট্রি (${p.subs.map(x => x.name).join(' + ')})`, f: () => seq(0) }]);
+  }
+  const makeEntry = text => {
+    const t = (text || '').trim(); if (!t) return toast('কিছু লিখুন, যেমন: "আজ বাজারে ৮৫০ টাকা খরচ করেছি"');
+    if (isQ(t)) return showAns(t, ask(t));
+    const p = parseEntry(t); if (!p) { const r = ask(t); if (r) return showAns(t, r); return toast('টাকার অঙ্ক বা প্রশ্ন বুঝতে পারিনি — যেমন: "আজ বাজারে ৮৫০ টাকা খরচ করেছি"'); }
+    const o = document.getElementById('sm_ans'); if (o) o.innerHTML = '';
+    if (p.fund) return fundChoice(p, p.fund);
+    if (p.subsBad) toast('ভাগের যোগফল মোট টাকার সাথে মেলেনি — ভাগ ছাড়াই এন্ট্রি খুলছি');
+    if (p.subs) return splitChoice(p);
+    if ((p.type === 'expense' || p.type === 'income') && !p.cat) toast('খাত নিশ্চিত বুঝতে পারিনি — ফর্মে নিজে বেছে নিন');
+    txForm(null, p.type, p);
+  };
+  const quickAct = k => { if (k === 'income' || k === 'expense') return txForm(null, k); if (k === 'lend' || k === 'borrow') return loanQuick(k); if (k === 'fund') { const L = funds(); if (!L.length) return toast('কোনো ফান্ড নেই'); return menuSheet('কোন ফান্ডে লেনদেন?', L.map(f => ({ l: `${f.icon || '🗂'} ${f.name}`, f: () => menuSheet(f.name, [{ l: '📥 জমা / আয়', f: () => fundForm(f.id, 'in', null) }, { l: '📤 খরচ / ব্যয়', f: () => fundForm(f.id, 'out', null) }]) }))); } };
   // ---------- পাতার অবস্থা (খোলা/বন্ধ সেকশন, সময়সীমা) ----------
   const UIK = 'ah_sm_ui'; let UI = { per: 'm', open: {}, fh: '30' }; try { const j = JSON.parse(localStorage.getItem(UIK) || '{}'); if (j && typeof j === 'object') UI = { per: j.per || 'm', open: j.open || {}, fh: ['7', '30', '90'].includes(j.fh) ? j.fh : '30' }; } catch (e) {}
   const saveUI = () => { try { localStorage.setItem(UIK, JSON.stringify(UI)); } catch (e) {} };
@@ -311,10 +391,11 @@ export function install(c) {
     const br = B.items.length ? B.items.map(x => `<div class="smbr tc-${x.tone}"><span>${x.dot}</span><p>${esc(x.t)}</p></div>`).join('') + `<div class="smtip"><b>💡 পরামর্শ</b><p>${esc(B.tip)}</p></div>` : `<div class="smem">${esc(B.tip)}</div>`;
     return `<h1 class="pg" style="margin-bottom:2px">✨ স্মার্ট সহায়ক</h1><p class="shint" style="margin:0 2px 10px">আপনার ব্যক্তিগত AI Financial Intelligence Center</p>
     <div class="smper" role="group" aria-label="সময়সীমা">${PER.map(([v, l]) => `<button class="${UI.per === v ? 'on' : ''}" data-act="sm-per" data-v="${v}">${l}</button>`).join('')}</div>
-    <section class="card smi"><h2>🤖 আমার হিসাবকে জিজ্ঞেস করুন</h2><p class="shint">এখন লিখে বা বলে এন্ট্রি দেওয়া যায়, যেমন: "আজ বাজারে ৮৫০ টাকা খরচ করেছি" · "গতকাল ৫ হাজার টাকা বেতন পেলাম"</p><div class="smrow"><input id="sm_txt" type="text" placeholder="এখানে লিখুন বা কীবোর্ডের 🎙 চাপুন" autocomplete="off">${SR ? '<button class="mini" data-act="sm-mic" aria-label="ভয়েস">🎙</button>' : ''}</div><button class="btn pri wide" data-act="sm-go">এন্ট্রির ফর্ম খুলুন</button><p class="shint">ফর্মে তথ্য আগে থেকে বসে যাবে — আপনি দেখে নিয়ে সংরক্ষণ করবেন। ${SR ? '' : 'ভয়েসের জন্য ফোনের কীবোর্ডের মাইক্রোফোন বোতাম ব্যবহার করুন।'}</p></section>
+<section class="card smi"><h2>🤖 আমার হিসাবকে জিজ্ঞেস করুন</h2><p class="shint">এন্ট্রি দিতে বা প্রশ্ন করতে লিখুন বা বলুন। যেমন: "আজ বাজারে ৮৫০ টাকা খরচ করেছি" · "কাল মাদ্রাসা ফান্ডে ৫০০ টাকা দিয়েছি" · "এই মাসে কত খরচ হয়েছে?"</p><div class="smrow"><input id="sm_txt" type="text" placeholder="এখানে লিখুন বা কীবোর্ডের 🎙 চাপুন" autocomplete="off">${SR ? '<button class="mini" data-act="sm-mic" aria-label="ভয়েস">🎙</button>' : ''}</div><button class="btn pri wide" data-act="sm-go">পাঠান</button><div id="sm_ans"></div><div class="smchips">${HELP.slice(0, 4).map(h => `<button class="smch2" data-act="sm-ex" data-q="${esc(h)}">${esc(h)}</button>`).join('')}</div><p class="shint">এন্ট্রি হলে ফর্মে তথ্য আগে থেকে বসে যাবে — দেখে নিয়ে সংরক্ষণ করবেন। খাত বা ফান্ড নিশ্চিত না হলে আমি নিজে ঠিক করি না, জিজ্ঞেস করি। শুধু নির্দিষ্ট ধরনের প্রশ্ন বুঝতে পারি। ${SR ? '' : 'ভয়েসের জন্য কীবোর্ডের মাইক্রোফোন বোতাম ব্যবহার করুন।'}</p></section>
     ${sec('health', '❤️ আর্থিক স্বাস্থ্য', hl)}
     ${sec('brief', '☀️ আজকের আর্থিক ব্রিফিং', br)}
     ${sec('snap', '💰 আর্থিক স্ন্যাপশট', snapshot(), perText())}
+    <div class="smqa" role="group" aria-label="দ্রুত অ্যাকশন"><button data-act="sm-q" data-k="income">＋ আয়</button><button data-act="sm-q" data-k="expense">− ব্যয়</button><button data-act="nt-new" data-t="note">📝 নোট</button><button data-act="pl-gnew">🎯 লক্ষ্য</button><button data-act="sm-q" data-k="lend">💳 পাওনা</button><button data-act="sm-q" data-k="borrow">💰 দেনা</button><button data-act="sm-q" data-k="fund">🕌 ফান্ড</button></div>
     ${sec('fc', '🔮 পূর্বাভাস', fc, '৭ / ৩০ / ৯০ দিন · আনুমানিক')}
     ${sec('spend', '🧠 ব্যয়ের বুদ্ধিমান বিশ্লেষণ', sp, perText())}
     ${sec('warn', '🚨 আর্থিক সতর্কতা', an)}
@@ -339,6 +420,8 @@ export function install(c) {
       const mk = document.getElementById('sm_mk'), mc = document.getElementById('sm_mc'), tp = document.getElementById('sm_tip'); if (mk) { mk.setAttribute('x1', CH.X(i)); mk.setAttribute('x2', CH.X(i)); mk.setAttribute('opacity', '.5'); } if (mc) { mc.setAttribute('cx', CH.X(i)); mc.setAttribute('cy', CH.Y(p.bal)); mc.setAttribute('opacity', '1'); }
       if (tp) tp.innerHTML = `<b>${dstr(p.date)}</b> · ${p.st === 'a' ? 'বাস্তব হিসাব' : '<span class="tc-ai" style="color:var(--tc)">পূর্বাভাস (আনুমানিক)</span>'}<br>ব্যালেন্স <b>${money(p.bal)}</b>${p.st === 'f' ? ` <small>(সম্ভাব্য ${money(Math.min(p.lo, p.hi))} – ${money(Math.max(p.lo, p.hi))})</small>` : ''}<br>আয় ${tk(Math.round(p.inc))} · ব্যয় ${tk(Math.round(p.exp))}${p.st === 'f' ? ' <small>(আনুমানিক)</small>' : ''}`; return; }
     if (a === 'sm-go') { const i = document.getElementById('sm_txt'); return makeEntry(i ? i.value : ''); }
+    if (a === 'sm-ex') { const i = document.getElementById('sm_txt'); if (i) i.value = d.q || ''; return makeEntry(d.q || ''); }
+    if (a === 'sm-q') return quickAct(d.k);
     if (a === 'sm-mic') { if (!SR) return toast('এই ফোনে ভয়েস চালু নেই — কীবোর্ডের 🎙 ব্যবহার করুন'); try { const r = new SR(); r.lang = 'bn-BD'; r.interimResults = false; r.onresult = e => { const i = document.getElementById('sm_txt'); if (i) i.value = e.results[0][0].transcript; }; r.onerror = () => toast('ভয়েস শোনা যায়নি'); r.start(); toast('বলুন…'); } catch (e) { toast('ভয়েস চালু করা যায়নি'); } return; }
   }
   // ---------- হোমের স্মার্ট কার্ডের জন্য ----------
@@ -353,5 +436,5 @@ export function install(c) {
     if (!G.none && G.list && G.list[0] && G.list[0].mo) tail.push({ ic: '🎯', tone: 'good', title: `"${G.list[0].g.name}" লক্ষ্য`, big: `~${toBn(G.list[0].mo)} মাস`, cs: `বাকি ${tk(Math.round(G.list[0].rem))} · মাসে গড় উদ্বৃত্ত ${tk(G.net)}`, d });
     return { warn, mid, tail };
   }
-  return { view, onAct, onInput, parseEntry, forecast, anomalies, goalPlan, homeItems };
+  return { view, onAct, onInput, ask, isQ, parseEntry, forecast, anomalies, goalPlan, homeItems };
 }

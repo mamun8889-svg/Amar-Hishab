@@ -638,6 +638,11 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .smgc .btn{margin-top:6px}
 .smwm button{flex:1 1 45%}.smwm{flex-wrap:wrap;overflow:visible}
 .smleg i.l5{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}.smleg i.l6{background:#16a36a}.smleg i.l6.risk{background:#e5484d}
+
+/* v5.8 প্রশ্ন-উত্তর ও দ্রুত অ্যাকশন */
+.smans{margin:10px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,#8b5cf6 30%,transparent);background:color-mix(in srgb,#8b5cf6 8%,transparent)}.smans p{margin:6px 0;font-size:14.5px;line-height:1.6}.smans .smaq{color:var(--mut);font-size:13px;margin-top:0}
+.smchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button.smch2{display:block;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left;margin:4px 4px 0 0}
+.smqa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.smqa button{min-height:46px;padding:4px 6px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2872,7 +2877,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
       formSheet2({
         title: x2 ? "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09AB\u09BE\u09A8\u09CD\u09A1 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0",
         delMsg: "\u098F\u0987 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09A4\u09C7 \u099A\u09BE\u09A8?",
-        values: base ? { kind: "", ...base, date: pre && !x2 ? todayStr2() : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find((y) => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: "", date: todayStr2(), note: "", kind: "" },
+        values: base ? { kind: "", ...base, date: pre && !x2 ? pre.date || todayStr2() : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find((y) => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: "", date: todayStr2(), note: "", kind: "" },
         fields: () => [{ k: "kind", type: "seg", options: [{ v: "", l: "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3" }, { v: "loan", l: "\u{1F91D} \u09A7\u09BE\u09B0 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE" }, { v: "repay", l: "\u21A9\uFE0F \u09A7\u09BE\u09B0 \u09AB\u09C7\u09B0\u09A4" }] }, { k: "from", label: "\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7", type: "select", options: ex(base?.from) }, { k: "to", label: "\u0995\u09CB\u09A5\u09BE\u09AF\u09BC", type: "select", options: ex(base?.to) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
         onSave: async (o2) => {
           if (o2.from === o2.to) throw new Error("\u09A6\u09C1\u099F\u09BF \u0986\u09B2\u09BE\u09A6\u09BE \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09AC\u09BE\u099B\u09C1\u09A8");
@@ -3169,7 +3174,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
       const [a, id] = epAcc(ep);
       return { a, id };
     };
-    return { KS, view, onAct, onInput, onChange, watch, reset, exportAll, restoreOps, cfg, bal, FM, ftForm, epName, ftEffect, items, KINDS, setKind: (k) => {
+    return { KS, view, onAct, onInput, onChange, watch, reset, exportAll, restoreOps, cfg, bal, FM, ftForm, txFormFor: (k, type, pre) => txForm2(k, null, type, pre), accVisFirst: (k) => (accVis2(k)[0] || {}).id, epName, ftEffect, items, KINDS, setKind: (k) => {
       S2.fmk = k;
     }, actBar: (r) => {
       const k = r.a, tab = r.b || "dash";
@@ -3902,7 +3907,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 
   // www/js/smart.js
   function install4(c) {
-    const { DB: DB2, esc: esc2, tk: tk2, toBn: toBn2, todayStr: todayStr2, shiftMonth: shiftMonth2, monthLabel: monthLabel2, sums: sums2, monthTx: monthTx2, monthNet: monthNet2, totalBal: totalBal2, pl: pl2, catList: catList2, txForm: txForm2, toast: toast2, debts, funds, memo, memoDrop, paint: paint2, dayInfo, debtRows, fundTx } = c;
+    const { DB: DB2, esc: esc2, tk: tk2, toBn: toBn2, todayStr: todayStr2, shiftMonth: shiftMonth2, monthLabel: monthLabel2, sums: sums2, monthTx: monthTx2, monthNet: monthNet2, totalBal: totalBal2, pl: pl2, catList: catList2, txForm: txForm2, toast: toast2, debts, funds, memo, memoDrop, paint: paint2, dayInfo, debtRows, fundTx, menuSheet: menuSheet2, fundForm, ftForm, loanQuick } = c;
     const mean = (a) => a.length ? a.reduce((x2, y) => x2 + y, 0) / a.length : 0, med = (a) => {
       if (!a.length) return 0;
       const s = [...a].sort((x2, y) => x2 - y), h = s.length >> 1;
@@ -4033,6 +4038,8 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
       let s = nd2(raw.trim());
       if (!s) return null;
       let amt = 0;
+      const full = s, mk = s.search(/(এর|যার|তার)\s*মধ্যে/);
+      if (mk >= 0) s = s.slice(0, mk);
       const mul = { "\u09B9\u09BE\u099C\u09BE\u09B0": 1e3, "\u09B2\u09BE\u0996": 1e5, "\u09B6": 100, "\u09B6\u09A4": 100 };
       if (/দেড়\s*হাজার/.test(s)) amt = 1500;
       else if (/আড়াই\s*হাজার/.test(s)) amt = 2500;
@@ -4086,12 +4093,186 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
           item = w ? w[1] : "";
         }
       }
-      return { type, amt, date, cat, item, note: raw.trim() };
+      let subs2 = null, subsBad = false;
+      if (mk >= 0) {
+        const parts = full.slice(mk).replace(/^(এর|যার|তার)\s*মধ্যে/, "").split(/\s*(?:,|আর|এবং|ও)\s*/).map((x2) => x2.trim()).filter(Boolean), L = [];
+        parts.forEach((x2) => {
+          let m = x2.match(/^(\d+(?:\.\d+)?)\s*(?:টাকা|৳)?\s*([^\d]+?)\s*(?:খরচ|হয়েছে|করেছি|।)*$/) || x2.match(/^([^\d]+?)\s*(\d+(?:\.\d+)?)\s*(?:টাকা|৳)?\s*(?:খরচ|হয়েছে|করেছি|।)*$/);
+          if (m) {
+            const a1 = /^\d/.test(m[1]);
+            L.push({ amt: parseFloat(a1 ? m[1] : m[2]), name: (a1 ? m[2] : m[1]).replace(/\s*টাকা\s*$/, "").trim() });
+          }
+        });
+        if (L.length >= 2 && L.every((x2) => x2.amt > 0 && x2.name) && Math.abs(L.reduce((a, x2) => a + x2.amt, 0) - amt) < 0.5) subs2 = L;
+        else subsBad = true;
+      }
+      return { type, amt, date, cat, item, note: raw.trim(), subs: subs2, subsBad, fund: detectFund(full) };
+    }
+    function detectFund(s) {
+      const hasW = /ফান্ড|ফাণ্ড|তহবিল/.test(s);
+      let best = null;
+      funds().forEach((f) => {
+        const nm = f.name || "", base = nm.replace(/ফান্ড|ফাণ্ড|তহবিল/g, "").trim();
+        if (nm && s.includes(nm) || hasW && base.length >= 2 && s.includes(base)) {
+          if (!best || nm.length > best.name.length) best = f;
+        }
+      });
+      return best;
+    }
+    const BNW = { \u098F\u0995: 1, \u09A6\u09C1\u0987: 2, \u09A4\u09BF\u09A8: 3, \u099A\u09BE\u09B0: 4, \u09AA\u09BE\u0981\u099A: 5, \u099B\u09AF\u09BC: 6, \u09B8\u09BE\u09A4: 7, \u0986\u099F: 8, \u09A8\u09AF\u09BC: 9, \u09A6\u09B6: 10, \u098F\u0997\u09BE\u09B0\u09CB: 11, \u09AC\u09BE\u09B0\u09CB: 12 };
+    const normQ = (t) => nd2(String(t || "").trim()).replace(/(এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|এগারো|বারো)(?=\s*(?:মাস|বছর|দিন|সপ্তাহ))/g, (w) => BNW[w]);
+    const isQ = (t) => {
+      const q = nd2(t);
+      return /[?？]/.test(q) || /(^|\s)(কত|কী|কি|কেমন|কোন|কখন|কিভাবে|কীভাবে|কতটা|কতদিন)(\s|$|[?？])/.test(q) || /(সম্ভব হবে|চলবে|পারব)\s*$/.test(q);
+    };
+    function qPeriod(s) {
+      const td = todayStr2(), cur = td.slice(0, 7);
+      let m;
+      const mon = (arr, label) => ({ label, months: arr, test: (d) => arr.includes(d.slice(0, 7)), n: arr.length });
+      if (/গতকাল|গত কাল/.test(s)) {
+        const d = dIn(td, -1);
+        return { label: `\u0997\u09A4\u0995\u09BE\u09B2 (${dText(d)})`, test: (x2) => x2 === d, months: [d.slice(0, 7)], n: 1 };
+      }
+      if (/(^|\s)আজ(কে)?(\s|$)/.test(s)) return { label: `\u0986\u099C (${dText(td)})`, test: (x2) => x2 === td, months: [cur], n: 1 };
+      if (m = s.match(/গত\s*(\d+)\s*দিন/)) {
+        const n = +m[1], from = dIn(td, -n);
+        return { label: `\u0997\u09A4 ${toBn2(n)} \u09A6\u09BF\u09A8`, test: (x2) => x2 > from && x2 <= td, months: [], n: Math.max(1, n / 30) };
+      }
+      if ((m = s.match(/গত\s*(\d+)\s*মাস/)) && +m[1] > 1) {
+        const n = Math.min(24, +m[1]), arr = [];
+        for (let i = n - 1; i >= 0; i--) arr.push(shiftMonth2(cur, -i));
+        return mon(arr, `\u0997\u09A4 ${toBn2(n)} \u09AE\u09BE\u09B8 (\u099A\u09B2\u09A4\u09BF \u09AE\u09BE\u09B8 \u09B8\u09B9, ${monthLabel2(arr[0])} \u09A5\u09C7\u0995\u09C7 \u0986\u099C \u09AA\u09B0\u09CD\u09AF\u09A8\u09CD\u09A4)`);
+      }
+      if (/গত\s*(১|1)?\s*মাস|আগের\s*মাস|গত\s*মাস/.test(s)) {
+        const p = shiftMonth2(cur, -1);
+        return mon([p], `\u0997\u09A4 \u09AE\u09BE\u09B8 (${monthLabel2(p)})`);
+      }
+      if ((m = s.match(/(\d+)\s*বছর/)) && /গত|শেষ|সর্বশেষ|বছরে/.test(s)) {
+        const n = Math.min(3, +m[1]), arr = [];
+        for (let i = 12 * n - 1; i >= 0; i--) arr.push(shiftMonth2(cur, -i));
+        return mon(arr, `\u0997\u09A4 ${toBn2(n)} \u09AC\u099B\u09B0 (\u099A\u09B2\u09A4\u09BF \u09AE\u09BE\u09B8 \u09B8\u09B9)`);
+      }
+      if (/গত\s*বছর/.test(s)) {
+        const y = +cur.slice(0, 4) - 1, arr = Array.from({ length: 12 }, (_, i) => y + "-" + String(i + 1).padStart(2, "0"));
+        return mon(arr, `\u0997\u09A4 \u09AC\u099B\u09B0 (${toBn2(y)})`);
+      }
+      if (/এই\s*বছর|চলতি\s*বছর/.test(s)) {
+        const y = cur.slice(0, 4), arr = Array.from({ length: +cur.slice(5) }, (_, i) => y + "-" + String(i + 1).padStart(2, "0"));
+        return mon(arr, `\u098F\u0987 \u09AC\u099B\u09B0 (${toBn2(y)}, \u0986\u099C \u09AA\u09B0\u09CD\u09AF\u09A8\u09CD\u09A4)`);
+      }
+      return mon([cur], `\u098F\u0987 \u09AE\u09BE\u09B8 (${monthLabel2(cur)}, \u0986\u099C \u09AA\u09B0\u09CD\u09AF\u09A8\u09CD\u09A4)`);
+    }
+    function ask(raw) {
+      const s = normQ(raw), td = todayStr2(), cur = td.slice(0, 7), A2 = (t, why) => ({ t, why });
+      let m;
+      const fundHit = detectFund(s) || (/ফান্ড|তহবিল/.test(s) ? null : funds().find((f) => {
+        const b = (f.name || "").replace(/ফান্ড|তহবিল/g, "").trim();
+        return b.length >= 2 && s.includes(b) && /কত|আছে|ব্যালেন্স/.test(s) && !/খরচ|আয়|দিয়েছি/.test(s);
+      }) || null);
+      if (fundHit || /ফান্ড|তহবিল/.test(s)) {
+        const L = fundHit ? [fundHit] : funds();
+        if (!L.length) return A2("\u0986\u09AA\u09A8\u09BE\u09B0 \u0995\u09CB\u09A8\u09CB \u09AB\u09BE\u09A8\u09CD\u09A1 \u09A8\u09C7\u0987\u0964", "");
+        return A2(L.map((f) => `${esc2(f.icon || "\u{1F5C2}")} <b>${esc2(f.name)}</b>: ${money(f.bal)}`).join("<br>") + "<br><small>\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u099F\u09BE\u0995\u09BE \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC, \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8\u09C7 \u09A7\u09B0\u09BE \u09B9\u09AF\u09BC \u09A8\u09BE\u0964</small>", "\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u098F\u0996\u09A8\u0995\u09BE\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8");
+      }
+      if (/(চল(া|বে|তে|ব)|যথেষ্ট|টিকবে|সম্ভব)/.test(s) && /(দিন|মাস|সপ্তাহ|ব্যালেন্স)/.test(s) && !/সঞ্চয়/.test(s)) {
+        const F = forecast();
+        if (!F) return A2("\u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u0985\u09A8\u09CD\u09A4\u09A4 \u098F\u0995\u099F\u09BF \u09AA\u09C2\u09B0\u09CD\u09A3 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC-\u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u09A4\u09A5\u09CD\u09AF \u09A6\u09B0\u0995\u09BE\u09B0\u0964 \u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 transaction data \u099C\u09AE\u09B2\u09C7 \u098F\u0987 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u0986\u09B0\u0993 \u09A8\u09BF\u09B0\u09CD\u09AD\u09C1\u09B2 \u09B9\u09AC\u09C7\u0964", "");
+        let h = 30;
+        if (m = s.match(/(\d+)\s*(দিন|মাস|সপ্তাহ)/)) h = +m[1] * { "\u09A6\u09BF\u09A8": 1, "\u09AE\u09BE\u09B8": 30, "\u09B8\u09AA\u09CD\u09A4\u09BE\u09B9": 7 }[m[2]];
+        let note = "";
+        if (h > 90) {
+          h = 90;
+          note = " (\u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8 \u09B8\u09B0\u09CD\u09AC\u09CB\u099A\u09CD\u099A \u09EF\u09E6 \u09A6\u09BF\u09A8 \u09AA\u09B0\u09CD\u09AF\u09A8\u09CD\u09A4)";
+        }
+        h = Math.max(1, h);
+        const mid = F.full.mid.slice(0, h + 1), low = F.full.low.slice(0, h + 1), mn = Math.min(...mid), mi = mid.indexOf(mn), ng = low.findIndex((v2) => v2 < 0), cf = fconf(F, h > 60 ? 90 : 30);
+        const v = mn >= 0 && ng < 0 ? "\u2705 \u09B9\u09CD\u09AF\u09BE\u0981, \u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09A7\u09BE\u09B0\u09BE\u09AF\u09BC \u09B8\u09AE\u09CD\u09AD\u09AC\u09A4 \u099A\u09B2\u09AC\u09C7\u0964" : mn >= 0 ? `\u{1F7E1} \u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u0985\u09AC\u09B8\u09CD\u09A5\u09BE\u09AF\u09BC \u099A\u09B2\u09AC\u09C7, \u09A4\u09AC\u09C7 \u0996\u09B0\u099A \u09AC\u09C7\u09B6\u09BF \u09AC\u09BE \u0986\u09AF\u09BC \u0995\u09AE \u09B9\u09B2\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2(ng)} \u09A6\u09BF\u09A8\u09C7\u09B0 \u09A6\u09BF\u0995\u09C7 \u0998\u09BE\u099F\u09A4\u09BF \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7\u0964` : `\u{1F534} \u098F\u0987 \u09A7\u09BE\u09B0\u09BE\u09AF\u09BC \u099A\u09B2\u09B2\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2(mi)} \u09A6\u09BF\u09A8 \u09AA\u09B0\u09C7 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u098B\u09A3\u09BE\u09A4\u09CD\u09AE\u0995 \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7\u0964`;
+        return A2(`${v}<br>${toBn2(h)} \u09A6\u09BF\u09A8 \u09AA\u09B0 \u0986\u09A8\u09C1\u09AE\u09BE\u09A8\u09BF\u0995 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 <b>${money(mid[h])}</b>; \u09B8\u09AE\u09CD\u09AD\u09BE\u09AC\u09CD\u09AF \u09B8\u09B0\u09CD\u09AC\u09A8\u09BF\u09AE\u09CD\u09A8 ${money(mn)}${note}\u0964<br>${cf.tag} <small>${cf.why}</small>`, `\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: \u09E9\u09E6/\u09EF\u09E6 \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8 (\u0997\u09A4 ${toBn2(F.H.length)} \u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A1\u09BC \u0986\u09AF\u09BC-\u09AC\u09CD\u09AF\u09AF\u09BC, \u09A8\u09BF\u09AF\u09BC\u09AE\u09BF\u09A4 \u0996\u09B0\u099A)\u0964 \u098F\u099F\u09BF \u0985\u09A8\u09C1\u09AE\u09BE\u09A8\u0964`);
+      }
+      if (/সঞ্চয়/.test(s) && /(বছর|মাস)/.test(s) && /(কত হবে|হবে|করলে|করি|জমাই)/.test(s) && /\d/.test(s)) {
+        const nums = [...s.matchAll(/(\d+(?:\.\d+)?)\s*(টাকা|৳|বছর|মাস)?/g)].map((x2) => ({ v: +x2[1], u: x2[2] || "" })), amt = (nums.find((x2) => /টাকা|৳/.test(x2.u)) || nums.find((x2) => !/বছর|মাস/.test(x2.u)) || {}).v, y = nums.find((x2) => x2.u === "\u09AC\u099B\u09B0"), mo2 = nums.find((x2) => x2.u === "\u09AE\u09BE\u09B8" && !/প্রতি\s*মাস/.test(s.slice(0, 0)));
+        let months = y ? y.v * 12 : null;
+        if (months === null) {
+          const tm = [...s.matchAll(/(\d+)\s*মাসে/g)].pop();
+          months = tm ? +tm[1] : 12;
+        }
+        if (!amt) return null;
+        return A2(`\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8\u09C7 ${tk2(amt)} \u0995\u09B0\u09C7 \u099C\u09AE\u09BE\u09B2\u09C7 ${toBn2(months)} \u09AE\u09BE\u09B8\u09C7 \u09AE\u09CB\u099F <b>${tk2(Math.round(amt * months))}</b> \u09B9\u09AC\u09C7\u0964<br><small>\u098F\u0996\u09BE\u09A8\u09C7 \u09B6\u09C1\u09A7\u09C1 \u099C\u09AE\u09BE\u09B0 \u09AF\u09CB\u0997\u09AB\u09B2 \u09A7\u09B0\u09BE \u09B9\u09AF\u09BC\u09C7\u099B\u09C7, \u0995\u09CB\u09A8\u09CB \u09B2\u09BE\u09AD/\u09B8\u09C1\u09A6 \u09A7\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF\u0964</small>`, "\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: \u0986\u09AA\u09A8\u09BE\u09B0 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE \u0985\u0999\u09CD\u0995 \xD7 \u09AE\u09BE\u09B8");
+      }
+      if (/তুলনায়|আগের মাস|গত মাসের/.test(s) && /(বেশি|কম)/.test(s) && /(খরচ|ব্যয়)/.test(s)) {
+        const dd = +td.slice(8), pm = shiftMonth2(cur, -1), cats = catList2().filter((x2) => x2.type === "expense").map((x2) => x2.name).sort((a, b) => b.length - a.length), cat = cats.find((n) => s.includes(n)) || "";
+        const ex = (mm, lim) => monthTx2(mm).filter((t) => t.type === "expense" && (!lim || +t.date.slice(8) <= lim) && (!cat || (t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF") === cat)).reduce((a, t) => a + (+t.amt || 0), 0), so = ex(cur), pv = ex(pm, dd);
+        if (!(pv > 0)) return A2("\u0997\u09A4 \u09AE\u09BE\u09B8\u09C7\u09B0 \u098F\u0995\u0987 \u09B8\u09AE\u09AF\u09BC\u09C7\u09B0 \u09A4\u09A5\u09CD\u09AF \u09A8\u09C7\u0987, \u09A4\u09BE\u0987 \u09A4\u09C1\u09B2\u09A8\u09BE \u0995\u09B0\u09BE \u0997\u09C7\u09B2 \u09A8\u09BE\u0964 \u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 transaction data \u099C\u09AE\u09B2\u09C7 \u098F\u0987 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u0986\u09B0\u0993 \u09A8\u09BF\u09B0\u09CD\u09AD\u09C1\u09B2 \u09B9\u09AC\u09C7\u0964", "");
+        const df = (so - pv) / pv, w = Math.abs(df) < 0.05 ? "\u09AA\u09CD\u09B0\u09BE\u09AF\u09BC \u098F\u0995\u0987 \u0986\u099B\u09C7" : df > 0 ? `\u09B9\u09CD\u09AF\u09BE\u0981, \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${pct(df)}% \u09AC\u09C7\u09B6\u09BF` : `\u09A8\u09BE, \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${pct(-df)}% \u0995\u09AE`;
+        return A2(`${cat ? `"${esc2(cat)}" \u0996\u09BE\u09A4\u09C7 ` : ""}${w}\u0964<br>\u098F \u09AE\u09BE\u09B8\u09C7 \u09E7\u2013${toBn2(dd)} \u09A4\u09BE\u09B0\u09BF\u0996 ${tk2(Math.round(so))}; \u0997\u09A4 \u09AE\u09BE\u09B8\u09C7\u09B0 \u098F\u0995\u0987 \u09B8\u09AE\u09AF\u09BC\u09C7 ${tk2(Math.round(pv))}\u0964`, `\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: ${monthLabel2(cur)} \u0993 ${monthLabel2(pm)}-\u098F\u09B0 \u09E7\u2013${toBn2(dd)} \u09A4\u09BE\u09B0\u09BF\u0996\u09C7\u09B0 \u0996\u09B0\u099A\u09C7\u09B0 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF`);
+      }
+      if (/(পাওনা|দেনা|(^|\s)ধার(\s|$|ে))/.test(s) && !/(খরচ|আয়)/.test(s)) {
+        const D2 = debtData();
+        return A2(`\u{1F91D} \u0986\u09AE\u09BE\u09B0 \u09AA\u09BE\u0993\u09A8\u09BE <b>${tk2(Math.round(D2.get))}</b>${D2.g.length ? ` (${D2.g.slice(0, 3).map((r) => esc2(r.name) + " " + tk2(Math.round(r.amt))).join(", ")})` : ""}<br>\u{1F4B3} \u0986\u09AE\u09BE\u09B0 \u09A6\u09C7\u09A8\u09BE <b>${tk2(Math.round(D2.give))}</b>${D2.v.length ? ` (${D2.v.slice(0, 3).map((r) => esc2(r.name) + " " + tk2(Math.round(r.amt))).join(", ")})` : ""}`, "\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: \u098B\u09A3/\u09A7\u09BE\u09B0\u09C7\u09B0 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF");
+      }
+      if (/(ব্যালেন্স|হাতে কত|কত টাকা আছে|কতটাকা আছে)/.test(s) && !/(খরচ|আয়|সঞ্চয়)/.test(s)) return A2(`\u0986\u09AA\u09A8\u09BE\u09B0 \u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 <b>${money(totalBal2())}</b>\u0964`, "\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: \u09B8\u09AC \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7\u09B0 \u098F\u0996\u09A8\u0995\u09BE\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 (\u09AB\u09BE\u09A8\u09CD\u09A1 \u09AC\u09BE\u09A6\u09C7)");
+      if (/(খরচ|ব্যয়|আয়|ইনকাম|রোজগার|সঞ্চয়)/.test(s) && /(কত|কী|কি)/.test(s)) {
+        const ty = /সঞ্চয়/.test(s) ? "saving" : /(খরচ|ব্যয়)/.test(s) ? "expense" : "income", P2 = qPeriod(s), cats = ty === "saving" ? [] : catList2().filter((x2) => x2.type === ty).map((x2) => x2.name).sort((a, b) => b.length - a.length), cat = cats.find((n) => s.includes(n)) || "";
+        const L = DB2.tx.filter((t) => t.type === ty && t.date && !t.dateUnknown && P2.test(t.date) && (!cat || (t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF") === cat)), tot = L.reduce((a, t) => a + (+t.amt || 0), 0), nm = { expense: "\u0996\u09B0\u099A", income: "\u0986\u09AF\u09BC", saving: "\u09B8\u099E\u09CD\u099A\u09AF\u09BC" }[ty];
+        if (!L.length) return A2(`${P2.label}-\u098F ${cat ? `"${esc2(cat)}" \u0996\u09BE\u09A4\u09C7 ` : ""}\u0995\u09CB\u09A8\u09CB ${nm}\u09B0 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964`, `\u09B8\u09AE\u09AF\u09BC: ${P2.label}`);
+        const avg = P2.n > 1 ? `<br><small>\u0997\u09A1\u09BC\u09C7 \u09AE\u09BE\u09B8\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${tk2(Math.round(tot / P2.n))}</small>` : "";
+        return A2(`${P2.label}-\u098F ${cat ? `<b>${esc2(cat)}</b> \u0996\u09BE\u09A4\u09C7 ` : ""}\u09AE\u09CB\u099F ${nm} <b>${tk2(Math.round(tot))}</b> (${toBn2(L.length)}\u099F\u09BF \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF)\u0964${avg}`, `\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF: ${P2.label}-\u098F\u09B0 ${toBn2(L.length)}\u099F\u09BF ${nm}\u09C7\u09B0 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF${cat ? `, \u0996\u09BE\u09A4 "${cat}"` : ""}`);
+      }
+      return null;
+    }
+    const HELP = ["\u098F\u0987 \u09AE\u09BE\u09B8\u09C7 \u0995\u09A4 \u0996\u09B0\u099A \u09B9\u09AF\u09BC\u09C7\u099B\u09C7?", "\u0997\u09A4 \u09E9 \u09AE\u09BE\u09B8\u09C7 \u09AC\u09BE\u099C\u09BE\u09B0 \u0996\u09B0\u099A \u0995\u09A4?", "\u0986\u09AE\u09BE\u09B0 \u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u0995\u09A4?", "\u0986\u0997\u09BE\u09AE\u09C0 \u09E9\u09E6 \u09A6\u09BF\u09A8 \u099A\u09B2\u09BE \u09B8\u09AE\u09CD\u09AD\u09AC \u09B9\u09AC\u09C7?", "\u0997\u09A4 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09A4\u09C1\u09B2\u09A8\u09BE\u09AF\u09BC \u09AC\u09C7\u09B6\u09BF \u0996\u09B0\u099A \u0995\u09B0\u099B\u09BF \u0995\u09BF?", "\u09AE\u09BE\u09A6\u09CD\u09B0\u09BE\u09B8\u09BE \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7 \u098F\u0996\u09A8 \u0995\u09A4 \u099F\u09BE\u0995\u09BE \u0986\u099B\u09C7?", "\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8\u09C7 \u09EB\u09E6\u09E6\u09E6 \u099F\u09BE\u0995\u09BE \u09B8\u099E\u09CD\u099A\u09AF\u09BC \u0995\u09B0\u09B2\u09C7 \u098F\u0995 \u09AC\u099B\u09B0\u09C7 \u0995\u09A4 \u09B9\u09AC\u09C7?"];
+    function showAns(q, r) {
+      const o = document.getElementById("sm_ans");
+      if (!o) return;
+      o.innerHTML = r ? `<div class="smans"><p class="smaq">\u2753 ${esc2(q)}</p><p>${r.t}</p>${r.why ? `<small class="shint">\u24D8 ${esc2(r.why)}</small>` : ""}</div>` : `<div class="smans"><p class="smaq">\u2753 ${esc2(q)}</p><p>\u098F\u0987 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8\u099F\u09BE \u0986\u09AE\u09BF \u09AC\u09C1\u099D\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF\u09A8\u09BF\u0964 \u0986\u09AE\u09BF \u09B6\u09C1\u09A7\u09C1 \u09A8\u09BF\u09B0\u09CD\u09A6\u09BF\u09B7\u09CD\u099F \u09A7\u09B0\u09A8\u09C7\u09B0 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09AC\u09C1\u099D\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF, \u09AD\u09C1\u09B2 \u0989\u09A4\u09CD\u09A4\u09B0 \u09A6\u09C7\u09AC \u09A8\u09BE\u0964 \u09AF\u09C7\u09AE\u09A8:</p>${HELP.slice(0, 5).map((h) => `<button class="smch2" data-act="sm-ex" data-q="${esc2(h)}">${esc2(h)}</button>`).join("")}</div>`;
+    }
+    function fundChoice(p, f) {
+      const pre = { amt: p.amt, date: p.date, note: p.note }, fm_ = String(f.id).startsWith("fm_"), shared = !fm_, hint = shared ? () => toast2(`${tk2(p.amt)} \u09B2\u09BF\u0996\u09C1\u09A8`) : () => {
+      };
+      const items = [{ l: `\u{1F4E5} ${f.name}-\u098F \u099C\u09AE\u09BE (\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u0986\u09AF\u09BC)`, f: () => {
+        fundForm(f.id, "in", pre);
+        hint();
+      } }, { l: `\u{1F4E4} ${f.name} \u09A5\u09C7\u0995\u09C7 \u0996\u09B0\u099A (\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC)`, f: () => {
+        fundForm(f.id, "out", pre);
+        hint();
+      } }];
+      if (fm_) items.push({ l: "\u{1F501} \u0986\u09AE\u09BE\u09B0 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A5\u09C7\u0995\u09C7 \u098F\u0987 \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", f: () => ftForm(pre, f.id) });
+      items.push({ l: "\u{1F464} \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u09A8\u09AF\u09BC \u2014 \u0986\u09AE\u09BE\u09B0 \u09B8\u09BE\u09A7\u09BE\u09B0\u09A3 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4 \u09B9\u09BF\u09B8\u09BE\u09AC", f: () => txForm2(null, p.type, p) });
+      menuSheet2(`${f.icon || "\u{1F5C2}"} ${f.name} \xB7 ${tk2(p.amt)} \xB7 ${dText(p.date)} \u2014 \u098F\u099F\u09BF \u0995\u09CB\u09A8 \u09A7\u09B0\u09A8\u09C7\u09B0 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8?`, items);
+    }
+    function splitChoice(p) {
+      const txt = p.subs.map((x2) => `${x2.name} ${tk2(x2.amt)}`).join(", "), seq = (i) => txForm2(null, p.type, { ...p, amt: p.subs[i].amt, item: p.subs[i].name, subs: null, fund: null, after: i + 1 < p.subs.length ? () => {
+        toast2(`\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF ${toBn2(i + 2)}/${toBn2(p.subs.length)}`);
+        seq(i + 1);
+      } : null });
+      menuSheet2(`${p.cat || p.item || "\u0996\u09B0\u099A"} \xB7 \u09AE\u09CB\u099F ${tk2(p.amt)} \u2014 \u09AD\u09BE\u0997 \u09B6\u09A8\u09BE\u0995\u09CD\u09A4 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7`, [{ l: `\u{1F4DD} \u098F\u0995\u099F\u09BF \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF ${tk2(p.amt)} (\u09AD\u09BE\u0997: ${txt}, \u09A8\u09CB\u099F\u09C7 \u09A5\u09BE\u0995\u09AC\u09C7)`, f: () => txForm2(null, p.type, { ...p, note: `${p.note} [\u09AD\u09BE\u0997: ${txt}]`, subs: null, fund: null }) }, { l: `\u2702\uFE0F \u0986\u09B2\u09BE\u09A6\u09BE ${toBn2(p.subs.length)}\u099F\u09BF \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF (${p.subs.map((x2) => x2.name).join(" + ")})`, f: () => seq(0) }]);
     }
     const makeEntry = (text) => {
-      const p = parseEntry(text);
-      if (!p) return toast2('\u099F\u09BE\u0995\u09BE\u09B0 \u0985\u0999\u09CD\u0995 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF \u2014 \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF"');
+      const t = (text || "").trim();
+      if (!t) return toast2('\u0995\u09BF\u099B\u09C1 \u09B2\u09BF\u0996\u09C1\u09A8, \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF"');
+      if (isQ(t)) return showAns(t, ask(t));
+      const p = parseEntry(t);
+      if (!p) {
+        const r = ask(t);
+        if (r) return showAns(t, r);
+        return toast2('\u099F\u09BE\u0995\u09BE\u09B0 \u0985\u0999\u09CD\u0995 \u09AC\u09BE \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09AC\u09C1\u099D\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF\u09A8\u09BF \u2014 \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF"');
+      }
+      const o = document.getElementById("sm_ans");
+      if (o) o.innerHTML = "";
+      if (p.fund) return fundChoice(p, p.fund);
+      if (p.subsBad) toast2("\u09AD\u09BE\u0997\u09C7\u09B0 \u09AF\u09CB\u0997\u09AB\u09B2 \u09AE\u09CB\u099F \u099F\u09BE\u0995\u09BE\u09B0 \u09B8\u09BE\u09A5\u09C7 \u09AE\u09C7\u09B2\u09C7\u09A8\u09BF \u2014 \u09AD\u09BE\u0997 \u099B\u09BE\u09A1\u09BC\u09BE\u0987 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u0996\u09C1\u09B2\u099B\u09BF");
+      if (p.subs) return splitChoice(p);
+      if ((p.type === "expense" || p.type === "income") && !p.cat) toast2("\u0996\u09BE\u09A4 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u09AC\u09C1\u099D\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF\u09A8\u09BF \u2014 \u09AB\u09B0\u09CD\u09AE\u09C7 \u09A8\u09BF\u099C\u09C7 \u09AC\u09C7\u099B\u09C7 \u09A8\u09BF\u09A8");
       txForm2(null, p.type, p);
+    };
+    const quickAct = (k) => {
+      if (k === "income" || k === "expense") return txForm2(null, k);
+      if (k === "lend" || k === "borrow") return loanQuick(k);
+      if (k === "fund") {
+        const L = funds();
+        if (!L.length) return toast2("\u0995\u09CB\u09A8\u09CB \u09AB\u09BE\u09A8\u09CD\u09A1 \u09A8\u09C7\u0987");
+        return menuSheet2("\u0995\u09CB\u09A8 \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8?", L.map((f) => ({ l: `${f.icon || "\u{1F5C2}"} ${f.name}`, f: () => menuSheet2(f.name, [{ l: "\u{1F4E5} \u099C\u09AE\u09BE / \u0986\u09AF\u09BC", f: () => fundForm(f.id, "in", null) }, { l: "\u{1F4E4} \u0996\u09B0\u099A / \u09AC\u09CD\u09AF\u09AF\u09BC", f: () => fundForm(f.id, "out", null) }]) })));
+      }
     };
     const UIK = "ah_sm_ui";
     let UI = { per: "m", open: {}, fh: "30" };
@@ -4543,10 +4724,11 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
       const br = B.items.length ? B.items.map((x2) => `<div class="smbr tc-${x2.tone}"><span>${x2.dot}</span><p>${esc2(x2.t)}</p></div>`).join("") + `<div class="smtip"><b>\u{1F4A1} \u09AA\u09B0\u09BE\u09AE\u09B0\u09CD\u09B6</b><p>${esc2(B.tip)}</p></div>` : `<div class="smem">${esc2(B.tip)}</div>`;
       return `<h1 class="pg" style="margin-bottom:2px">\u2728 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995</h1><p class="shint" style="margin:0 2px 10px">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0997\u09A4 AI Financial Intelligence Center</p>
     <div class="smper" role="group" aria-label="\u09B8\u09AE\u09AF\u09BC\u09B8\u09C0\u09AE\u09BE">${PER.map(([v, l]) => `<button class="${UI.per === v ? "on" : ""}" data-act="sm-per" data-v="${v}">${l}</button>`).join("")}</div>
-    <section class="card smi"><h2>\u{1F916} \u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC\u0995\u09C7 \u099C\u09BF\u099C\u09CD\u099E\u09C7\u09B8 \u0995\u09B0\u09C1\u09A8</h2><p class="shint">\u098F\u0996\u09A8 \u09B2\u09BF\u0996\u09C7 \u09AC\u09BE \u09AC\u09B2\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09C7\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC, \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF" \xB7 "\u0997\u09A4\u0995\u09BE\u09B2 \u09EB \u09B9\u09BE\u099C\u09BE\u09B0 \u099F\u09BE\u0995\u09BE \u09AC\u09C7\u09A4\u09A8 \u09AA\u09C7\u09B2\u09BE\u09AE"</p><div class="smrow"><input id="sm_txt" type="text" placeholder="\u098F\u0996\u09BE\u09A8\u09C7 \u09B2\u09BF\u0996\u09C1\u09A8 \u09AC\u09BE \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u{1F399} \u099A\u09BE\u09AA\u09C1\u09A8" autocomplete="off">${SR ? '<button class="mini" data-act="sm-mic" aria-label="\u09AD\u09AF\u09BC\u09C7\u09B8">\u{1F399}</button>' : ""}</div><button class="btn pri wide" data-act="sm-go">\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF\u09B0 \u09AB\u09B0\u09CD\u09AE \u0996\u09C1\u09B2\u09C1\u09A8</button><p class="shint">\u09AB\u09B0\u09CD\u09AE\u09C7 \u09A4\u09A5\u09CD\u09AF \u0986\u0997\u09C7 \u09A5\u09C7\u0995\u09C7 \u09AC\u09B8\u09C7 \u09AF\u09BE\u09AC\u09C7 \u2014 \u0986\u09AA\u09A8\u09BF \u09A6\u09C7\u0996\u09C7 \u09A8\u09BF\u09AF\u09BC\u09C7 \u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09AC\u09C7\u09A8\u0964 ${SR ? "" : "\u09AD\u09AF\u09BC\u09C7\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u09AB\u09CB\u09A8\u09C7\u09B0 \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u09AE\u09BE\u0987\u0995\u09CD\u09B0\u09CB\u09AB\u09CB\u09A8 \u09AC\u09CB\u09A4\u09BE\u09AE \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8\u0964"}</p></section>
+<section class="card smi"><h2>\u{1F916} \u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC\u0995\u09C7 \u099C\u09BF\u099C\u09CD\u099E\u09C7\u09B8 \u0995\u09B0\u09C1\u09A8</h2><p class="shint">\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09BF\u09A4\u09C7 \u09AC\u09BE \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u0995\u09B0\u09A4\u09C7 \u09B2\u09BF\u0996\u09C1\u09A8 \u09AC\u09BE \u09AC\u09B2\u09C1\u09A8\u0964 \u09AF\u09C7\u09AE\u09A8: "\u0986\u099C \u09AC\u09BE\u099C\u09BE\u09B0\u09C7 \u09EE\u09EB\u09E6 \u099F\u09BE\u0995\u09BE \u0996\u09B0\u099A \u0995\u09B0\u09C7\u099B\u09BF" \xB7 "\u0995\u09BE\u09B2 \u09AE\u09BE\u09A6\u09CD\u09B0\u09BE\u09B8\u09BE \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7 \u09EB\u09E6\u09E6 \u099F\u09BE\u0995\u09BE \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF" \xB7 "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7 \u0995\u09A4 \u0996\u09B0\u099A \u09B9\u09AF\u09BC\u09C7\u099B\u09C7?"</p><div class="smrow"><input id="sm_txt" type="text" placeholder="\u098F\u0996\u09BE\u09A8\u09C7 \u09B2\u09BF\u0996\u09C1\u09A8 \u09AC\u09BE \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u{1F399} \u099A\u09BE\u09AA\u09C1\u09A8" autocomplete="off">${SR ? '<button class="mini" data-act="sm-mic" aria-label="\u09AD\u09AF\u09BC\u09C7\u09B8">\u{1F399}</button>' : ""}</div><button class="btn pri wide" data-act="sm-go">\u09AA\u09BE\u09A0\u09BE\u09A8</button><div id="sm_ans"></div><div class="smchips">${HELP.slice(0, 4).map((h) => `<button class="smch2" data-act="sm-ex" data-q="${esc2(h)}">${esc2(h)}</button>`).join("")}</div><p class="shint">\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09B9\u09B2\u09C7 \u09AB\u09B0\u09CD\u09AE\u09C7 \u09A4\u09A5\u09CD\u09AF \u0986\u0997\u09C7 \u09A5\u09C7\u0995\u09C7 \u09AC\u09B8\u09C7 \u09AF\u09BE\u09AC\u09C7 \u2014 \u09A6\u09C7\u0996\u09C7 \u09A8\u09BF\u09AF\u09BC\u09C7 \u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09AC\u09C7\u09A8\u0964 \u0996\u09BE\u09A4 \u09AC\u09BE \u09AB\u09BE\u09A8\u09CD\u09A1 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u09A8\u09BE \u09B9\u09B2\u09C7 \u0986\u09AE\u09BF \u09A8\u09BF\u099C\u09C7 \u09A0\u09BF\u0995 \u0995\u09B0\u09BF \u09A8\u09BE, \u099C\u09BF\u099C\u09CD\u099E\u09C7\u09B8 \u0995\u09B0\u09BF\u0964 \u09B6\u09C1\u09A7\u09C1 \u09A8\u09BF\u09B0\u09CD\u09A6\u09BF\u09B7\u09CD\u099F \u09A7\u09B0\u09A8\u09C7\u09B0 \u09AA\u09CD\u09B0\u09B6\u09CD\u09A8 \u09AC\u09C1\u099D\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF\u0964 ${SR ? "" : "\u09AD\u09AF\u09BC\u09C7\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u09AE\u09BE\u0987\u0995\u09CD\u09B0\u09CB\u09AB\u09CB\u09A8 \u09AC\u09CB\u09A4\u09BE\u09AE \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8\u0964"}</p></section>
     ${sec("health", "\u2764\uFE0F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09B8\u09CD\u09AC\u09BE\u09B8\u09CD\u09A5\u09CD\u09AF", hl)}
     ${sec("brief", "\u2600\uFE0F \u0986\u099C\u0995\u09C7\u09B0 \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09CD\u09B0\u09BF\u09AB\u09BF\u0982", br)}
     ${sec("snap", "\u{1F4B0} \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09B8\u09CD\u09A8\u09CD\u09AF\u09BE\u09AA\u09B6\u099F", snapshot(), perText())}
+    <div class="smqa" role="group" aria-label="\u09A6\u09CD\u09B0\u09C1\u09A4 \u0985\u09CD\u09AF\u09BE\u0995\u09B6\u09A8"><button data-act="sm-q" data-k="income">\uFF0B \u0986\u09AF\u09BC</button><button data-act="sm-q" data-k="expense">\u2212 \u09AC\u09CD\u09AF\u09AF\u09BC</button><button data-act="nt-new" data-t="note">\u{1F4DD} \u09A8\u09CB\u099F</button><button data-act="pl-gnew">\u{1F3AF} \u09B2\u0995\u09CD\u09B7\u09CD\u09AF</button><button data-act="sm-q" data-k="lend">\u{1F4B3} \u09AA\u09BE\u0993\u09A8\u09BE</button><button data-act="sm-q" data-k="borrow">\u{1F4B0} \u09A6\u09C7\u09A8\u09BE</button><button data-act="sm-q" data-k="fund">\u{1F54C} \u09AB\u09BE\u09A8\u09CD\u09A1</button></div>
     ${sec("fc", "\u{1F52E} \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8", fc, "\u09ED / \u09E9\u09E6 / \u09EF\u09E6 \u09A6\u09BF\u09A8 \xB7 \u0986\u09A8\u09C1\u09AE\u09BE\u09A8\u09BF\u0995")}
     ${sec("spend", "\u{1F9E0} \u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u09AC\u09C1\u09A6\u09CD\u09A7\u09BF\u09AE\u09BE\u09A8 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3", sp, perText())}
     ${sec("warn", "\u{1F6A8} \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09B8\u09A4\u09B0\u09CD\u0995\u09A4\u09BE", an)}
@@ -4628,6 +4810,12 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
         const i = document.getElementById("sm_txt");
         return makeEntry(i ? i.value : "");
       }
+      if (a === "sm-ex") {
+        const i = document.getElementById("sm_txt");
+        if (i) i.value = d.q || "";
+        return makeEntry(d.q || "");
+      }
+      if (a === "sm-q") return quickAct(d.k);
       if (a === "sm-mic") {
         if (!SR) return toast2("\u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u09AD\u09AF\u09BC\u09C7\u09B8 \u099A\u09BE\u09B2\u09C1 \u09A8\u09C7\u0987 \u2014 \u0995\u09C0\u09AC\u09CB\u09B0\u09CD\u09A1\u09C7\u09B0 \u{1F399} \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u0995\u09B0\u09C1\u09A8");
         try {
@@ -4658,7 +4846,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
       if (!G.none && G.list && G.list[0] && G.list[0].mo) tail.push({ ic: "\u{1F3AF}", tone: "good", title: `"${G.list[0].g.name}" \u09B2\u0995\u09CD\u09B7\u09CD\u09AF`, big: `~${toBn2(G.list[0].mo)} \u09AE\u09BE\u09B8`, cs: `\u09AC\u09BE\u0995\u09BF ${tk2(Math.round(G.list[0].rem))} \xB7 \u09AE\u09BE\u09B8\u09C7 \u0997\u09A1\u09BC \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 ${tk2(G.net)}`, d });
       return { warn, mid, tail };
     }
-    return { view, onAct, onInput, parseEntry, forecast, anomalies, goalPlan, homeItems };
+    return { view, onAct, onInput, ask, isQ, parseEntry, forecast, anomalies, goalPlan, homeItems };
   }
 
   // www/js/insight.js
@@ -7602,7 +7790,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "5.7";
+  var VER = "5.8";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -7716,6 +7904,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         await D.set(txPath(), tid, data);
         S.month = o.date.slice(0, 7);
         toast(t ? "\u09AC\u09A6\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : "\u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+        if (!t && pre && typeof pre.after === "function") setTimeout(pre.after, 350);
       },
       onDelete: t ? async () => {
         await D.del(txPath(), t.id);
@@ -8173,6 +8362,8 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         case "sm-fh":
         case "sm-pt":
         case "sm-wi":
+        case "sm-ex":
+        case "sm-q":
           return sm.onAct(a, d, el2, e);
         case "mend-toggle":
           P.mend = P.mend === false;
@@ -8829,6 +9020,19 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       else give -= n;
     });
     return { get, give };
+  }, menuSheet, fundForm: (fid, type, pre) => {
+    if (String(fid).startsWith("fm_")) return fm.txFormFor(fid.slice(3), type, pre ? { type, ...pre } : null);
+    const f = DB.funds.find((x2) => x2.id === fid);
+    if (f) return ftxForm(f, type);
+  }, ftForm: (pre, fid) => {
+    const k = fid && String(fid).startsWith("fm_") ? fid.slice(3) : null, acc = k && fm.accVisFirst ? fm.accVisFirst(k) : null;
+    return fm.ftForm(null, acc ? { ...pre, to: k + ":" + acc } : pre);
+  }, loanQuick: (kind) => {
+    if (!DB.people.length) {
+      toast("\u0986\u0997\u09C7 \u098F\u0995\u099C\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8");
+      return personForm();
+    }
+    menuSheet(kind === "lend" ? "\u0995\u09BE\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09C7\u09A8?" : "\u0995\u09BE\u09B0 \u0995\u09BE\u099B \u09A5\u09C7\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09C7\u09A8?", [...DB.people.map((p) => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: "\uFF0B \u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", f: () => personForm() }]);
   }, funds: () => allFunds(), fundTx: (id) => id.startsWith("fm_") ? fm.FM[id.slice(3)] ? fm.FM[id.slice(3)].tx : [] : DB.ftx[id] || [], debtRows: () => {
     const out = [];
     DB.people.forEach((p) => {
