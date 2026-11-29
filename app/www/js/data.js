@@ -45,6 +45,8 @@ function localBackend(opts = {}) {
     async signup(id, pw, name) { const u = await api.register(id, pw, { name, role: 'user' }); L.session = u; save(); emit(); return u; },
     async changePassword(old, nw) { const s = L.session; const e = Object.entries(L.acc).find(([, a]) => a.uid === s); if (!e || e[1].hash !== await sha(e[1].salt + old)) throw new Error('বর্তমান পাসওয়ার্ড ভুল'); e[1].salt = uid(); e[1].hash = await sha(e[1].salt + nw); save(); },
     async resetEmail() { throw new Error('লোকাল মোডে পাসওয়ার্ড রিসেট নেই'); },
+    async changeEmail(pw, email) { const s0 = L.session; const e = Object.entries(L.acc).find(([, a]) => a.uid === s0); if (!e || e[1].hash !== await sha(e[1].salt + pw)) throw new Error('বর্তমান পাসওয়ার্ড ভুল'); const ne = String(email).trim().toLowerCase(); if (L.acc[ne]) throw new Error('এই ইমেইল আগেই ব্যবহার হয়েছে'); L.acc[ne] = e[1]; delete L.acc[e[0]]; save(); },
+    currentEmail: () => { const e = Object.entries(L.acc).find(([, a]) => a.uid === L.session); return e ? e[0] : ''; },
     async setAppConfig(patch) { col('config').app = { ...(col('config').app || {}), ...patch }; save(); },
     async getAppConfig() { return col('config').app || { signup: true }; },
     watch(path, cb, opt = {}) { const w = { path, cb, opt }; watchers.add(w); setTimeout(() => cb(list(path, opt)), 0); return () => watchers.delete(w); },
@@ -81,7 +83,7 @@ async function cloudBackend() {
       emit({ uid: user.uid, email: user.email, ...p });
     } catch (e) { console.error(e); emit(null); }
   });
-  const norm = e => { const c = e.code || ''; const m = { 'auth/invalid-credential': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/wrong-password': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/user-not-found': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/email-already-in-use': 'এই আইডি আগেই নেওয়া হয়েছে', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন', 'auth/network-request-failed': 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'auth/too-many-requests': 'অনেকবার ভুল হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন', 'permission-denied': 'এই কাজের অনুমতি নেই' }; return new Error(m[c] || e.message || 'কিছু একটা ভুল হয়েছে'); };
+  const norm = e => { const c = e.code || ''; const m = { 'auth/invalid-credential': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/invalid-email': 'ইমেইলটি সঠিক নয়', 'auth/requires-recent-login': 'নিরাপত্তার জন্য আবার লগইন করে চেষ্টা করুন', 'auth/operation-not-allowed': 'এই প্রজেক্টে ইমেইল বদলানো চালু নেই — Firebase সেটিংস দেখতে হবে', 'auth/missing-email': 'ইমেইল লিখুন', 'auth/wrong-password': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/user-not-found': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/email-already-in-use': 'এই আইডি আগেই নেওয়া হয়েছে', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন', 'auth/network-request-failed': 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'auth/too-many-requests': 'অনেকবার ভুল হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন', 'permission-denied': 'এই কাজের অনুমতি নেই' }; return new Error(m[c] || e.message || 'কিছু একটা ভুল হয়েছে'); };
   const wrap = f => async (...a) => { try { return await f(...a); } catch (e) { throw norm(e); } };
   const q = (p, o = {}) => o.where ? F.query(cref(p), F.where(...o.where)) : cref(p);
   const api = {
@@ -121,6 +123,8 @@ async function cloudBackend() {
       } finally { try { await A.deleteApp(sec); } catch (e) {} }
     }),
     changePassword: wrap(async (old, nw) => { const u = auth.currentUser; await Au.reauthenticateWithCredential(u, Au.EmailAuthProvider.credential(u.email, old)); await Au.updatePassword(u, nw); }),
+    changeEmail: wrap(async (pw, email) => { const u = auth.currentUser; await Au.reauthenticateWithCredential(u, Au.EmailAuthProvider.credential(u.email, pw)); await Au.verifyBeforeUpdateEmail(u, String(email).trim().toLowerCase()); }),
+    currentEmail: () => (auth.currentUser && auth.currentUser.email) || '',
     resetEmail: wrap(async email => { await Au.sendPasswordResetEmail(auth, email); }),
     setAppConfig: wrap(async patch => { await F.setDoc(dref('config', 'app'), patch, { merge: true }); }),
     getAppConfig: wrap(async () => { const s = await F.getDoc(dref('config', 'app')); return s.exists() ? s.data() : { signup: true }; }),

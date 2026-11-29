@@ -29,7 +29,7 @@ export async function hybridBackend({ localBackend, CONFIG, FB, toEmail, uid }) 
     return true;
   })();
   const authReady = async () => { await fb(); if (auth.authStateReady) await wt(auth.authStateReady(), 8000); };
-  const norm = e => { const c = e.code || ''; const m = { 'auth/invalid-credential': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/wrong-password': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/user-not-found': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/email-already-in-use': 'এই আইডি আগেই নেওয়া হয়েছে', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন', 'auth/network-request-failed': 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'auth/too-many-requests': 'অনেকবার ভুল হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন', offline: 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'permission-denied': 'এই কাজের অনুমতি নেই' }; return new Error(m[c] || e.message || 'কিছু একটা ভুল হয়েছে'); };
+  const norm = e => { const c = e.code || ''; const m = { 'auth/invalid-credential': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/invalid-email': 'ইমেইলটি সঠিক নয়', 'auth/requires-recent-login': 'নিরাপত্তার জন্য আবার লগইন করে চেষ্টা করুন', 'auth/operation-not-allowed': 'এই প্রজেক্টে ইমেইল বদলানো চালু নেই — Firebase সেটিংস দেখতে হবে', 'auth/missing-email': 'ইমেইল লিখুন', 'auth/wrong-password': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/user-not-found': 'আইডি বা পাসওয়ার্ড ভুল', 'auth/email-already-in-use': 'এই আইডি আগেই নেওয়া হয়েছে', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন', 'auth/network-request-failed': 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'auth/too-many-requests': 'অনেকবার ভুল হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন', offline: 'ইন্টারনেট নেই — সংযোগ দেখে আবার চেষ্টা করুন', 'permission-denied': 'এই কাজের অনুমতি নেই' }; return new Error(m[c] || e.message || 'কিছু একটা ভুল হয়েছে'); };
   const wrap = f => async (...a) => { try { return await f(...a); } catch (e) { throw norm(e); } };
 
   // ---------- সেশন ----------
@@ -158,6 +158,8 @@ export async function hybridBackend({ localBackend, CONFIG, FB, toEmail, uid }) 
     }),
     async createUser() { throw new Error('অনলাইন মোডে এখন একটি অ্যাকাউন্ট সমর্থিত — নতুন ব্যবহারকারী যোগ করা যাবে না'); },
     changePassword: wrap(async (old, nw) => { await fb(); const u = auth.currentUser; if (!u) throw new Error('ইন্টারনেট সংযোগ দিয়ে আবার লগইন করুন'); await Au.reauthenticateWithCredential(u, Au.EmailAuthProvider.credential(u.email, old)); await Au.updatePassword(u, nw); }),
+    changeEmail: wrap(async (pw, email) => { await fb(); const u = auth.currentUser; if (!u) throw new Error('ইন্টারনেট সংযোগ দিয়ে আবার লগইন করুন'); await Au.reauthenticateWithCredential(u, Au.EmailAuthProvider.credential(u.email, pw)); await Au.verifyBeforeUpdateEmail(u, String(email).trim().toLowerCase()); }),
+    currentEmail: () => (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.email) || '',
     resetEmail: wrap(async email => { await fb(); await Au.sendPasswordResetEmail(auth, email); }),
     // সিঙ্ক স্ট্যাটাস
     onSync(f) { subs.add(f); return () => subs.delete(f); },

@@ -700,7 +700,7 @@ function viewSettings() {
   ${opt('🖼️', 'লোগো বদলান', P.logo ? 'নিজের লোগো ব্যবহার হচ্ছে' : 'নিজের ছবি বা লোগো বাছুন', 'pf-logo')}${P.logo ? opt('↩️', 'ডিফল্ট লোগো ফেরান', 'আগের লোগো আবার চালু করুন', 'pf-logo-clear') : ''}
   ${hint('এখানে বদলালে শুধু অ্যাপের ভেতরের লোগো বদলায়। ফোনের হোম স্ক্রিন আইকন বদলাতে নতুন APK লাগে।')}
   ${ssub('লেখার ফন্ট')}${opt('🔤', hasFont ? 'নিজের ফন্ট ব্যবহার হচ্ছে' : 'নিজের ফন্ট বসান', 'ফাইল বাছুন: .ttf / .otf / .woff — পুরো অ্যাপের বাংলা লেখা বদলাবে', 'font-pick')}${hasFont ? opt('↩️', 'ডিফল্ট ফন্টে ফিরুন', 'অ্যাপের নিজস্ব ফন্ট', 'font-clear') : ''}
-  ${ssub('অ্যাকাউন্ট')}${opt('🔑', 'পাসওয়ার্ড বদলান', 'নতুন পাসওয়ার্ড সেট করুন', 'chpw')}
+  ${ssub('অ্যাকাউন্ট')}${opt('🔑', 'পাসওয়ার্ড বদলান', 'নতুন পাসওয়ার্ড সেট করুন', 'chpw')}${opt('📧', 'ইমেইল দিয়ে লগইন করুন', (() => { const em = D.currentEmail ? D.currentEmail() : ''; return em && !em.endsWith('.invalid') ? 'এখনকার লগইন ইমেইল: ' + em : 'এখন আইডি (@' + (u.username || '') + ') দিয়ে ঢোকেন — আসল ইমেইল সেট করুন'; })(), 'chem')}
   <input id="pf_logo" type="file" accept="image/*" hidden><input id="pf_font" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>`;
   const look = `${ssub('থিম ও রং')}<label>দিন/রাত</label><div class="seg wrap" data-theme>${THEMES.map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${th === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   <label>মূল রং (অ্যাকসেন্ট)</label><div class="swrow" data-sw2>${ACCENTS.map(c => `<button type="button" data-act="pf-accent" data-v="${c}" class="${(P.accent || ACCENTS[0]) === c ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc">🎨<input id="pf_accent" type="color" value="${P.accent || '#ff5a1f'}"></label></div>
@@ -739,7 +739,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "5.8";
+const VER = "5.9";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -852,6 +852,10 @@ function editCats() {
 function changePw() {
   formSheet({ title: 'পাসওয়ার্ড বদলান', values: {}, saveLabel: 'বদলান', fields: () => [{ k: 'o', label: 'বর্তমান পাসওয়ার্ড', type: 'password', req: true }, { k: 'n', label: 'নতুন পাসওয়ার্ড (৬+ অক্ষর)', type: 'password', req: true }],
     onSave: async o => { if (o.n.length < 6) throw new Error('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন'); await D.changePassword(o.o, o.n); toast('পাসওয়ার্ড বদলেছে'); } });
+}
+function changeEm() {
+  formSheet({ title: 'ইমেইল দিয়ে লগইন', values: {}, saveLabel: 'যাচাই লিংক পাঠান', fields: () => [{ k: 'e', label: 'আপনার আসল ইমেইল', type: 'text', req: true, ph: 'name@example.com' }, { k: 'p', label: 'বর্তমান পাসওয়ার্ড', type: 'password', req: true }],
+    onSave: async o => { const em = (o.e || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) throw new Error('সঠিক ইমেইল লিখুন'); await D.changeEmail(o.p, em); toast(cloud ? 'ইমেইলে যাচাই লিংক গেছে — লিংকে চাপ দিলে লগইন ইমেইল বদলাবে' : 'লগইন ইমেইল বদলেছে'); } });
 }
 function forgot() {
   formSheet({ title: 'পাসওয়ার্ড রিসেট', values: {}, saveLabel: 'রিসেট লিংক পাঠান', fields: () => [{ k: 'e', label: 'আপনার ইমেইল', type: 'text', req: true, hint: 'শুধু ইমেইল দিয়ে খোলা অ্যাকাউন্টে লিংক যাবে। সাধারণ আইডির পাসওয়ার্ড হারালে সুপার এডমিনকে জানান।' }],
@@ -1058,6 +1062,7 @@ $app.addEventListener('click', async e => {
       case 'cat-edit': return catForm(catList().find(c => c.id === d.id));
       case 'edit-start': return startForm();
       case 'chpw': return changePw();
+      case 'chem': return changeEm();
       case 'logout': return D.logout();
       case 'export': return doBackupFile();
       case 'zero': return zeroAll();
