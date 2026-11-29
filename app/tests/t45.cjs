@@ -1,0 +1,38 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:900},deviceScaleFactor:2});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.goto(p.url().split('#')[0]+'#/smart');await w(600);
+T('empty state ok',(await p.locator('body').innerText()).includes('অন্তত একটি পূর্ণ মাসের'));
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;const now=new Date();const mk=(o,d)=>{const x=new Date(now.getFullYear(),now.getMonth()-o,d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};const tx={};let n=0;
+for(let o=1;o<=3;o++){tx['i'+o]={type:'income',date:mk(o,1),amt:30000,cat:'বেতন',ts:++n};tx['r'+o]={type:'expense',date:mk(o,5),amt:5000,cat:'বাসা ভাড়া',recur:'month',item:'ভাড়া',ts:++n};for(let d=2;d<=28;d+=3)tx['e'+o+'_'+d]={type:'expense',date:mk(o,d),amt:600,cat:'বাজার',ts:++n};}
+tx.big={type:'expense',date:mk(0,Math.max(1,now.getDate()-1)),amt:9000,cat:'বাজার',item:'অনেক বাজার',ts:++n};
+for(let d=1;d<=now.getDate();d+=2)tx['c'+d]={type:'expense',date:mk(0,d),amt:900,cat:'বাজার',ts:++n};
+L.docs['users/'+u+'/tx']=tx;L.docs['users/'+u+'/plan']={g1:{kind:'goal',name:'হজ্জ',target:100000,saved:20000,hist:[],createdAt:1}};localStorage.setItem(k,JSON.stringify(L))});
+await p.reload();await w(1500);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);
+const t0=await p.locator('body').innerText();
+T('title+subtitle',t0.includes('স্মার্ট সহায়ক')&&t0.includes('Financial Intelligence Center'));
+T('ask section',t0.includes('আমার হিসাবকে জিজ্ঞেস করুন'));
+T('health score shown',await p.locator('.smhs .smhn b').count()===1);
+console.log('score',await p.locator('.smhs').innerText().then(x=>x.replace(/\n/g,'|')));
+T('score multiple of 5',/[০৫]\s*\n?\s*\//.test(await p.locator('.smhn').innerText()));
+T('6 indicators',await p.locator('.smhc').count()===6);
+await p.click('[data-act=sm-why]');await w(200);T('why opens',await p.locator('#sm_why.open').count()===1&&(await p.locator('#sm_why').innerText()).includes('ক্যাশ ফ্লো'));
+T('briefing 1-5 items',(await p.locator('.smbr').count())>=1&&(await p.locator('.smbr').count())<=5);
+T('briefing tip',await p.locator('.smtip').count()===1);
+T('snapshot big balance',await p.locator('.smbig b').count()===1&&await p.locator('.smtri b').count()===3);
+const open0=await p.evaluate(()=>[...document.querySelectorAll('.smsec')].map(x=>x.dataset.sec+':'+x.classList.contains('open')).join(','));console.log(open0);
+T('default open/closed',open0==='health:true,brief:true,snap:true,fc:true,warn:true,goal:false');
+await p.click('[data-sec=goal] .smhd');await w(150);T('goal expands',await p.locator('[data-sec=goal].open').count()===1);
+await p.click('[data-sec=fc] .smhd');await w(150);T('fc collapses',await p.locator('[data-sec=fc].open').count()===0&&!(await p.locator('[data-sec=fc] .smch').isVisible()));
+await p.reload();await w(1200);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);T('open state persisted',await p.locator('[data-sec=goal].open').count()===1&&await p.locator('[data-sec=fc].open').count()===0);
+const inc1=await p.locator('.smtri b').first().innerText();await p.click('[data-act=sm-per][data-v="3"]');await w(400);const inc3=await p.locator('.smtri b').first().innerText();console.log(inc1,inc3);T('period changes income',inc1!==inc3);
+T('period chip active',await p.locator('.smper .on').innerText()==='৩ মাস');
+const st1=await p.locator('.smft span').innerText();T('last updated shows আজ',st1.includes('আজ'));
+await p.click('[data-act=sm-ref]');await w(400);T('refresh keeps page',await p.locator('.smhs').count()===1);
+T('forecast/anomaly/goal preserved',(await p.locator('body').innerText()).includes('গুণ')&&(await p.locator('body').innerText()).includes('হজ্জ'));
+await p.screenshot({path:'/tmp/sm5.png',fullPage:true});
+// insufficient data
+await p.evaluate(()=>{const k='amar_hishab_local_v1',L=JSON.parse(localStorage.getItem(k));const u=L.session;L.docs['users/'+u+'/tx']={};L.docs['users/'+u+'/plan']={};localStorage.setItem(k,JSON.stringify(L))});await p.reload();await w(1500);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);
+T('insufficient data message',(await p.locator('body').innerText()).includes('পর্যাপ্ত তথ্য নেই')&&await p.locator('.smhs').count()===0);
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();
