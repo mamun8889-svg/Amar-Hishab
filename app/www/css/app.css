@@ -617,3 +617,13 @@ button.slink2{background:none;border:0;padding:6px 0;font:inherit;font-size:13px
 h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .sma.tc-risk,.sma.tc-warn,.sma.tc-pos{border-left:3px solid var(--tc);padding-left:10px}
 .smk .smch+.smleg{margin-top:2px}
+
+/* v5.7 লক্ষ্য, ঋণ, ফান্ড, সিমুলেটর */
+.smgc,.smfd{padding:12px;margin:8px 0;border-radius:14px;background:var(--chip)}.smfd{border-left:3px solid var(--tc)}
+.smgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}.smgh span{color:var(--mut);font-size:13px}.smgh strong{font-size:17px}
+.smpb{height:8px;border-radius:4px;background:color-mix(in srgb,var(--mut) 22%,transparent);margin:8px 0;overflow:hidden}.smpb i{display:block;height:100%;background:var(--tc);border-radius:4px}
+.smgv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:4px 0}.smgv b{color:var(--txt,inherit)}
+.smgp{margin:6px 0;font-size:13.5px;line-height:1.55}.smbd2{display:block;color:var(--tc);font-size:12.5px;margin:2px 0 4px}
+.smgc .btn{margin-top:6px}
+.smwm button{flex:1 1 45%}.smwm{flex-wrap:wrap;overflow:visible}
+.smleg i.l5{background:repeating-linear-gradient(90deg,var(--mut) 0 5px,transparent 5px 9px)}.smleg i.l6{background:#16a36a}.smleg i.l6.risk{background:#e5484d}

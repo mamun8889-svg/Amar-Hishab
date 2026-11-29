@@ -11,7 +11,7 @@ for(let d=1;d<=now.getDate();d+=2)tx['c'+d]={type:'expense',date:mk(0,d),amt:900
 L.docs['users/'+u+'/tx']=tx;L.docs['users/'+u+'/plan']={g1:{kind:'goal',name:'হজ্জ',target:100000,saved:20000,hist:[],createdAt:1}};localStorage.setItem(k,JSON.stringify(L))});
 await p.reload();await w(1500);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);
 await p.click('[data-sec=goal] .smhd');await w(200);const t=await p.locator('body').innerText();console.log(t.slice(0,1400).replace(/\n/g,'|'));
-T('forecast chart',await p.locator('.smch').count()===1);T('anomaly category',t.includes('বাজার')&&t.includes('গুণ'));T('goal plan',t.includes('হজ্জ')&&t.includes('মাস লাগবে'));
+T('forecast chart',await p.locator('.smch').count()===1);T('anomaly category',t.includes('বাজার')&&t.includes('গুণ'));T('goal plan',t.includes('হজ্জ')&&t.includes('লাগতে পারে'));
 await p.screenshot({path:'/tmp/sm.png',fullPage:true});
 // NL entry
 const cases=[['আজ বাজারে ৮৫০ টাকা খরচ করেছি','expense',850],['গতকাল ৫ হাজার টাকা বেতন পেলাম','income',5000],['দেড় হাজার টাকা রিকশা ভাড়া দিলাম','expense',1500],['১২ তারিখে ২৫০০ কিস্তি দিলাম','loan',2500],['500 taka recharge','expense',500]];

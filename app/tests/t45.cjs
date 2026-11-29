@@ -22,12 +22,12 @@ T('briefing 1-5 items',(await p.locator('[data-sec=brief] .smbr').count())>=1&&(
 T('briefing tip',await p.locator('.smtip').count()===1);
 T('snapshot big balance',await p.locator('.smbig b').count()===1&&await p.locator('.smtri b').count()===3);
 const open0=await p.evaluate(()=>[...document.querySelectorAll('.smsec')].map(x=>x.dataset.sec+':'+x.classList.contains('open')).join(','));console.log(open0);
-T('default open/closed',open0==='health:true,brief:true,snap:true,fc:true,spend:false,warn:true,goal:false');
+T('default open/closed',open0==='health:true,brief:true,snap:true,fc:true,spend:false,warn:true,goal:false,debt:false,fund:false,ins:false,wif:false,recs:false');
 await p.click('[data-sec=goal] .smhd');await w(150);T('goal expands',await p.locator('[data-sec=goal].open').count()===1);
 await p.click('[data-sec=fc] .smhd');await w(150);T('fc collapses',await p.locator('[data-sec=fc].open').count()===0&&!(await p.locator('[data-sec=fc] .smch').isVisible()));
 await p.reload();await w(1200);await p.goto(p.url().split('#')[0]+'#/smart');await w(700);T('open state persisted',await p.locator('[data-sec=goal].open').count()===1&&await p.locator('[data-sec=fc].open').count()===0);
 const inc1=await p.locator('.smtri b').first().innerText();await p.click('[data-act=sm-per][data-v="3"]');await w(400);const inc3=await p.locator('.smtri b').first().innerText();console.log(inc1,inc3);T('period changes income',inc1!==inc3);
-T('period chip active',await p.locator('.smper .on').innerText()==='৩ মাস');
+T('period chip active',await p.locator('.smper:not(.smfh):not(.smwm) .on').innerText()==='৩ মাস');
 const st1=await p.locator('.smft span').innerText();T('last updated shows আজ',st1.includes('আজ'));
 await p.click('[data-act=sm-ref]');await w(400);T('refresh keeps page',await p.locator('.smhs').count()===1);
 T('forecast/anomaly/goal preserved',(await p.locator('body').innerText()).includes('গুণ')&&(await p.locator('body').innerText()).includes('হজ্জ'));

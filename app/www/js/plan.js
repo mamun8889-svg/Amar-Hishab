@@ -26,10 +26,11 @@ export function install(c) {
   }
   // ---------- সঞ্চয়ের লক্ষ্য ----------
   function editGoal(g) {
-    formSheet({ title: g ? '✎ লক্ষ্য সম্পাদনা' : '🏁 নতুন সঞ্চয়ের লক্ষ্য', values: { name: g?.name || '', target: g ? String(g.target) : '' }, saveLabel: g ? 'সংরক্ষণ করুন' : 'তৈরি করুন',
-      fields: () => [{ k: 'name', label: 'লক্ষ্যের নাম (যেমন: হজ্জ, ঘর মেরামত)', req: true }, { k: 'target', label: 'লক্ষ্যমাত্রা (টাকা)', type: 'money', req: true, ph: '০' }],
+    formSheet({ title: g ? '✎ লক্ষ্য সম্পাদনা' : '🏁 নতুন সঞ্চয়ের লক্ষ্য', values: { name: g?.name || '', target: g ? String(g.target) : '', due: g && g.due ? 'keep' : '' }, saveLabel: g ? 'সংরক্ষণ করুন' : 'তৈরি করুন',
+      fields: () => [{ k: 'name', label: 'লক্ষ্যের নাম (যেমন: হজ্জ, ঘর মেরামত)', req: true }, { k: 'target', label: 'লক্ষ্যমাত্রা (টাকা)', type: 'money', req: true, ph: '০' }, { k: 'due', label: 'লক্ষ্যের তারিখ (ঐচ্ছিক)', type: 'select', options: [...(g && g.due ? [{ v: 'keep', l: 'বর্তমান: ' + toBn(g.due) }] : []), { v: '', l: 'নেই' }, { v: '3', l: '৩ মাস পর' }, { v: '6', l: '৬ মাস পর' }, { v: '12', l: '১ বছর পর' }, { v: '24', l: '২ বছর পর' }, { v: '36', l: '৩ বছর পর' }] }],
       onSave: async o => { const t = num(o.target), n = (o.name || '').trim(); if (!n) throw new Error('নাম দিন'); if (!(t > 0)) throw new Error('লক্ষ্যমাত্রা দিন');
-        if (g) await D.update(path(), g.id, { name: n, target: t }); else { const id = 'g_' + newId(); await D.set(path(), id, { kind: 'goal', name: n, target: t, saved: 0, hist: [], createdAt: Date.now() }); } toast('সংরক্ষিত হয়েছে'); } });
+        const dd = (() => { if (o.due === 'keep') return g.due; if (!o.due) return ''; const x = new Date(); x.setMonth(x.getMonth() + (+o.due || 0)); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); })();
+        if (g) await D.update(path(), g.id, { name: n, target: t, due: dd }); else { const id = 'g_' + newId(); await D.set(path(), id, { kind: 'goal', name: n, target: t, saved: 0, hist: [], createdAt: Date.now(), due: dd }); } toast('সংরক্ষিত হয়েছে'); } });
   }
   function deposit(g) {
     formSheet({ title: `${g.name} — জমা/উত্তোলন`, values: { mode: 'in', amt: '' }, saveLabel: 'সংরক্ষণ করুন',

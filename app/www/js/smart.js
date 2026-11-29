@@ -1,7 +1,7 @@
 // স্মার্ট সহায়ক: ৩০ দিনের পূর্বাভাস, অস্বাভাবিক খরচ, লক্ষ্য-পরিকল্পনা, লেখা/ভয়েস থেকে এন্ট্রি।
 // সবই ফোনের ভেতরে নিয়ম ও হিসাব দিয়ে চলে — কোনো তথ্য বাইরে যায় না, এটি সত্যিকারের AI মডেল নয়।
 export function install(c) {
-  const { DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, pl, catList, txForm, toast, debts, funds, memo, memoDrop, paint, dayInfo } = c;
+  const { DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, pl, catList, txForm, toast, debts, funds, memo, memoDrop, paint, dayInfo, debtRows, fundTx } = c;
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, med = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
   const hist = () => { const cur = todayStr().slice(0, 7), r = []; for (let i = 1; i <= 3; i++) { const m = shiftMonth(cur, -i); if (monthTx(m).some(t => t.type === 'income' || t.type === 'expense')) r.push(m); } return r; };
   const dIn = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
@@ -68,7 +68,7 @@ export function install(c) {
   // ---------- পাতার অবস্থা (খোলা/বন্ধ সেকশন, সময়সীমা) ----------
   const UIK = 'ah_sm_ui'; let UI = { per: 'm', open: {}, fh: '30' }; try { const j = JSON.parse(localStorage.getItem(UIK) || '{}'); if (j && typeof j === 'object') UI = { per: j.per || 'm', open: j.open || {}, fh: ['7', '30', '90'].includes(j.fh) ? j.fh : '30' }; } catch (e) {}
   const saveUI = () => { try { localStorage.setItem(UIK, JSON.stringify(UI)); } catch (e) {} };
-  const DEF_OPEN = { health: 1, brief: 1, snap: 1, fc: 1, spend: 0, warn: 1, goal: 0 }, isOpen = k => UI.open[k] === undefined ? !!DEF_OPEN[k] : !!UI.open[k];
+  const DEF_OPEN = { health: 1, brief: 1, snap: 1, fc: 1, spend: 0, warn: 1, goal: 0, debt: 0, fund: 0, ins: 0, wif: 0, recs: 0 }, isOpen = k => UI.open[k] === undefined ? !!DEF_OPEN[k] : !!UI.open[k];
   const sec = (k, t, body, sub) => `<section class="card smsec${isOpen(k) ? ' open' : ''}" data-sec="${k}"><button class="smhd" data-act="sm-tg" data-s="${k}" aria-expanded="${isOpen(k)}"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><i aria-hidden="true">▼</i></button><div class="smbd">${body}</div></section>`;
   const PER = [['m', 'এই মাস'], ['pm', 'গত মাস'], ['3', '৩ মাস'], ['6', '৬ মাস'], ['12', '১ বছর']];
   const perMonths = () => { const cur = todayStr().slice(0, 7); if (UI.per === 'm') return [cur]; if (UI.per === 'pm') return [shiftMonth(cur, -1)]; const n = +UI.per || 3, r = []; for (let i = n - 1; i >= 0; i--) r.push(shiftMonth(cur, -i)); return r; };
@@ -155,19 +155,21 @@ export function install(c) {
     <div class="smleg"><span><i class="l3"></i>বাস্তব</span><span><i class="l4"></i>পূর্বাভাস (আনুমানিক)</span><span><i class="l2"></i>সম্ভাব্য পরিসর</span></div>${eom}`;
   }
   // ---------- ব্যয়ের বুদ্ধিমান বিশ্লেষণ ----------
+  let SPINS = [];
   function spend() {
     const H = hist(), td = todayStr(), cur = td.slice(0, 7), dd = +td.slice(8), pm = shiftMonth(cur, -1), cat = t => t.cat || 'অন্যান্য';
     const ex = (m, lim) => monthTx(m).filter(t => t.type === 'expense' && (!lim || +t.date.slice(8) <= lim));
-    const allE = DB.tx.filter(t => t.type === 'expense').length; if (!H.length || allE < 8) return '<div class="smem">আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>';
+    const allE = DB.tx.filter(t => t.type === 'expense').length; if (!H.length || allE < 8) { SPINS = []; return '<div class="smem">আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>'; }
     const tot = {}; perMonths().forEach(m => ex(m).forEach(t => { tot[cat(t)] = (tot[cat(t)] || 0) + (+t.amt || 0); })); const all = Object.values(tot).reduce((a, b) => a + b, 0), top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const A = {}, B = {}; ex(cur, dd).forEach(t => { A[cat(t)] = (A[cat(t)] || 0) + (+t.amt || 0); }); ex(pm, dd).forEach(t => { B[cat(t)] = (B[cat(t)] || 0) + (+t.amt || 0); });
     const cmp = [...new Set([...Object.keys(A), ...Object.keys(B)])].map(c => ({ c, a: A[c] || 0, b: B[c] || 0 })).sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b)).slice(0, 6);
     const ins = [];
-    cmp.forEach(r => { if (r.b > 0) { const ch = (r.a - r.b) / r.b; if (ch >= .25 && r.a - r.b >= 300) ins.push({ tone: 'warn', t: `📈 "${r.c}" খাতে ব্যয় গত মাসের একই সময়ের চেয়ে ${pct(ch)}% বেড়েছে (${tk(Math.round(r.b))} → ${tk(Math.round(r.a))})।` }); else if (ch <= -.25 && r.b - r.a >= 300) ins.push({ tone: 'pos', t: `📉 "${r.c}" খাতে ব্যয় গত মাসের একই সময়ের চেয়ে ${pct(-ch)}% কমেছে (${tk(Math.round(r.b))} → ${tk(Math.round(r.a))})।` }); } });
+    cmp.forEach(r => { if (r.b > 0) { const ch = (r.a - r.b) / r.b; if (ch >= .25 && r.a - r.b >= 300) ins.push({ tone: 'warn', t: `📈 "${r.c}" খাতে ব্যয় গত মাসের একই সময়ের চেয়ে ${pct(ch)}% বেড়েছে (${tk(Math.round(r.b))} → ${tk(Math.round(r.a))})।` }); else if (ch <= -.25 && r.a > 0 && r.b - r.a >= 300) ins.push({ tone: 'pos', t: `📉 "${r.c}" খাতে ব্যয় গত মাসের একই সময়ের চেয়ে ${pct(-ch)}% কমেছে (${tk(Math.round(r.b))} → ${tk(Math.round(r.a))})।` }); } });
     const d14 = dIn(td, -14), d28 = dIn(td, -28), fr = {}, fp = {}; DB.tx.forEach(t => { if (t.type !== 'expense' || !t.date) return; if (t.date > d14 && t.date <= td) fr[cat(t)] = (fr[cat(t)] || 0) + 1; else if (t.date > d28 && t.date <= d14) fp[cat(t)] = (fp[cat(t)] || 0) + 1; });
     Object.keys(fr).forEach(c => { if (fr[c] >= 4 && (fp[c] || 0) >= 2 && fr[c] >= fp[c] * 1.5) ins.push({ tone: 'info', t: `🔁 "${c}" খাতে গত ১৪ দিনে ${toBn(fr[c])}বার খরচ হয়েছে (আগের ১৪ দিনে ${toBn(fp[c])}বার) — খরচের বারংবারতা বেড়েছে।` }); });
     if (H.length >= 2) { let e1 = 0, d1 = 0, e2 = 0, d2 = 0; H.forEach(m => { const ld = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(); d1 += 20; d2 += ld - 20; monthTx(m).forEach(t => { if (t.type !== 'expense' || t.recur === 'month') return; if (+t.date.slice(8) > 20) e2 += +t.amt || 0; else e1 += +t.amt || 0; }); }); const a1 = e1 / d1, a2 = e2 / d2; if (a1 > 0 && a2 > a1 * 1.25) ins.push({ tone: 'info', t: `🗓️ গত ${toBn(H.length)} মাসে মাসের শেষ ১০ দিনে গড় দৈনিক ব্যয় (${tk(Math.round(a2))}) প্রথম ২০ দিনের (${tk(Math.round(a1))}) চেয়ে বেশি ছিল।` }); }
     if (H.length >= 3) { const e = H.slice(0, 3).map(m => sums(m).expense).reverse(); if (e[0] > 0 && e[1] > e[0] * 1.05 && e[2] > e[1] * 1.05) ins.push({ tone: 'warn', t: `📈 গত ৩ মাসে মাসিক ব্যয় ধারাবাহিকভাবে বেড়েছে (${e.map(v => tk(Math.round(v))).join(' → ')})।` }); else if (e[0] > 0 && e[1] < e[0] * .95 && e[2] < e[1] * .95) ins.push({ tone: 'pos', t: `📉 গত ৩ মাসে মাসিক ব্যয় ধারাবাহিকভাবে কমেছে (${e.map(v => tk(Math.round(v))).join(' → ')})।` }); }
+    SPINS = ins;
     const bars = top.map(([c, v]) => `<div class="smbar"><div><span>${esc(c)}</span><b>${tk(Math.round(v))} <small>${pct(v / all)}%</small></b></div><i><u style="width:${Math.round(v / all * 100)}%"></u></i></div>`).join('');
     const cm = cmp.map(r => { const ch = r.b > 0 ? (r.a - r.b) / r.b : null; return `<div class="smcr"><span>${esc(r.c)}</span><em>${tk(Math.round(r.b))} → ${tk(Math.round(r.a))}</em><b class="${ch === null ? '' : ch > 0 ? 'exp' : ch < 0 ? 'inc' : ''}">${ch === null ? (r.a > 0 ? 'নতুন' : '—') : (ch > 0 ? '↑ ' : ch < 0 ? '↓ ' : '') + pct(Math.abs(ch)) + '%'}</b></div>`; }).join('');
     return `<p class="shint" style="margin-top:0">${perText()} — খাতভিত্তিক ব্যয় (মোট ${tk(Math.round(all))})</p>${bars}
@@ -188,13 +190,118 @@ export function install(c) {
     const out = grp('🔴 উচ্চ সতর্কতা', 'risk', hi) + grp('🟡 নজরে রাখুন', 'warn', md) + grp('🟢 ভালো পরিবর্তন', 'pos', G);
     return out || `<div class="smem">${hist().length < 2 ? 'তুলনার জন্য অন্তত ২ মাসের তথ্য দরকার। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।' : '✅ এখন পর্যন্ত অস্বাভাবিক কিছু পাওয়া যায়নি।'}</div>`;
   }
+  // ---------- লক্ষ্য ও সঞ্চয় ----------
+  const addDays = (d, n) => dIn(d, Math.round(n)), dText = d => `${toBn(+d.slice(8))} ${monthLabel(d.slice(0, 7))}`;
+  const mdText = m => `${toBn(Math.floor(m))} মাস ${toBn(Math.round((m % 1) * 30))} দিন`;
+  function goalsData() {
+    const gs = pl.goals ? pl.goals() : [], H = hist(), n = H.length, td = todayStr();
+    const net = n ? mean(H.map(m => { const s = sums(m); return s.income - s.expense - s.loan; })) : null;
+    return { net, n, list: gs.map(g => {
+      const t = +g.target || 0, sv = +g.saved || 0, rem = Math.max(0, t - sv), dep = (g.hist || []).filter(h => h.a > 0); let dr = null;
+      if (dep.length >= 2) { const f = dep[0].d.slice(0, 7), nw = td.slice(0, 7), mo = Math.max(1, (+nw.slice(0, 4) - +f.slice(0, 4)) * 12 + (+nw.slice(5) - +f.slice(5)) + 1); dr = dep.reduce((a, h) => a + h.a, 0) / mo; }
+      const rate = dr && dr > 0 ? dr : net && net > 0 ? net : null, src = dr && dr > 0 ? 'dep' : 'net', mo = rate && rem > 0 ? rem / rate : null, endD = mo ? addDays(td, mo * 30.4) : null;
+      let req = null, late = false, left = null; if (g.due && rem > 0) { left = (new Date(g.due + 'T12:00:00') - new Date(td + 'T12:00:00')) / 864e5 / 30.4; if (left > 0) { req = rem / left; if (mo && mo > left + .3) late = true; } else late = true; }
+      const extra = n && net && net > 0 ? Math.max(500, Math.round(net * .25 / 500) * 500) : (rate ? Math.max(500, Math.round(rate * .25 / 500) * 500) : 0), mo2 = rate && rem > 0 && extra ? rem / (rate + extra) : null;
+      return { g, t, sv, rem, pctv: t ? sv / t : 0, done: rem <= 0 && t > 0, due: g.due || '', rate, src, mo, endD, req, late, left, extra, gain: mo && mo2 ? mo - mo2 : null };
+    }) };
+  }
+  function goalsHtml() {
+    const D = goalsData(); if (!D.list.length) return '<div class="smem">কোনো সঞ্চয়ের লক্ষ্য নেই। একটি লক্ষ্য ঠিক করলে সম্ভাব্য শেষ তারিখ ও প্রয়োজনীয় মাসিক সঞ্চয় দেখানো যাবে।</div><button class="btn pri wide" data-act="pl-gnew" style="margin-top:10px">🎯 লক্ষ্য তৈরি করুন</button>';
+    const cards = D.list.map(x => { const g = x.g, pc = Math.min(100, Math.round(x.pctv * 100));
+      const lines = []; if (x.done) lines.push('🏆 লক্ষ্য পূরণ হয়েছে।');
+      else if (x.rate) { lines.push(`${x.src === 'dep' ? 'এই লক্ষ্যে জমার গড় গতি' : 'মাসিক গড় উদ্বৃত্ত'} ${tk(Math.round(x.rate))}/মাস ধরলে লক্ষ্য পূরণ হতে আনুমানিক <b>${mdText(x.mo)}</b> লাগতে পারে (${dText(x.endD)})।`); if (x.gain && x.gain >= .5) lines.push(`মাসে অতিরিক্ত ${tk(x.extra)} সঞ্চয় করতে পারলে লক্ষ্যটি আনুমানিক ${toBn(Math.round(x.gain * 10) / 10)} মাস আগে পূরণ হতে পারে।`); }
+      else lines.push(D.n < 1 ? 'আরও কিছু transaction data জমলে সম্ভাব্য শেষ তারিখ দেখানো যাবে।' : 'এখন মাসিক উদ্বৃত্ত নেই (আয় ≤ খরচ), তাই সময়ের হিসাব করা যাচ্ছে না। কিছুটা খরচ কমাতে পারলে হিসাব দেখানো যাবে।');
+      if (!x.done && x.due) lines.push(x.left > 0 ? `লক্ষ্যের তারিখ ${dText(x.due)} — সময়মতো পূরণ করতে মাসে প্রায় <b>${tk(Math.round(x.req))}</b> সঞ্চয় দরকার।${x.late ? ' বর্তমান গতিতে তারিখের পরে পূরণ হতে পারে।' : ' বর্তমান গতি ঠিক থাকলে সময়মতো পূরণ সম্ভব।'}` : `লক্ষ্যের তারিখ (${dText(x.due)}) পেরিয়ে গেছে।`);
+      return `<div class="smgc"><div class="smgh"><b>${x.done ? '🏆' : '🎯'} ${esc(g.name)}</b><span>${toBn(pc)}%</span></div><div class="smpb tc-${x.done ? 'pos' : x.late ? 'warn' : 'info'}"><i style="width:${pc}%"></i></div><div class="smgv"><span>জমা <b>${tk(Math.round(x.sv))}</b></span><span>লক্ষ্য <b>${tk(Math.round(x.t))}</b></span><span>বাকি <b>${tk(Math.round(x.rem))}</b></span></div>${lines.map(l => `<p class="smgp">${l}</p>`).join('')}${x.done ? '' : `<button class="btn ghost wide" data-act="pl-dep" data-id="${esc(g.id)}">➕ জমা করুন</button>`}</div>`; }).join('');
+    return cards + `<button class="btn pri wide" data-act="pl-gnew" style="margin-top:6px">🎯 নতুন লক্ষ্য তৈরি করুন</button><p class="shint">লক্ষ্যের জমা আলাদা হিসাব, এটি আপনার অ্যাকাউন্ট ব্যালেন্সে ধরা হয় না। সময়ের হিসাব গড় অনুযায়ী অনুমান।</p>`;
+  }
+  // ---------- দেনা-পাওনা ----------
+  function debtData() {
+    const rows = debtRows(), td = todayStr(), age = r => r.since ? Math.round((new Date(td + 'T12:00:00') - new Date(r.since + 'T12:00:00')) / 864e5) : null;
+    const g = rows.filter(r => r.side === 'get').map(r => ({ ...r, days: age(r) })).sort((a, b) => b.amt - a.amt), v = rows.filter(r => r.side === 'give').map(r => ({ ...r, days: age(r) })).sort((a, b) => b.amt - a.amt);
+    return { g, v, get: g.reduce((a, r) => a + r.amt, 0), give: v.reduce((a, r) => a + r.amt, 0), oldG: g.filter(r => r.days >= 30), oldV: v.filter(r => r.days >= 30) };
+  }
+  function debtHtml(F) {
+    const D = debtData(); if (!D.g.length && !D.v.length) return '<div class="smem">কোনো পাওনা বা দেনার হিসাব নেই। "ঋণ/ধার" থেকে যোগ করলে এখানে বিশ্লেষণ আসবে।</div>';
+    const row = r => `<div class="smcr"><span>${esc(r.name)}</span><em>${r.days === null ? '' : toBn(r.days) + ' দিন আগে থেকে'}</em><b>${tk(Math.round(r.amt))}</b></div>`;
+    const msgs = []; if (D.oldG.length) msgs.push(`আপনার ${toBn(D.oldG.length)}টি পাওনা ৩০ দিনের বেশি পুরোনো (মোট ${tk(Math.round(D.oldG.reduce((a, r) => a + r.amt, 0)))})। একবার তাগাদা বা যোগাযোগ করে দেখতে পারেন।`);
+    if (D.oldV.length) msgs.push(`${toBn(D.oldV.length)}টি দেনা ৩০ দিনের বেশি পুরোনো (মোট ${tk(Math.round(D.oldV.reduce((a, r) => a + r.amt, 0)))})। সুবিধামতো পরিশোধের পরিকল্পনা করা ভালো হতে পারে।`);
+    if (F && D.get > 0) msgs.push(`বর্তমান পূর্বাভাসে পাওনা টাকা ধরা হয়নি। সবটা ফেরত পেলে ৩০ দিন পর সম্ভাব্য ব্যালেন্স ${money(F.end + D.get)} হতে পারে; না পেলে আনুমানিক ${money(F.end)}।`);
+    if (F && D.give > 0) msgs.push(`পূর্বাভাসে দেনা পরিশোধও ধরা হয়নি। পুরোটা পরিশোধ করলে ৩০ দিন পর সম্ভাব্য ব্যালেন্স ${money(F.end - D.give)} হতে পারে।`);
+    return `<div class="smtri"><div><small>🤝 আমার পাওনা</small><b class="inc">${tk(Math.round(D.get))}</b></div><div><small>💳 আমার দেনা</small><b class="${D.give > 0 ? 'exp' : ''}">${tk(Math.round(D.give))}</b></div><div><small>নেট</small><b class="${D.get - D.give < 0 ? 'exp' : 'inc'}">${money(D.get - D.give)}</b></div></div>
+    ${D.g.length ? `<h4 class="msh">পাওনা</h4>${D.g.slice(0, 6).map(row).join('')}` : ''}${D.v.length ? `<h4 class="msh">দেনা</h4>${D.v.slice(0, 6).map(row).join('')}` : ''}
+    ${msgs.map(m => `<div class="smbr tc-info"><p>${esc(m)}</p></div>`).join('')}<p class="shint">দিন গণনা হয় সবচেয়ে পুরোনো অনাদায়ী ধার/দেনার তারিখ থেকে। ঋণে পরিশোধের নির্দিষ্ট তারিখ রাখা হয় না, তাই "মেয়াদ পেরিয়েছে" বলা যায় না।</p>`;
+  }
+  // ---------- ফান্ড (ব্যক্তিগত হিসাব থেকে সম্পূর্ণ আলাদা) ----------
+  function fundData() {
+    const td = todayStr(), cur = td.slice(0, 7), pm = shiftMonth(cur, -1);
+    return funds().map(f => {
+      const tx = fundTx(f.id).filter(t => (+t.amt || 0) > 0 && t.date), by = m => { let i = 0, o = 0, k = 0; tx.forEach(t => { if (t.date.slice(0, 7) === m) { k++; if (t.type === 'in') i += +t.amt || 0; else o += +t.amt || 0; } }); return { i, o, n: i - o, k }; };
+      const a = by(cur), b = by(pm), past = [1, 2, 3].map(j => by(shiftMonth(cur, -j))).filter(x => x.k > 0), avg = past.length >= 2 ? mean(past.map(x => x.n)) : null, last = tx.reduce((m, t) => t.date > m ? t.date : m, ''), ago = last ? Math.round((new Date(td + 'T12:00:00') - new Date(last + 'T12:00:00')) / 864e5) : null;
+      const prior = f.bal - a.n; return { f, a, b, avg, proj: avg === null ? null : f.bal + avg, last, ago, chg: prior > 0 && a.k ? a.n / prior : null };
+    });
+  }
+  function fundHtml() {
+    const L = fundData(); if (!L.length) return '<div class="smem">কোনো ফান্ড নেই।</div>';
+    return L.map(x => { const f = x.f, tone = f.bal < 0 ? 'risk' : x.proj !== null && x.proj < 0 ? 'warn' : x.a.k && x.a.n < 0 ? 'info' : 'pos';
+      const badge = f.bal < 0 ? '⚠️ মনোযোগ দরকার — ঘাটতি আছে' : x.proj !== null && x.proj < 0 ? '🟡 এই ধারায় চললে ঘাটতি হতে পারে' : x.a.k && x.a.n < 0 ? '🔵 এ মাসে ব্যালেন্স কমেছে' : x.a.k && x.a.n > 0 ? '🟢 এ মাসে ব্যালেন্স বেড়েছে' : '';
+      return `<div class="smfd tc-${tone}"><div class="smgh"><b>${esc(f.icon || '')} ${esc(f.name)}</b><strong class="${f.bal < 0 ? 'exp' : ''}">${money(f.bal)}</strong></div>${badge ? `<small class="smbd2">${badge}</small>` : ''}
+      <div class="smgv"><span>এ মাসে আয় <b>${tk(Math.round(x.a.i))}</b></span><span>ব্যয় <b>${tk(Math.round(x.a.o))}</b></span><span>নেট <b>${money(x.a.n)}</b></span></div>
+      <p class="smgp">${x.b.k ? `গত মাসে নেট ${money(x.b.n)} ছিল${x.chg !== null ? `; এ মাসে ব্যালেন্স প্রায় ${x.chg >= 0 ? '+' : '−'}${pct(Math.abs(x.chg))}% বদলেছে` : ''}।` : 'গত মাসের তুলনার মতো তথ্য নেই।'} ${x.last ? `সর্বশেষ লেনদেন ${x.ago === 0 ? 'আজ' : toBn(x.ago) + ' দিন আগে'}।` : 'এখনো কোনো লেনদেন নেই।'} ${x.proj !== null ? `গত মাসগুলোর গড় নেট (${money(x.avg)}/মাস) ধরলে ৩০ দিন পর আনুমানিক ${money(x.proj)}।` : 'পূর্বাভাসের জন্য অন্তত ২ মাসের লেনদেন দরকার।'}</p><a class="slink2" href="${esc(f.href || '#')}">ফান্ডটি খুলুন →</a></div>`; }).join('') + '<p class="shint">প্রতিটি ফান্ড আলাদা হিসাব। ফান্ডের টাকা আপনার ব্যক্তিগত ব্যালেন্স বা স্বাস্থ্য স্কোরে ধরা হয় না। আয়/ব্যয় শুধু ফান্ডের লেনদেন থেকে; অ্যাকাউন্ট-ট্রান্সফার ধরা নেই।</p>';
+  }
+  // ---------- যদি এমন করি? (সিমুলেটর) ----------
+  let WI = { mode: 'cut', amt: 0 };
+  const n2 = v => +String(v || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d.]/g, '') || 0;
+  const WM = [['cut', '➖ মাসে কম খরচ'], ['more', '➕ মাসে বেশি খরচ'], ['once', '💸 একবারে খরচ'], ['inc', '💰 একবারে আয়']];
+  function simOut(F) {
+    if (!F) return '<div class="smem">সিমুলেশনের জন্য আগে পূর্বাভাসের মতো তথ্য দরকার। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>';
+    const x = WI.amt; if (!(x > 0)) return '<div class="smem">একটি পরিমাণ লিখুন, তারপর দেখুন পূর্বাভাসে কী বদলায়।</div>';
+    const m = F.full.mid.slice(0, 91), dl = i => WI.mode === 'cut' ? x * i / 30 : WI.mode === 'more' ? -x * i / 30 : WI.mode === 'once' ? (i >= 1 ? -x : 0) : (i >= 1 ? x : 0), sc = m.map((v, i) => v + dl(i));
+    const W = 340, Hh = 130, P = 8, all = [...m, ...sc, 0], mx = Math.max(...all), mn = Math.min(...all), sp = mx - mn || 1, X = i => P + i * (W - 2 * P) / 90, Y = v => P + (mx - v) * (Hh - 2 * P) / sp, ln = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    const better = sc[90] >= m[90], tone = better ? 'pos' : 'risk', minI = sc.reduce((b, v, i) => v < sc[b] ? i : b, 0);
+    const row = (h) => `<div class="smcr"><span>${toBn(h)} দিন পর</span><em>${money(m[h])} →</em><b class="${sc[h] >= m[h] ? 'inc' : 'exp'}">${money(sc[h])}</b></div>`;
+    let note = ''; if (WI.mode === 'cut') note = `মাসে ${tk(x)} কম খরচ করতে পারলে ৬ মাসে আনুমানিক ${tk(x * 6)} অতিরিক্ত ধরে রাখা সম্ভব হতে পারে।`; else if (WI.mode === 'more') note = `মাসে ${tk(x)} বেশি খরচ হলে ৬ মাসে আনুমানিক ${tk(x * 6)} কম থাকতে পারে।`; else if (WI.mode === 'once') note = sc[minI] < 0 ? `এই খরচ করলে প্রায় ${toBn(minI)} দিন পরে ব্যালেন্স ঋণাত্মক (${money(sc[minI])}) হতে পারে — আগে একবার ভেবে দেখা ভালো।` : `এই খরচের পরেও পূর্বাভাসে ব্যালেন্স ঋণাত্মক হচ্ছে না (সর্বনিম্ন প্রায় ${money(sc[minI])})।`; else note = `এই আয় যোগ হলে ৯০ দিন পর আনুমানিক ${tk(x)} বেশি থাকতে পারে।`;
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="smch" role="img" aria-label="সিমুলেশন চার্ট"><line x1="${P}" x2="${W - P}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--exp)" stroke-dasharray="4 3" opacity=".6"/><path d="${ln(m)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/><g class="tc-${tone}"><path d="${ln(sc)}" fill="none" stroke="var(--tc)" stroke-width="2.6" stroke-linecap="round"/></g></svg>
+    <div class="smleg"><span><i class="l5"></i>এখনকার পূর্বাভাস</span><span><i class="l6 ${tone}"></i>যদি এমন করি</span></div>${row(7)}${row(30)}${row(90)}<div class="smbr tc-${tone}"><p>${esc(note)}</p></div><p class="shint">এটি বর্তমান পূর্বাভাসের ওপর শুধু অনুমানভিত্তিক হিসাব। কিছুই সংরক্ষণ হয় না।</p>`;
+  }
+  function simHtml(F) {
+    return `<p class="shint" style="margin-top:0">সিদ্ধান্ত নেওয়ার আগে দেখে নিন পূর্বাভাসে কী বদলাতে পারে।</p><div class="smper smwm">${WM.map(([v, l]) => `<button class="${WI.mode === v ? 'on' : ''}" data-act="sm-wi" data-v="${v}">${l}</button>`).join('')}</div>
+    <input id="smw_amt" type="text" inputmode="numeric" placeholder="পরিমাণ (টাকা)" value="${WI.amt ? esc(String(WI.amt)) : ''}" autocomplete="off" style="width:100%;margin:6px 0 10px"><div id="sm_simout">${simOut(F)}</div>`;
+  }
+  // ---------- AI Insights ----------
+  function insightsHtml(F, Hh, A) {
+    const H = hist(), L = [], n = H.length; if (n < 2) return '<div class="smem">আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>';
+    if (F && F.cv !== null) { if (F.cv < .15) L.push({ tone: 'pos', t: `💰 আপনার আয় গত ${toBn(n)} মাস ধরে তুলনামূলক স্থিতিশীল।` }); else if (F.cv > .4) L.push({ tone: 'warn', t: `💰 আপনার আয় মাসে মাসে অনেক ওঠানামা করছে (প্রায় ${pct(F.cv)}%), তাই পূর্বাভাস কিছুটা কম নিশ্চিত।` }); }
+    const es = H.map(m => sums(m).expense).filter(v => v > 0); if (es.length >= 3) { const mu = mean(es), cv = mu ? Math.sqrt(mean(es.map(v => (v - mu) ** 2))) / mu : 0; if (cv > .35) L.push({ tone: 'warn', t: `💸 মাসিক খরচের ওঠানামা সাম্প্রতিক সময়ে বেড়েছে (মাসে ${es.map(v => tk(Math.round(v))).join(', ')})।` }); else if (cv < .12) L.push({ tone: 'pos', t: '📊 মাসিক খরচ বেশ স্থির আছে, যা পরিকল্পনা করা সহজ করে।' }); }
+    SPINS.forEach(x => L.push({ tone: x.tone, t: x.t }));
+    if (Hh && Hh.ok) { const sv = Hh.C.find(c => c.k === 'sav'); if (sv && sv.sc >= 70) L.push({ tone: 'pos', t: `🏦 ${sv.txt}।` }); else if (sv && sv.sc < 40) L.push({ tone: 'warn', t: `🏦 ${sv.txt}।` }); }
+    goalsData().list.filter(x => !x.done && x.late && x.left > 0).slice(0, 1).forEach(x => L.push({ tone: 'warn', t: `🎯 "${x.g.name}" লক্ষ্য পূরণ হতে প্রত্যাশার চেয়ে বেশি সময় লাগতে পারে — তারিখের জন্য মাসে প্রায় ${tk(Math.round(x.req))} দরকার।` }));
+    return L.length ? L.slice(0, 7).map(x => `<div class="smbr tc-${x.tone}"><p>${esc(x.t)}</p></div>`).join('') + '<p class="shint">এগুলো আপনার আসল লেনদেন থেকে প্রতিবার নতুন করে হিসাব করা হয়, নির্দিষ্ট লেখা নয়।</p>' : '<div class="smem">এখন বিশেষ কোনো ধরন চোখে পড়েনি।</div>';
+  }
+  // ---------- পরামর্শ কেন্দ্র ----------
+  function recsHtml(F, A, Hh) {
+    const R = [], D = debtData(), FD = fundData(), G = goalsData(), gc = goodChanges();
+    if (F && F.min < 0) R.push({ p: 0, t: `বর্তমান ধারায় ব্যালেন্স প্রায় ${toBn(F.minI)} দিন পরে ঋণাত্মক হতে পারে। আগামী কয়েকদিন অপ্রয়োজনীয় খরচ কিছুটা কমাতে পারলে ব্যালেন্স স্থিতিশীল রাখা সহজ হতে পারে।` });
+    FD.filter(x => x.f.bal < 0).forEach(x => R.push({ p: 0, t: `${x.f.name} ফান্ডে ঘাটতি আছে (${tk(Math.round(Math.abs(x.f.bal)))})। ফান্ডের আয়/ব্যয় একবার দেখে নিতে পারেন।` }));
+    A.filter(a => a.sev === 2).slice(0, 2).forEach(a => R.push({ p: 1, t: `${a.t}। ${a.todo || ''}` }));
+    if (F && F.min >= 0 && F.negI >= 0) R.push({ p: 1, t: 'স্বাভাবিক অবস্থায় ব্যালেন্স ঠিক আছে, তবে খরচ বাড়লে বা আয় কমলে ঘাটতির ঝুঁকি আছে। হাতে কিছু বাড়তি টাকা রাখা নিরাপদ হতে পারে।' });
+    if (D.oldG.length) R.push({ p: 1, t: `${toBn(D.oldG.length)}টি পাওনা ৩০ দিনের বেশি পুরোনো। আদায়ের চেষ্টা করলে নগদ প্রবাহ ভালো থাকতে পারে।` });
+    G.list.filter(x => !x.done && x.late && x.left > 0).slice(0, 1).forEach(x => R.push({ p: 1, t: `"${x.g.name}" লক্ষ্য তারিখে পূরণ করতে মাসে প্রায় ${tk(Math.round(x.req))} সঞ্চয় দরকার; এখনকার গতি কিছুটা কম।` }));
+    A.filter(a => a.sev === 1).slice(0, 2).forEach(a => R.push({ p: 2, t: `${a.t}। ${a.todo || ''}` }));
+    if (!G.list.length) R.push({ p: 2, t: 'কোনো সঞ্চয়ের লক্ষ্য নেই। একটি লক্ষ্য ঠিক করলে সময়ের পরিকল্পনা দেখানো সম্ভব হবে।' });
+    gc.slice(0, 2).forEach(x => R.push({ p: 3, t: `${x.t}। ${x.todo}` }));
+    if (F && F.min >= 0 && F.negI < 0) R.push({ p: 3, t: 'পূর্বাভাসে ব্যালেন্স ঘাটতির ঝুঁকি দেখা যাচ্ছে না। এভাবে নিয়মিত হিসাব রাখলে পরিকল্পনা সহজ হবে।' });
+    if (!R.length) return '<div class="smem">আরও কিছু transaction data জমলে আপনার জন্য নির্দিষ্ট পরামর্শ দেওয়া যাবে।</div>';
+    const lab = [['🔴', 'জরুরি', 'risk'], ['🟡', 'গুরুত্বপূর্ণ', 'warn'], ['🔵', 'সাধারণ', 'info'], ['🟢', 'ইতিবাচক', 'pos']];
+    return R.sort((a, b) => a.p - b.p).slice(0, 8).map(r => `<div class="smbr tc-${lab[r.p][2]}"><span>${lab[r.p][0]}</span><p><b>${lab[r.p][1]}</b> — ${esc(r.t)}</p></div>`).join('') + '<p class="shint">এগুলো আপনার আসল হিসাব থেকে তৈরি পরামর্শ। সিদ্ধান্ত সবসময় আপনার।</p>';
+  }
   // ---------- পাতা ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function analysis() { return memo('sm|' + UI.per, () => { const F = forecast(), A = anomalies(); return { t: Date.now(), F, A, G: goalPlan(), Hh: health(), B: briefing(F, A) }; }); }
   function view() {
     const M = analysis(), { F, A, G, Hh, B } = M;
     const fc = !F ? `<div class="smem">পূর্বাভাসের জন্য অন্তত একটি পূর্ণ মাসের আয়-ব্যয়ের তথ্য দরকার। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>` : fcHtml(F), an = warnHtml(A);
-    let gl; if (G.none) gl = `<div class="smem">কোনো সঞ্চয়ের লক্ষ্য নেই। "বাজেট ও লক্ষ্য" থেকে একটি লক্ষ্য ঠিক করুন।</div>`;
+    const sp = spend(); let gl; if (G.none) gl = `<div class="smem">কোনো সঞ্চয়ের লক্ষ্য নেই। "বাজেট ও লক্ষ্য" থেকে একটি লক্ষ্য ঠিক করুন।</div>`;
     else gl = `<p class="shint">গত ${toBn(G.n)} মাসে গড়ে মাসে ${G.net > 0 ? tk(G.net) + ' উদ্বৃত্ত থেকেছে' : 'উদ্বৃত্ত থাকেনি (আয় ≤ খরচ)'}।</p>` + G.list.map(({ g, rem, mo, mo2 }) => `<div class="smg"><b>${esc(g.name)}</b><small>বাকি ${tk(rem)}</small><p>${mo ? `এই হারে চললে প্রায় <b>${toBn(mo)} মাস</b> লাগবে।` : 'এই হারে লক্ষ্যে পৌঁছানো সম্ভব নয়, খরচ কমাতে হবে।'}${G.top && G.cut > 0 ? ` "${esc(G.top[0])}" খাতে ১০% কমালে (মাসে ${tk(G.cut)})${mo2 ? ` ${toBn(mo2)} মাসে` : ' সম্ভব'}।` : ''}</p></div>`).join('');
     const hl = !Hh.ok ? `<div class="smem">📊 <b>পর্যাপ্ত তথ্য নেই</b> — স্কোরের জন্য অন্তত ২টি পূর্ণ মাসের আয়-ব্যয় ও কয়েকটি লেনদেন দরকার (এখন আছে ${toBn(Hh.n)} মাস, ${toBn(Hh.txc)}টি লেনদেন)। আরও কিছু transaction data জমলে এই বিশ্লেষণ আরও নির্ভুল হবে।</div>`
       : `<div class="smhs tc-${Hh.tone}"><div class="smhn"><b>${toBn(Hh.score)}</b><small>/ ${toBn(100)}</small></div><div class="smhl"><strong>${Hh.label}</strong>${confTag(Hh.conf)}</div></div>
@@ -209,17 +316,24 @@ export function install(c) {
     ${sec('brief', '☀️ আজকের আর্থিক ব্রিফিং', br)}
     ${sec('snap', '💰 আর্থিক স্ন্যাপশট', snapshot(), perText())}
     ${sec('fc', '🔮 পূর্বাভাস', fc, '৭ / ৩০ / ৯০ দিন · আনুমানিক')}
-    ${sec('spend', '🧠 ব্যয়ের বুদ্ধিমান বিশ্লেষণ', spend(), perText())}
+    ${sec('spend', '🧠 ব্যয়ের বুদ্ধিমান বিশ্লেষণ', sp, perText())}
     ${sec('warn', '🚨 আর্থিক সতর্কতা', an)}
-    ${sec('goal', '🎯 লক্ষ্য ও সঞ্চয়', gl)}
+    ${sec('goal', '🎯 লক্ষ্য ও সঞ্চয়', goalsHtml())}
+    ${sec('debt', '💳 দেনা-পাওনা', debtHtml(F))}
+    ${sec('fund', '🕌 ফান্ড বিশ্লেষণ', fundHtml(), 'ব্যক্তিগত হিসাব থেকে আলাদা')}
+    ${sec('ins', '🧠 AI Insights', insightsHtml(F, Hh, A), 'এই মাসে যা লক্ষ্য করা গেছে')}
+    ${sec('wif', '🧪 যদি এমন করি?', simHtml(F))}
+    ${sec('recs', '💡 আপনার জন্য পরামর্শ', recsHtml(F, A, Hh))}
     <div class="smft"><span>শেষ বিশ্লেষণ: ${stamp(M.t)}</span><button class="btn ghost" data-act="sm-ref">↻ হালনাগাদ</button></div>
     <p class="shint" style="text-align:center">সব হিসাব আপনার ফোনের ভেতরেই হয়; কিছু বাইরে যায় না। এটি নিয়ম ও গণিত-ভিত্তিক সহায়ক, সত্যিকারের এআই মডেল নয়; পূর্বাভাস শুধু অনুমান।</p>`;
   }
+  function onInput(id, v) { if (id !== 'smw_amt') return false; WI.amt = n2(v); const o = document.getElementById('sm_simout'); if (o) o.innerHTML = simOut(analysis().F); return true; }
   function onAct(a, d, el, e) {
     if (a === 'sm-tg') { const k = d.s; UI.open[k] = !isOpen(k); saveUI(); const sc = el.closest('.smsec'); if (sc) sc.classList.toggle('open', isOpen(k)); el.setAttribute('aria-expanded', String(isOpen(k))); return; }
     if (a === 'sm-per') { UI.per = d.v; saveUI(); return paint(); }
     if (a === 'sm-ref') { memoDrop('sm|'); paint(); return toast('বিশ্লেষণ হালনাগাদ হয়েছে'); }
     if (a === 'sm-why') { const w = document.getElementById(d.t || 'sm_why'); if (w) w.classList.toggle('open'); return; }
+    if (a === 'sm-wi') { WI.mode = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); const o = document.getElementById('sm_simout'); if (o) o.innerHTML = simOut(analysis().F); return; }
     if (a === 'sm-fh') { UI.fh = d.v; saveUI(); return paint(); }
     if (a === 'sm-pt') { if (!CH) return; const r = el.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * CH.W; let i = Math.round((fx - CH.P) / (CH.W - 2 * CH.P) * CH.tot) - CH.A; i = Math.max(-CH.A, Math.min(CH.h, i)); const p = CH.pts.find(x => x.i === i); if (!p) return;
       const mk = document.getElementById('sm_mk'), mc = document.getElementById('sm_mc'), tp = document.getElementById('sm_tip'); if (mk) { mk.setAttribute('x1', CH.X(i)); mk.setAttribute('x2', CH.X(i)); mk.setAttribute('opacity', '.5'); } if (mc) { mc.setAttribute('cx', CH.X(i)); mc.setAttribute('cy', CH.Y(p.bal)); mc.setAttribute('opacity', '1'); }
@@ -239,5 +353,5 @@ export function install(c) {
     if (!G.none && G.list && G.list[0] && G.list[0].mo) tail.push({ ic: '🎯', tone: 'good', title: `"${G.list[0].g.name}" লক্ষ্য`, big: `~${toBn(G.list[0].mo)} মাস`, cs: `বাকি ${tk(Math.round(G.list[0].rem))} · মাসে গড় উদ্বৃত্ত ${tk(G.net)}`, d });
     return { warn, mid, tail };
   }
-  return { view, onAct, parseEntry, forecast, anomalies, goalPlan, homeItems };
+  return { view, onAct, onInput, parseEntry, forecast, anomalies, goalPlan, homeItems };
 }

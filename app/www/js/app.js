@@ -739,7 +739,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "5.6";
+const VER = "5.7";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -986,7 +986,7 @@ $app.addEventListener('click', async e => {
       case 'rec': S.recOpen = !S.recOpen; return paint();
       case 'pf': { P[d.k] = d.k === 'fs' ? +d.v : d.v; return savePrefs(); }
       case 'pf-accent': P.accent = d.v; return savePrefs();
-      case 'sm-go': case 'sm-mic': case 'sm-tg': case 'sm-per': case 'sm-ref': case 'sm-why': case 'sm-fh': case 'sm-pt': return sm.onAct(a, d, el, e);
+      case 'sm-go': case 'sm-mic': case 'sm-tg': case 'sm-per': case 'sm-ref': case 'sm-why': case 'sm-fh': case 'sm-pt': case 'sm-wi': return sm.onAct(a, d, el, e);
       case 'mend-toggle': P.mend = P.mend === false; MEK = ''; savePrefs(); armMonthEnd(); toast(P.mend ? 'মাস শেষের নোটিফিকেশন চালু' : 'মাস শেষের নোটিফিকেশন বন্ধ'); return paint();
       case 'msum-now': return showMonthSum(todayStr().slice(0, 7));
       case 'pf-clear': P[d.k] = ''; return savePrefs();
@@ -1084,6 +1084,7 @@ $app.addEventListener('click', async e => {
 });
 $app.addEventListener('input', e => {
   if (fm.onInput(e.target.id, e.target.value)) return;
+  if (sm.onInput(e.target.id, e.target.value)) return;
   if (e.target.id === 'gsq') { S.gq = e.target.value; const l = document.getElementById('gsl'); if (l) l.innerHTML = searchList(S.gq); return; }
   if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('list').innerHTML = bookList(); }
   if (e.target.id === 'lq') { S.lq = e.target.value; document.getElementById('llist').innerHTML = loanRows(); }
@@ -1143,7 +1144,7 @@ async function onUser(u) {
 }
 const nt = installNt({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === 'home', txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
 const pl = installPl({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
-const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, paint, memo: (k, f) => MEMO[k] ||= f(), memoDrop: p => Object.keys(MEMO).forEach(k => { if (k.startsWith(p)) delete MEMO[k]; }), dayInfo: d => { let inc = 0, exp = 0, net = 0; monthTx(d.slice(0, 7)).forEach(x => { if (x.date !== d) return; const v = +x.amt || 0; if (x.type === 'income') { inc += v; net += v; } else if (x.type === 'expense') { exp += v; net -= v; } else if (x.type === 'loan' || x.type === 'saving') net -= v; }); DB.ln.forEach(x => { if (x.date === d) net += lnCash(x); }); fm.FM.ftx.forEach(x => { if (x.date === d) net += ftCash(x); }); return { inc, exp, net }; }, debts: () => { let get = 0, give = 0; DB.people.forEach(p => { const n = pStats(p).net; if (n > 0) get += n; else give -= n; }); return { get, give }; }, funds: () => allFunds(), pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
+const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, paint, memo: (k, f) => MEMO[k] ||= f(), memoDrop: p => Object.keys(MEMO).forEach(k => { if (k.startsWith(p)) delete MEMO[k]; }), dayInfo: d => { let inc = 0, exp = 0, net = 0; monthTx(d.slice(0, 7)).forEach(x => { if (x.date !== d) return; const v = +x.amt || 0; if (x.type === 'income') { inc += v; net += v; } else if (x.type === 'expense') { exp += v; net -= v; } else if (x.type === 'loan' || x.type === 'saving') net -= v; }); DB.ln.forEach(x => { if (x.date === d) net += lnCash(x); }); fm.FM.ftx.forEach(x => { if (x.date === d) net += ftCash(x); }); return { inc, exp, net }; }, debts: () => { let get = 0, give = 0; DB.people.forEach(p => { const n = pStats(p).net; if (n > 0) get += n; else give -= n; }); return { get, give }; }, funds: () => allFunds(), fundTx: id => id.startsWith('fm_') ? (fm.FM[id.slice(3)] ? fm.FM[id.slice(3)].tx : []) : (DB.ftx[id] || []), debtRows: () => { const out = []; DB.people.forEach(p => { const es = DB.ln.filter(x => x.pid === p.id).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)), q = { get: [], give: [] }; es.forEach(x => { const v = +x.amt || 0; if (x.kind === 'lend') q.get.push({ d: x.date, a: v }); else if (x.kind === 'borrow') q.give.push({ d: x.date, a: v }); else { const L = x.kind === 'repay_in' ? q.get : q.give; let r = v; while (r > 0 && L.length) { const t = L[0], u = Math.min(t.a, r); t.a -= u; r -= u; if (t.a <= 0) L.shift(); } } }); ['get', 'give'].forEach(sd => { const rem = q[sd].reduce((z, t) => z + t.a, 0); if (rem > 0) out.push({ name: p.name, side: sd, amt: rem, since: q[sd][0].d, pid: p.id }); }); }); return out; }, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
 const rp = installRp({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
 // ---------- স্মার্ট ইনসাইট কার্ড ----------
 const INS = { list: [], state: 'few', i: 0, pause: 0, swiped: 0, last: Date.now() };
