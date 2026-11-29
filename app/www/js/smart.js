@@ -90,5 +90,17 @@ export function install(c) {
     if (a === 'sm-go') { const i = document.getElementById('sm_txt'); return makeEntry(i ? i.value : ''); }
     if (a === 'sm-mic') { if (!SR) return toast('এই ফোনে ভয়েস চালু নেই — কীবোর্ডের 🎙 ব্যবহার করুন'); try { const r = new SR(); r.lang = 'bn-BD'; r.interimResults = false; r.onresult = e => { const i = document.getElementById('sm_txt'); if (i) i.value = e.results[0][0].transcript; }; r.onerror = () => toast('ভয়েস শোনা যায়নি'); r.start(); toast('বলুন…'); } catch (e) { toast('ভয়েস চালু করা যায়নি'); } return; }
   }
-  return { view, onAct, parseEntry, forecast, anomalies, goalPlan };
+  // ---------- হোমের স্মার্ট কার্ডের জন্য ----------
+  function homeItems() {
+    const F = forecast(), A = anomalies(), G = goalPlan(), warn = [], mid = [], tail = [], d = { k: 'smart' };
+    if (F) {
+      if (F.min < 0) warn.push({ ic: '🔮', tone: 'warn', title: 'ব্যালেন্স ঘাটতির ঝুঁকি', big: '−' + tk(Math.abs(Math.round(F.min))), cs: `এ হারে চললে প্রায় ${toBn(F.minI)} দিন পরে ব্যালেন্স ঋণাত্মক হতে পারে`, d });
+      else if (F.negI >= 0) warn.push({ ic: '🔮', tone: 'warn', title: 'খারাপ পরিস্থিতিতে ঘাটতি হতে পারে', big: tk(Math.round(F.end)), cs: `আয় কমলে/খরচ বাড়লে প্রায় ${toBn(F.negI)} দিনে ব্যালেন্স শূন্যের নিচে নামতে পারে`, d });
+      else mid.push({ ic: '🔮', tone: 'info', title: '৩০ দিন পরের আনুমানিক ব্যালেন্স', big: tk(Math.round(F.end)), cs: `এখন হাতে ${tk(Math.round(F.now))} · সর্বনিম্ন প্রায় ${tk(Math.round(F.min))}`, d });
+    }
+    A.slice(0, 2).forEach(a => warn.push({ ic: a.ic, tone: 'warn', title: a.t, big: '', cs: a.s, d }));
+    if (!G.none && G.list && G.list[0] && G.list[0].mo) tail.push({ ic: '🎯', tone: 'good', title: `"${G.list[0].g.name}" লক্ষ্য`, big: `~${toBn(G.list[0].mo)} মাস`, cs: `বাকি ${tk(Math.round(G.list[0].rem))} · মাসে গড় উদ্বৃত্ত ${tk(G.net)}`, d });
+    return { warn, mid, tail };
+  }
+  return { view, onAct, parseEntry, forecast, anomalies, goalPlan, homeItems };
 }

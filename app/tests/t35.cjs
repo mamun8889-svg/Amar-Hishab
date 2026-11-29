@@ -8,7 +8,7 @@ const c=await p.evaluate(()=>__calls);console.log(JSON.stringify(c));
 T('remind armed for #/msum',c.some(x=>x[0]==='remind'&&x[1]==='ah_monthend'&&x[4]==='#/msum'));
 const ms=+c.find(x=>x[0]==='remind')[6];const dt=new Date(ms);T('fires at 20:00 on last day',dt.getHours()===20&&new Date(ms+864e5).getDate()===1);
 T('sheet auto-opened from notification',await p.locator('.msg').count()===1);
-await p.click('#msx');await w(300);await p.goto(p.url().split('#')[0]+'#/settings');await w(800);await p.click('[data-act=sg][data-g=acct]');await w(300);await p.click('[data-act=msum-now]');await w(500);const tx=await p.locator('#sheetRoot').innerText();console.log(tx.replace(/\n/g,'|'));
+await p.click('#msx');await w(300);await p.goto(p.url().split('#')[0]+'#/settings');await w(800);await p.click('[data-act=sg][data-g=ntf]');await w(300);await p.click('[data-act=msum-now]');await w(500);const tx=await p.locator('#sheetRoot').innerText();console.log(tx.replace(/\n/g,'|'));
 T('shows income/expense/top cat/fund deficit',tx.includes('৫,০০০')&&tx.includes('খাবার')&&tx.includes('মসজিদ')&&tx.includes('ঘাটতি'));
 await p.screenshot({path:'/tmp/ms.png'});await p.click('#msx');await w(300);
 await p.click('[data-act=mend-toggle]');await w(400);T('toggle off unreminds',(await p.evaluate(()=>__calls)).some(x=>x[0]==='un'&&x[1]==='ah_monthend'));

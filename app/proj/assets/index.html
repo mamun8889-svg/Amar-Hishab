@@ -4078,7 +4078,18 @@ button.slink span.sw{display:block!important}
         return;
       }
     }
-    return { view, onAct, parseEntry, forecast, anomalies, goalPlan };
+    function homeItems() {
+      const F = forecast(), A2 = anomalies(), G = goalPlan(), warn = [], mid = [], tail = [], d = { k: "smart" };
+      if (F) {
+        if (F.min < 0) warn.push({ ic: "\u{1F52E}", tone: "warn", title: "\u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u0998\u09BE\u099F\u09A4\u09BF\u09B0 \u099D\u09C1\u0981\u0995\u09BF", big: "\u2212" + tk2(Math.abs(Math.round(F.min))), cs: `\u098F \u09B9\u09BE\u09B0\u09C7 \u099A\u09B2\u09B2\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2(F.minI)} \u09A6\u09BF\u09A8 \u09AA\u09B0\u09C7 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u098B\u09A3\u09BE\u09A4\u09CD\u09AE\u0995 \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7`, d });
+        else if (F.negI >= 0) warn.push({ ic: "\u{1F52E}", tone: "warn", title: "\u0996\u09BE\u09B0\u09BE\u09AA \u09AA\u09B0\u09BF\u09B8\u09CD\u09A5\u09BF\u09A4\u09BF\u09A4\u09C7 \u0998\u09BE\u099F\u09A4\u09BF \u09B9\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7", big: tk2(Math.round(F.end)), cs: `\u0986\u09AF\u09BC \u0995\u09AE\u09B2\u09C7/\u0996\u09B0\u099A \u09AC\u09BE\u09A1\u09BC\u09B2\u09C7 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${toBn2(F.negI)} \u09A6\u09BF\u09A8\u09C7 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09B6\u09C2\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A8\u09BF\u099A\u09C7 \u09A8\u09BE\u09AE\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7`, d });
+        else mid.push({ ic: "\u{1F52E}", tone: "info", title: "\u09E9\u09E6 \u09A6\u09BF\u09A8 \u09AA\u09B0\u09C7\u09B0 \u0986\u09A8\u09C1\u09AE\u09BE\u09A8\u09BF\u0995 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8", big: tk2(Math.round(F.end)), cs: `\u098F\u0996\u09A8 \u09B9\u09BE\u09A4\u09C7 ${tk2(Math.round(F.now))} \xB7 \u09B8\u09B0\u09CD\u09AC\u09A8\u09BF\u09AE\u09CD\u09A8 \u09AA\u09CD\u09B0\u09BE\u09AF\u09BC ${tk2(Math.round(F.min))}`, d });
+      }
+      A2.slice(0, 2).forEach((a) => warn.push({ ic: a.ic, tone: "warn", title: a.t, big: "", cs: a.s, d }));
+      if (!G.none && G.list && G.list[0] && G.list[0].mo) tail.push({ ic: "\u{1F3AF}", tone: "good", title: `"${G.list[0].g.name}" \u09B2\u0995\u09CD\u09B7\u09CD\u09AF`, big: `~${toBn2(G.list[0].mo)} \u09AE\u09BE\u09B8`, cs: `\u09AC\u09BE\u0995\u09BF ${tk2(Math.round(G.list[0].rem))} \xB7 \u09AE\u09BE\u09B8\u09C7 \u0997\u09A1\u09BC \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 ${tk2(G.net)}`, d });
+      return { warn, mid, tail };
+    }
+    return { view, onAct, parseEntry, forecast, anomalies, goalPlan, homeItems };
   }
 
   // www/js/insight.js
@@ -7022,7 +7033,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "5.3";
+  var VER = "5.4";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8254,6 +8265,13 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         } catch (e) {
         }
       }
+      try {
+        const h = sm.homeItems();
+        res.list = [...h.warn, ...h.mid, ...res.list, ...h.tail];
+        if (res.list.length) res.state = "ok";
+      } catch (e) {
+        console.error(e);
+      }
       return res;
     })();
     INS.list = r.list;
@@ -8284,6 +8302,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     const x2 = INS.list[INS.i];
     if (!x2) return;
     const d = x2.d;
+    if (d.k === "smart") return go("#/smart");
     if (d.k === "loans") return go("#/loans");
     if (d.k === "day") {
       S.brng = "custom";

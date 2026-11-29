@@ -739,7 +739,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "5.3";
+const VER = "5.4";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1166,6 +1166,7 @@ function insCard() {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('ah_ins_seen') || '{}'); } catch (e) {}
     const res = buildInsights({ tx: DB.tx, month: S.month, today: todayStr(), debts, seen, plan: pl.insightData() });
     const top = res.list[0]; if (top && top.key && !seen[top.key]) { seen[top.key] = todayStr(); const ks = Object.keys(seen); if (ks.length > 200) ks.sort((a, b) => seen[a] < seen[b] ? -1 : 1).slice(0, ks.length - 200).forEach(k => delete seen[k]); try { localStorage.setItem('ah_ins_seen', JSON.stringify(seen)); } catch (e) {} }
+    try { const h = sm.homeItems(); res.list = [...h.warn, ...h.mid, ...res.list, ...h.tail]; if (res.list.length) res.state = 'ok'; } catch (e) { console.error(e); }
     return res; })());
   INS.list = r.list; INS.state = r.state; if (INS.i >= r.list.length) INS.i = 0;
   return `<section class="sec insc" aria-label="স্মার্ট ইনসাইট"><div class="insw">${insInner()}</div><div class="insd" aria-hidden="true">${insDots()}</div></section>`;
@@ -1177,6 +1178,7 @@ function insGo(dir) {
 }
 function insOpen() {
   if (Date.now() - INS.swiped < 350) return; const x = INS.list[INS.i]; if (!x) return; const d = x.d;
+  if (d.k === 'smart') return go('#/smart');
   if (d.k === 'loans') return go('#/loans');
   if (d.k === 'day') { S.brng = 'custom'; S.bfrom = S.bto = d.date; S.bt = 'all'; S.q = ''; return go('#/book/all'); }
   const html = detailHtml(x); if (!html) return;
