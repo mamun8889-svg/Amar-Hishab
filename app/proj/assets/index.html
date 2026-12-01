@@ -643,6 +643,34 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .smans{margin:10px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,#8b5cf6 30%,transparent);background:color-mix(in srgb,#8b5cf6 8%,transparent)}.smans p{margin:6px 0;font-size:14.5px;line-height:1.6}.smans .smaq{color:var(--mut);font-size:13px;margin-top:0}
 .smchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button.smch2{display:block;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left;margin:4px 4px 0 0}
 .smqa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.smqa button{min-height:46px;padding:4px 6px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+
+/* v6.0 — আইকন পিকার ৫/৬ কলাম (সেটিংসের রঙের গ্রিড আর ভাগ করে না) */
+.cgrid[data-cats]{grid-template-columns:repeat(5,1fr);gap:6px 2px;margin:6px 0 4px}
+@media(min-width:400px){.cgrid[data-cats]{grid-template-columns:repeat(6,1fr)}}
+.cgrid[data-cats] .cg{gap:4px;padding:6px 1px 5px;border-width:2px;border-radius:14px;font-size:11px;line-height:1.2;font-weight:600;min-width:0}
+.cgrid[data-cats] .cg .cic{width:38px;height:38px;border-radius:13px;font-size:19px}
+.cgrid[data-cats] .cg span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+/* v6.0 — ঋণ ও ধার পেজ */
+.lhero2{border-radius:var(--radius);padding:16px;margin-bottom:12px;background:var(--surface);box-shadow:var(--shadow)}
+.lh-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lh-top span{display:block;color:var(--mut);font-size:13.5px}.lh-top b{display:block;margin:2px 0;font:800 23px var(--sans)}.lh-top small{color:var(--mut);font-size:12.5px}
+.lh-top .r{padding-left:12px;border-left:1px solid var(--line)}
+.lh-bar{height:7px;margin:12px 0 10px;border-radius:99px;background:var(--exp);overflow:hidden}.lh-bar u{display:block;height:100%;background:var(--inc);text-decoration:none}
+.lh-net{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:var(--mut)}.lh-net b{font:800 17px var(--sans)}
+.lh-note{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--chip);font-size:12.5px;color:var(--mut);line-height:1.5}
+.ltool{display:flex;gap:8px;margin-bottom:8px}.ltool .search{flex:1;min-width:0;margin:0}.ltool select{width:auto;max-width:42%;margin:0}
+.lgh{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px;font:700 14px var(--sans);color:var(--mut)}.lgh b{font:800 15px var(--sans)}
+.lrow2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.lrow2:last-child{border:0}
+.lrow2 .rm{flex:1;min-width:0}.lrow2 .rm b{display:block;font:700 16px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow2 .rm small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.amt2{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.amt2 b{font:800 17px var(--sans)}
+.pill{padding:2px 9px;border-radius:99px;font:700 11.5px var(--sans);background:var(--chip);color:var(--mut)}
+.pill.get{background:color-mix(in srgb,var(--inc) 16%,transparent);color:var(--inc)}.pill.give{background:color-mix(in srgb,var(--exp) 16%,transparent);color:var(--exp)}
+.lbd{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--mut);font:600 11px var(--sans);font-style:normal}
+.lprog{margin-top:14px}.lp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}.lp-h b{color:var(--ink)}
+.lp-b{display:block;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.lp-b u{display:block;height:100%;background:var(--inc);text-decoration:none;border-radius:99px}
+.lqas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.lqa{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;font:600 12px/1.2 var(--sans);cursor:pointer;text-align:center}.lqa span{font-size:20px}.lqa:active{opacity:.8}
+.lpb{display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -1459,7 +1487,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
     if (f.type === "fill") return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map((e) => `<button type="button" data-e="${esc(Array.isArray(e) ? e[0] : e)}">${esc(Array.isArray(e) ? e[1] : e)}</button>`).join("")}</div>`;
     if (f.type === "swatch") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map((c) => `<button type="button" data-c="${c}" class="${c === val ? "on" : ""}" style="background:${c}" aria-label="\u09B0\u0982"></button>`).join("")}<label class="swc" title="\u09A8\u09BF\u099C\u09C7\u09B0 \u09AA\u099B\u09A8\u09CD\u09A6\u09C7\u09B0 \u09B0\u0982">\u{1F3A8}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : "#ff5a1f"}"></label></div>`;
     if (f.type === "money" && f.big) return `<div class="amtf"><span>\u09F3</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || "\u09E6")}" value="${esc(val)}" aria-label="${esc(f.label || "")}"></div>`;
-    if (f.type === "seg") return `<div class="seg" data-seg="${f.k}">${f.options.map((o) => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? "on" : ""}">${esc(o.l)}</button>`).join("")}</div>`;
+    if (f.type === "seg") return `${lab}<div class="seg" data-seg="${f.k}">${f.options.map((o) => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? "on" : ""}">${esc(o.l)}</button>`).join("")}</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
     if (f.type === "select") return `${lab}<select id="${id}">${f.options.map((o) => opt(o, val)).join("")}</select>`;
     if (f.type === "textarea") return `${lab}<textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || "")}">${esc(val)}</textarea>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
     if (f.type === "time") return `${lab}<input id="${id}" type="time" value="${esc(val)}">`;
@@ -6485,7 +6513,7 @@ ${xr}
   }
   var monthTx = (m) => MEMO["mt" + m] ||= DB.tx.filter((t) => t.date.slice(0, 7) === m);
   var LK = { lend: { l: "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", s: 1 }, repay_in: { l: "\u09AB\u09C7\u09B0\u09A4 \u09AA\u09C7\u09B2\u09BE\u09AE", s: -1 }, borrow: { l: "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", s: -1 }, repay_out: { l: "\u09AB\u09C7\u09B0\u09A4 \u09A6\u09BF\u09B2\u09BE\u09AE", s: 1 } };
-  var lnCash = (x2) => -(LK[x2.kind] ? LK[x2.kind].s : 0) * (+x2.amt || 0);
+  var lnCash = (x2) => x2.ex ? 0 : -(LK[x2.kind] ? LK[x2.kind].s : 0) * (+x2.amt || 0);
   var ftCash = (x2) => {
     const f = String(x2.from).startsWith("p:"), t = String(x2.to).startsWith("p:");
     return (t ? 1 : 0) * (+x2.amt || 0) - (f ? 1 : 0) * (+x2.amt || 0);
@@ -6837,7 +6865,8 @@ ${xr}
     if (r.name === "loans") return abtn("out", I.plus, "\u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", "ln-person");
     if (r.name === "notes") return `<button class="ab in" data-act="nt-new">${I.plus}<span>\u09A8\u09A4\u09C1\u09A8 \u09A8\u09CB\u099F</span></button>`;
     if (r.name === "cats") return abtn("in", I.plus, "\u0986\u09AF\u09BC\u09C7\u09B0 \u0996\u09BE\u09A4", "cat-income") + abtn("out", I.plus, "\u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u0996\u09BE\u09A4", "cat-expense");
-    if (r.name === "loan") {
+    if (r.name === "loan") return "";
+    if (false) {
       const p = DB.people.find((x2) => x2.id === r.a);
       if (!p) return "";
       const n = pStats(p).net;
@@ -6944,7 +6973,7 @@ ${xr}
     DB.ln.forEach((x2) => {
       const p = DB.people.find((q) => q.id === x2.pid);
       const s = -(LK[x2.kind]?.s || 0);
-      L.push({ k: "ln", cat: "", note: x2.note || "", person: p ? p.name : "", accs: [accId(x2.acc)], id: x2.id, date: x2.date, ts: x2.ts || 0, amt: +x2.amt || 0, sign: s, type: "ln", title: p ? p.name : "\u2014", sub: [LK[x2.kind]?.l, accName(accId(x2.acc)), x2.note].filter(Boolean), e: p?.e || "\u{1F91D}", c: "var(--loan)", cls: "loan" });
+      L.push({ k: "ln", cat: "", note: x2.note || "", person: p ? p.name : "", accs: x2.ex ? [] : [accId(x2.acc)], id: x2.id, date: x2.date, ts: x2.ts || 0, amt: +x2.amt || 0, sign: s, type: "ln", title: p ? p.name : "\u2014", sub: [LK[x2.kind]?.l, x2.ex ? "\u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF" : accName(accId(x2.acc)), x2.note].filter(Boolean), e: p?.e || "\u{1F91D}", c: "var(--loan)", cls: "loan" });
     });
     DB.xf.forEach((x2) => {
       L.push({ k: "xf", cat: "", note: x2.note || "", accs: [accId(x2.from), accId(x2.to)], id: x2.id, date: x2.date, ts: x2.ts || 0, amt: +x2.amt || 0, sign: 0, type: "transfer", title: accName(accId(x2.from)) + " \u2192 " + accName(accId(x2.to)), sub: ["\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", x2.note].filter(Boolean), e: "\u{1F501}", c: "var(--sav)", cls: "ldone" });
@@ -7298,6 +7327,12 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   }
   var ST_L = { get: "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC", give: "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC", done: "\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8", new: "\u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987" };
   var pav = (p, big) => `<span class="pav${big ? " big" : ""}" style="background:${hue2(p.name)}">${esc(p.e || [...p.name.trim()][0] || "\u2022")}</span>`;
+  var LGRP = [["get", "\u{1F7E2} \u0986\u09AE\u09BF \u09AA\u09BE\u09AC", "inc"], ["give", "\u{1F534} \u0986\u09AE\u09BF \u09A6\u09C7\u09AC", "exp"], ["done", "\u2714 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8", "ldone"]];
+  function loanRow(x2) {
+    const ex = DB.ln.filter((e) => e.pid === x2.p.id && e.ex).length, n = x2.es.length;
+    const amt = x2.st === "done" || x2.st === "new" ? `<span class="pill ${x2.st}">${ST_L[x2.st]}</span>` : `<b>${tk(Math.abs(x2.net))}</b><span class="pill ${x2.st}">${ST_L[x2.st]}</span>`;
+    return `<a class="lrow2" href="#/loan/${x2.p.id}">${pav(x2.p)}<span class="rm"><b>${esc(x2.p.name)}</b><small>${n ? toBn(n) + "\u099F\u09BF \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \xB7 " : ""}${x2.last ? "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7 " + dateText(x2.last).replace(/^আজ · /, "\u0986\u099C, ") : esc(x2.p.phone || "\u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987")}</small>${ex ? `<em class="lbd">\u{1F4DD} ${toBn(ex)}\u099F\u09BF \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</em>` : ""}</span><span class="amt2 ${x2.st === "get" ? "inc" : x2.st === "give" ? "exp" : "ldone"}">${amt}</span></a>`;
+  }
   function loanRows() {
     let ps = DB.people.map((p) => ({ p, ...pStats(p) }));
     const q = (S.lq || "").trim().toLowerCase();
@@ -7307,16 +7342,27 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     const so = S.ls || "recent";
     ps.sort((a, b) => so === "name" ? a.p.name.localeCompare(b.p.name, "bn") : so === "amt" ? Math.abs(b.net) - Math.abs(a.net) : (b.last || "").localeCompare(a.last || "") || a.p.name.localeCompare(b.p.name, "bn"));
     if (!ps.length) return `<div class="empty"><p>${q ? "\u0995\u09BE\u0989\u0995\u09C7 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF\u0964" : f !== "all" ? "\u098F\u0987 \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u0995\u09C7\u0989 \u09A8\u09C7\u0987\u0964" : "\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF \u09AF\u09CB\u0997 \u0995\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF\u0964"}</p>${!q && f === "all" ? '<button class="btn pri" data-act="ln-person">\u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8</button>' : ""}</div>`;
-    return `<div class="rows">${ps.map((x2) => `<a class="lrow" href="#/loan/${x2.p.id}">${pav(x2.p)}<span class="rm"><b>${esc(x2.p.name)}</b><small>${x2.last ? "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7 " + dateText(x2.last).replace(/^আজ · /, "\u0986\u099C, ") : esc(x2.p.phone || "\u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987")}</small></span><span class="amt ${x2.st === "get" ? "inc" : x2.st === "give" ? "exp" : "ldone"}">${x2.st === "done" || x2.st === "new" ? ST_L[x2.st] : tk(Math.abs(x2.net)) + '<small style="display:block;text-align:right;font-weight:600;font-size:12.5px">' + ST_L[x2.st] + "</small>"}</span></a>`).join("")}</div>`;
+    if (f !== "all") return `<div class="rows">${ps.map(loanRow).join("")}</div>`;
+    return LGRP.map(([k, l, c]) => {
+      const g = ps.filter((x2) => k === "done" ? x2.st === "done" || x2.st === "new" : x2.st === k);
+      if (!g.length) return "";
+      const sum2 = k === "done" ? "" : `<b class="${c}">${tk(g.reduce((a, x2) => a + Math.abs(x2.net), 0))}</b>`;
+      return `<div class="lgh"><span>${l} \xB7 ${toBn(g.length)} \u099C\u09A8</span>${sum2}</div><div class="rows">${g.map(loanRow).join("")}</div>`;
+    }).join("");
   }
   function viewLoans() {
     const ps = DB.people.map((p) => ({ p, ...pStats(p) }));
-    const get = ps.filter((x2) => x2.net > 0).reduce((a, x2) => a + x2.net, 0), give = ps.filter((x2) => x2.net < 0).reduce((a, x2) => a - x2.net, 0);
+    const gl = ps.filter((x2) => x2.net > 0), pl2 = ps.filter((x2) => x2.net < 0);
+    const get = gl.reduce((a, x2) => a + x2.net, 0), give = pl2.reduce((a, x2) => a - x2.net, 0), net = get - give, tot = get + give;
     const f = S.lf || "all";
-    return `<div class="lsum"><div class="g"><span>\u09AE\u09CB\u099F \u0986\u09AE\u09BF \u09AA\u09BE\u09AC</span><b class="inc">${tk(get)}</b></div><div class="r"><span>\u09AE\u09CB\u099F \u0986\u09AE\u09BF \u09A6\u09C7\u09AC</span><b class="exp">${tk(give)}</b></div></div>
-  <input class="search" id="lq" type="search" placeholder="\u09A8\u09BE\u09AE \u09AC\u09BE \u09AB\u09CB\u09A8 \u09A8\u09AE\u09CD\u09AC\u09B0 \u0996\u09C1\u0981\u099C\u09C1\u09A8" value="${esc(S.lq || "")}" autocomplete="off">
+    const exn = DB.ln.filter((x2) => x2.ex).length;
+    return `<section class="lhero2"><div class="lh-top"><div class="g"><span>\u{1F7E2} \u09AE\u09CB\u099F \u0986\u09AE\u09BF \u09AA\u09BE\u09AC</span><b class="inc">${tk(get)}</b><small>${toBn(gl.length)} \u099C\u09A8\u09C7\u09B0 \u0995\u09BE\u099B\u09C7</small></div><div class="r"><span>\u{1F534} \u09AE\u09CB\u099F \u0986\u09AE\u09BF \u09A6\u09C7\u09AC</span><b class="exp">${tk(give)}</b><small>${toBn(pl2.length)} \u099C\u09A8\u0995\u09C7</small></div></div>
+  ${tot ? `<div class="lh-bar" aria-hidden="true"><u style="width:${Math.round(get / tot * 100)}%"></u></div>` : ""}
+  <div class="lh-net"><span>\u09A8\u09BF\u099F \u0985\u09AC\u09B8\u09CD\u09A5\u09BE\u09A8</span><b class="${net >= 0 ? "inc" : "exp"}">${net >= 0 ? "+" : "\u2212"}${tk(Math.abs(net))}</b></div>
+  ${exn ? `<p class="lh-note">\u{1F4DD} ${toBn(exn)}\u099F\u09BF \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u201C\u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF\u201D \u2014 \u098F\u0997\u09C1\u09B2\u09CB \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8\u09C7 \u09A7\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF, \u09B6\u09C1\u09A7\u09C1 \u09AA\u09BE\u0993\u09A8\u09BE/\u09A6\u09C7\u09A8\u09BE\u09B0 \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u0986\u099B\u09C7\u0964</p>` : ""}</section>
+  <div class="ltool"><input class="search" id="lq" type="search" placeholder="\u{1F50D} \u09A8\u09BE\u09AE \u09AC\u09BE \u09AB\u09CB\u09A8" value="${esc(S.lq || "")}" autocomplete="off">
+  <select id="lsort" aria-label="\u09B8\u09BE\u099C\u09BE\u09A8">${[["recent", "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7 \u0986\u0997\u09C7"], ["amt", "\u09AC\u09C7\u09B6\u09BF \u099F\u09BE\u0995\u09BE \u0986\u0997\u09C7"], ["name", "\u09A8\u09BE\u09AE \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0"]].map(([k, l]) => `<option value="${k}"${(S.ls || "recent") === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
   <div class="chips">${[["all", "\u09B8\u09AC"], ["get", "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC"], ["give", "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC"], ["done", "\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8"]].map(([k, l]) => `<button data-act="lf" data-v="${k}" class="${f === k ? "on" : ""}">${l}</button>`).join("")}</div>
-  <select id="lsort" aria-label="\u09B8\u09BE\u099C\u09BE\u09A8" style="margin-bottom:10px">${[["recent", "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u0986\u0997\u09C7"], ["amt", "\u09AC\u09C7\u09B6\u09BF \u099F\u09BE\u0995\u09BE \u0986\u0997\u09C7"], ["name", "\u09A8\u09BE\u09AE \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0"]].map(([k, l]) => `<option value="${k}"${(S.ls || "recent") === k ? " selected" : ""}>${l}</option>`).join("")}</select>
   <div id="llist">${loanRows()}</div>`;
   }
   function viewLoan(r) {
@@ -7328,13 +7374,17 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       run += (LK[x2.kind]?.s || 0) * (+x2.amt || 0);
       return { ...x2, run: Math.round(run * 100) / 100 };
     });
-    const tl = asc.slice().reverse().map((x2) => `<button class="tlrow k-${x2.kind}" data-act="ln-edit" data-id="${esc(x2.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x2.kind].l}</b><small>${esc(dateText(x2.date).replace(/^আজ · /, "\u0986\u099C, "))}${x2.note ? " \xB7 " + esc(x2.note) : ""}</small><small>${x2.run === 0 ? "\u098F\u09B0\u09AA\u09B0: \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : "\u098F\u09B0\u09AA\u09B0: " + (x2.run > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC " : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC ") + tk(Math.abs(x2.run))}</small></span><span class="amt" style="color:var(--c)">${LK[x2.kind].s > 0 && x2.kind === "lend" || x2.kind === "repay_in" ? "" : ""}${tk(x2.amt)}</span></button>`).join("");
+    const tl = asc.slice().reverse().map((x2) => `<button class="tlrow k-${x2.kind}" data-act="ln-edit" data-id="${esc(x2.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x2.kind].l}${x2.ex ? ' <em class="lbd">\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</em>' : ""}</b><small>${esc(dateText(x2.date).replace(/^আজ · /, "\u0986\u099C, "))}${x2.note ? " \xB7 " + esc(x2.note) : ""}${x2.ex ? "" : " \xB7 " + esc(accName(accId(x2.acc)))}</small><small>${x2.run === 0 ? "\u098F\u09B0\u09AA\u09B0: \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : "\u098F\u09B0\u09AA\u09B0: " + (x2.run > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC " : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC ") + tk(Math.abs(x2.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x2.amt)}</span></button>`).join("");
+    const base = st.st === "get" ? st.lend : st.st === "give" ? st.borrow : 0, paid = st.st === "get" ? st.rin : st.st === "give" ? st.rout : 0, pc = base ? Math.min(100, Math.round(paid / base * 100)) : 0;
+    const act = (k, ic) => `<button class="lqa k-${k}" data-act="ln-add" data-id="${p.id}" data-kind="${k}"><span>${ic}</span>${LK[k].l}</button>`;
     return `<section class="lhero"><div class="lt">${pav(p, true)}<div><small>${esc(p.name)}</small><b class="${st.st === "get" ? "inc" : st.st === "give" ? "exp" : "ldone"}">${st.st === "done" ? "\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : st.st === "new" ? "\u09F3\u09E6" : tk(Math.abs(st.net))}</b><small>${st.st === "get" || st.st === "give" ? ST_L[st.st] + (st.rin + st.rout > 0 ? " \xB7 \u0986\u0982\u09B6\u09BF\u0995 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7" : " \xB7 \u099A\u09B2\u09AE\u09BE\u09A8") : st.st === "new" ? "\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987" : "\u0995\u09BE\u09B0\u09CB \u0995\u09BF\u099B\u09C1 \u09AC\u09BE\u0995\u09BF \u09A8\u09C7\u0987"}</small></div></div>
+  ${base ? `<div class="lprog"><div class="lp-h"><span>${st.st === "get" ? "\u09AB\u09C7\u09B0\u09A4 \u09AA\u09C7\u09AF\u09BC\u09C7\u099B\u09BF" : "\u09AB\u09C7\u09B0\u09A4 \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF"} ${tk(paid)} / ${tk(base)}</span><b>${toBn(pc)}%</b></div><i class="lp-b"><u style="width:${pc}%"></u></i></div>` : ""}
   <div class="lstat"><div><span>\u09AE\u09CB\u099F \u09A7\u09BE\u09B0 \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF</span><b>${tk(st.lend)}</b></div><div><span>\u09AE\u09CB\u099F \u09A7\u09BE\u09B0 \u09A8\u09BF\u09AF\u09BC\u09C7\u099B\u09BF</span><b>${tk(st.borrow)}</b></div><div><span>\u09AE\u09CB\u099F \u09AB\u09C7\u09B0\u09A4</span><b>${tk(st.rin + st.rout)}</b></div></div>
   ${p.phone || p.note ? `<p class="hn2">${[p.phone, p.note].filter(Boolean).map(esc).join(" \xB7 ")}</p>` : ""}</section>
-  <div><button class="minibtn" data-act="ln-person-edit" data-id="${p.id}">\u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE</button><button class="minibtn danger" data-act="ln-person-del" data-id="${p.id}">\u09AE\u09C1\u099B\u09C1\u09A8</button></div>
-  <h2 class="hn2" style="margin-top:14px">\u09B2\u09C7\u09A8\u09A6\u09C7\u09A8\u09C7\u09B0 \u0987\u09A4\u09BF\u09B9\u09BE\u09B8</h2>
-  ${tl ? `<div class="rows">${tl}</div>` : '<div class="empty small"><p>\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987\u0964 \u09A8\u09BF\u099A\u09C7\u09B0 \u09AC\u09CB\u09A4\u09BE\u09AE \u09A6\u09BF\u09AF\u09BC\u09C7 \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8\u0964</p></div>'}`;
+  <div class="lqas">${act("lend", "\u{1F4E4}")}${act("repay_in", "\u{1F4E5}")}${act("borrow", "\u{1F4E8}")}${act("repay_out", "\u{1F4E9}")}</div>
+  <div class="lpb"><button class="minibtn" data-act="ln-person-edit" data-id="${p.id}">\u270F\uFE0F \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE</button><button class="minibtn danger" data-act="ln-person-del" data-id="${p.id}">\u{1F5D1} \u09AE\u09C1\u099B\u09C1\u09A8</button></div>
+  <h2 class="hn2" style="margin-top:14px">\u09B2\u09C7\u09A8\u09A6\u09C7\u09A8\u09C7\u09B0 \u0987\u09A4\u09BF\u09B9\u09BE\u09B8 \xB7 ${toBn(asc.length)}\u099F\u09BF</h2>
+  ${tl ? `<div class="rows">${tl}</div>` : '<div class="empty small"><p>\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987\u0964 \u0989\u09AA\u09B0\u09C7\u09B0 \u09AC\u09CB\u09A4\u09BE\u09AE \u09A6\u09BF\u09AF\u09BC\u09C7 \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8\u0964</p></div>'}`;
   }
   function personForm(p) {
     let warned = false;
@@ -7369,9 +7419,9 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     let warned = "";
     formSheet({
       title: x2 ? "\u09B9\u09BF\u09B8\u09BE\u09AC \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : p.name,
-      values: x2 ? { ...x2, acc: accId(x2.acc) } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc) } : { kind: kind || "lend", date: todayStr(), amt: "", note: "", acc: defAcc() },
+      values: x2 ? { ...x2, acc: accId(x2.acc), cnt: x2.ex ? "0" : "1" } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: "1" } : { kind: kind || "lend", date: todayStr(), amt: "", note: "", acc: defAcc(), cnt: "1" },
       delMsg: "\u098F\u0987 \u09B9\u09BF\u09B8\u09BE\u09AC\u099F\u09BF \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09A4\u09C7 \u099A\u09BE\u09A8?",
-      fields: () => [{ k: "kind", type: "seg", options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts(x2?.acc) }, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
+      fields: (vals) => [{ k: "kind", type: "seg", options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "cnt", label: "\u09B9\u09BF\u09B8\u09BE\u09AC-\u09A8\u09BF\u0995\u09BE\u09B6\u09C7", type: "seg", options: [{ v: "1", l: "\u2705 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8\u09C7 \u09A7\u09B0\u09C1\u09A8" }, { v: "0", l: "\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF" }], hint: vals.cnt === "0" ? "\u09B6\u09C1\u09A7\u09C1 \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u09A5\u09BE\u0995\u09AC\u09C7\u0964 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u0993 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09A6\u09B2\u09BE\u09AC\u09C7 \u09A8\u09BE\u0964" : "\u098F\u0987 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8\u09C7 \u0986\u09AA\u09A8\u09BE\u09B0 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE \u0993 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09BE\u09A1\u09BC\u09AC\u09C7/\u0995\u09AE\u09AC\u09C7\u0964" }, ...vals.cnt === "0" ? [] : [{ k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts(x2?.acc) }], { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
       onSave: async (o) => {
         const others = DB.ln.filter((e) => e.pid === p.id && e.id !== x2?.id);
         let net = 0;
@@ -7382,7 +7432,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           warned = key;
           throw new Error(`\u09AC\u09BE\u0995\u09BF \u0986\u099B\u09C7 \u09AE\u09BE\u09A4\u09CD\u09B0 ${tk(owed)}, \u0995\u09BF\u09A8\u09CD\u09A4\u09C1 \u0986\u09AA\u09A8\u09BF ${tk(o.amt)} \u09B2\u09BF\u0996\u09C7\u099B\u09C7\u09A8\u0964 \u09A0\u09BF\u0995 \u09A5\u09BE\u0995\u09B2\u09C7 \u0986\u09AC\u09BE\u09B0 "\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3" \u099A\u09BE\u09AA\u09C1\u09A8\u0964`);
         }
-        await D.set(`users/${S.target}/ln`, x2 ? x2.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ts: x2?.ts || Date.now() });
+        await D.set(`users/${S.target}/ln`, x2 ? x2.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === "0" ? 1 : 0, ts: x2?.ts || Date.now() });
         toast(x2 ? "\u09AC\u09A6\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : "\u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
       },
       onDelete: x2 ? async () => {
@@ -7815,7 +7865,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "5.9";
+  var VER = "6.0";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8698,6 +8748,10 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return paint();
         case "ln-person":
           return personForm();
+        case "ln-add": {
+          const q = DB.people.find((x2) => x2.id === d.id);
+          return q ? lnForm(q, null, d.kind) : null;
+        }
         case "ln-person-edit":
           return personForm(DB.people.find((x2) => x2.id === d.id));
         case "ln-person-del":

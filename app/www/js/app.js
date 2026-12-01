@@ -53,7 +53,7 @@ let raf = 0; function paint() { if (!S.me || raf) return; raf = requestAnimation
 // ---------- হিসাবের গণনা ----------
 const monthTx = m => (MEMO['mt' + m] ||= DB.tx.filter(t => t.date.slice(0, 7) === m));
 const LK = { lend: { l: 'ধার দিলাম', s: 1 }, repay_in: { l: 'ফেরত পেলাম', s: -1 }, borrow: { l: 'ধার নিলাম', s: -1 }, repay_out: { l: 'ফেরত দিলাম', s: 1 } };
-const lnCash = x => -(LK[x.kind] ? LK[x.kind].s : 0) * (+x.amt || 0);
+const lnCash = x => x.ex ? 0 : -(LK[x.kind] ? LK[x.kind].s : 0) * (+x.amt || 0);
 const ftCash = x => { const f = String(x.from).startsWith('p:'), t = String(x.to).startsWith('p:'); return (t ? 1 : 0) * (+x.amt || 0) - (f ? 1 : 0) * (+x.amt || 0); };
 function sums(m) { const r = { income: 0, expense: 0, loan: 0, saving: 0, lnCash: 0 }; fm.FM.ftx.forEach(x => { if (x.date.slice(0, 7) === m) r.lnCash += ftCash(x); }); monthTx(m).forEach(t => { if (r[t.type] !== undefined) r[t.type] += +t.amt || 0; }); DB.ln.forEach(x => { if (x.date.slice(0, 7) === m) r.lnCash += lnCash(x); }); return r; }
 function opening(m) { let o = accAll().reduce((s, a) => s + (+a.open || 0), 0); fm.FM.ftx.forEach(x => { if (x.date.slice(0, 7) < m) o += ftCash(x); }); DB.tx.forEach(t => { if (t.date.slice(0, 7) < m) o += (t.type === 'income' ? 1 : -1) * (+t.amt || 0); }); DB.ln.forEach(x => { if (x.date.slice(0, 7) < m) o += lnCash(x); }); return o; }
@@ -200,7 +200,8 @@ function actBar(r) {
   if (r.name === 'loans') return abtn('out', I.plus, 'নতুন ব্যক্তি', 'ln-person');
   if (r.name === 'notes') return `<button class="ab in" data-act="nt-new">${I.plus}<span>নতুন নোট</span></button>`;
   if (r.name === 'cats') return abtn('in', I.plus, 'আয়ের খাত', 'cat-income') + abtn('out', I.plus, 'ব্যয়ের খাত', 'cat-expense');
-  if (r.name === 'loan') { const p = DB.people.find(x => x.id === r.a); if (!p) return ''; const n = pStats(p).net; return abtn('in', I.plus, 'ধার দিলাম', 'ln-lend') + abtn('out', I.minus, 'ধার নিলাম', 'ln-borrow') + (n > 0 ? abtn('in', I.plus, 'ফেরত পেলাম', 'ln-repay_in') : n < 0 ? abtn('out', I.minus, 'ফেরত দিলাম', 'ln-repay_out') : ''); }
+  if (r.name === 'loan') return ''; /* v6.0: দ্রুত বোতাম পেজের উপরে */
+  if (false) { const p = DB.people.find(x => x.id === r.a); if (!p) return ''; const n = pStats(p).net; return abtn('in', I.plus, 'ধার দিলাম', 'ln-lend') + abtn('out', I.minus, 'ধার নিলাম', 'ln-borrow') + (n > 0 ? abtn('in', I.plus, 'ফেরত পেলাম', 'ln-repay_in') : n < 0 ? abtn('out', I.minus, 'ফেরত দিলাম', 'ln-repay_out') : ''); }
   if (r.name === 'funds') return abtn('out', I.plus, 'নতুন ম্যানেজমেন্ট', 'new-fund');
   if (r.name === 'accounts') return abtn('in', I.plus, 'নতুন অ্যাকাউন্ট', 'acc-new') + abtn('out', I.loan, 'ট্রান্সফার', 'xf-new') + abtn('out', I.cog, 'ফান্ডে', 'fmft:x');
   if (r.name === 'fm') { const tb = r.b || 'dash'; if (tb === 'dash' || tb === 'tx') return abtn('in', I.plus, 'জমা', 'fmin:' + r.a) + abtn('out', I.minus, 'খরচ', 'fmout:' + r.a) + abtn('out', I.loan, 'ট্রান্সফার', 'fmft:' + r.a); if (tb === 'ppl') return abtn('out', I.plus, FMK[r.a]?.pn || 'নতুন', 'fmpn:' + r.a); return ''; }
@@ -263,7 +264,7 @@ function buildItems() {
   const L = [];
   DB.tx.forEach(t => { const inc = t.type === 'income', c = inc || t.type === 'expense'; const i = c ? catInfo(t.cat || 'অন্যান্য', t.type) : { e: t.type === 'saving' ? '🐷' : '💳', c: 'var(--' + (t.type === 'saving' ? 'sav' : 'loan') + ')' };
     L.push({ k: 'tx', att: t.att ? 1 : 0, cat: c ? (t.cat || 'অন্যান্য') : '', note: t.note || '', accs: [accId(t.acc)], id: t.id, date: t.date, ts: t.ts || 0, amt: +t.amt || 0, sign: inc ? 1 : -1, type: t.type, title: t.item || (c ? t.cat : TYPE_L[t.type]) || '—', sub: [t.item && c ? t.cat : (c ? '' : TYPE_L[t.type]), accName(accId(t.acc)), t.note].filter(Boolean), e: i.e, c: i.c, cls: inc ? 'inc' : amtCls(t.type) }); });
-  DB.ln.forEach(x => { const p = DB.people.find(q => q.id === x.pid); const s = -(LK[x.kind]?.s || 0); L.push({ k: 'ln', cat: '', note: x.note || '', person: p ? p.name : '', accs: [accId(x.acc)], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: s, type: 'ln', title: p ? p.name : '—', sub: [LK[x.kind]?.l, accName(accId(x.acc)), x.note].filter(Boolean), e: p?.e || '🤝', c: 'var(--loan)', cls: 'loan' }); });
+  DB.ln.forEach(x => { const p = DB.people.find(q => q.id === x.pid); const s = -(LK[x.kind]?.s || 0); L.push({ k: 'ln', cat: '', note: x.note || '', person: p ? p.name : '', accs: x.ex ? [] : [accId(x.acc)], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: s, type: 'ln', title: p ? p.name : '—', sub: [LK[x.kind]?.l, x.ex ? 'শুধু এন্ট্রি' : accName(accId(x.acc)), x.note].filter(Boolean), e: p?.e || '🤝', c: 'var(--loan)', cls: 'loan' }); });
   DB.xf.forEach(x => { L.push({ k: 'xf', cat: '', note: x.note || '', accs: [accId(x.from), accId(x.to)], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: 0, type: 'transfer', title: accName(accId(x.from)) + ' → ' + accName(accId(x.to)), sub: ['ট্রান্সফার', x.note].filter(Boolean), e: '🔁', c: 'var(--sav)', cls: 'ldone' }); });
   fm.FM.ftx.forEach(x => { const f = String(x.from).startsWith('p:'), t = String(x.to).startsWith('p:'); if (!f && !t) return; L.push({ k: 'ft', cat: '', note: x.note || '', accs: [], id: x.id, date: x.date, ts: x.ts || 0, amt: +x.amt || 0, sign: 0, type: 'transfer', title: fm.epName(x.from) + ' → ' + fm.epName(x.to), sub: ['ফান্ড ট্রান্সফার', x.note].filter(Boolean), e: '🏛️', c: 'var(--sav)', cls: 'ldone' }); });
   return L;
@@ -422,6 +423,12 @@ function viewBook(r) {
 
 const ST_L = { get: 'আমি পাব', give: 'আমি দেব', done: 'পরিশোধ সম্পন্ন', new: 'কোনো লেনদেন নেই' };
 const pav = (p, big) => `<span class="pav${big ? ' big' : ''}" style="background:${hue(p.name)}">${esc(p.e || [...p.name.trim()][0] || '•')}</span>`;
+const LGRP = [['get', '🟢 আমি পাব', 'inc'], ['give', '🔴 আমি দেব', 'exp'], ['done', '✔ পরিশোধ সম্পন্ন', 'ldone']];
+function loanRow(x) {
+  const ex = DB.ln.filter(e => e.pid === x.p.id && e.ex).length, n = x.es.length;
+  const amt = x.st === 'done' || x.st === 'new' ? `<span class="pill ${x.st}">${ST_L[x.st]}</span>` : `<b>${tk(Math.abs(x.net))}</b><span class="pill ${x.st}">${ST_L[x.st]}</span>`;
+  return `<a class="lrow2" href="#/loan/${x.p.id}">${pav(x.p)}<span class="rm"><b>${esc(x.p.name)}</b><small>${n ? toBn(n) + 'টি লেনদেন · ' : ''}${x.last ? 'সর্বশেষ ' + dateText(x.last).replace(/^আজ · /, 'আজ, ') : esc(x.p.phone || 'লেনদেন নেই')}</small>${ex ? `<em class="lbd">📝 ${toBn(ex)}টি শুধু এন্ট্রি</em>` : ''}</span><span class="amt2 ${x.st === 'get' ? 'inc' : x.st === 'give' ? 'exp' : 'ldone'}">${amt}</span></a>`;
+}
 function loanRows() {
   let ps = DB.people.map(p => ({ p, ...pStats(p) }));
   const q = (S.lq || '').trim().toLowerCase();
@@ -430,16 +437,21 @@ function loanRows() {
   const so = S.ls || 'recent';
   ps.sort((a, b) => so === 'name' ? a.p.name.localeCompare(b.p.name, 'bn') : so === 'amt' ? Math.abs(b.net) - Math.abs(a.net) : (b.last || '').localeCompare(a.last || '') || a.p.name.localeCompare(b.p.name, 'bn'));
   if (!ps.length) return `<div class="empty"><p>${q ? 'কাউকে পাওয়া যায়নি।' : f !== 'all' ? 'এই তালিকায় কেউ নেই।' : 'এখনও কোনো ব্যক্তি যোগ করা হয়নি।'}</p>${!q && f === 'all' ? '<button class="btn pri" data-act="ln-person">নতুন ব্যক্তি যোগ করুন</button>' : ''}</div>`;
-  return `<div class="rows">${ps.map(x => `<a class="lrow" href="#/loan/${x.p.id}">${pav(x.p)}<span class="rm"><b>${esc(x.p.name)}</b><small>${x.last ? 'সর্বশেষ ' + dateText(x.last).replace(/^আজ · /, 'আজ, ') : esc(x.p.phone || 'লেনদেন নেই')}</small></span><span class="amt ${x.st === 'get' ? 'inc' : x.st === 'give' ? 'exp' : 'ldone'}">${x.st === 'done' || x.st === 'new' ? ST_L[x.st] : tk(Math.abs(x.net)) + '<small style="display:block;text-align:right;font-weight:600;font-size:12.5px">' + ST_L[x.st] + '</small>'}</span></a>`).join('')}</div>`;
+  if (f !== 'all') return `<div class="rows">${ps.map(loanRow).join('')}</div>`;
+  return LGRP.map(([k, l, c]) => { const g = ps.filter(x => k === 'done' ? x.st === 'done' || x.st === 'new' : x.st === k); if (!g.length) return ''; const sum = k === 'done' ? '' : `<b class="${c}">${tk(g.reduce((a, x) => a + Math.abs(x.net), 0))}</b>`; return `<div class="lgh"><span>${l} · ${toBn(g.length)} জন</span>${sum}</div><div class="rows">${g.map(loanRow).join('')}</div>`; }).join('');
 }
 function viewLoans() {
   const ps = DB.people.map(p => ({ p, ...pStats(p) }));
-  const get = ps.filter(x => x.net > 0).reduce((a, x) => a + x.net, 0), give = ps.filter(x => x.net < 0).reduce((a, x) => a - x.net, 0);
-  const f = S.lf || 'all';
-  return `<div class="lsum"><div class="g"><span>মোট আমি পাব</span><b class="inc">${tk(get)}</b></div><div class="r"><span>মোট আমি দেব</span><b class="exp">${tk(give)}</b></div></div>
-  <input class="search" id="lq" type="search" placeholder="নাম বা ফোন নম্বর খুঁজুন" value="${esc(S.lq || '')}" autocomplete="off">
+  const gl = ps.filter(x => x.net > 0), pl = ps.filter(x => x.net < 0);
+  const get = gl.reduce((a, x) => a + x.net, 0), give = pl.reduce((a, x) => a - x.net, 0), net = get - give, tot = get + give;
+  const f = S.lf || 'all'; const exn = DB.ln.filter(x => x.ex).length;
+  return `<section class="lhero2"><div class="lh-top"><div class="g"><span>🟢 মোট আমি পাব</span><b class="inc">${tk(get)}</b><small>${toBn(gl.length)} জনের কাছে</small></div><div class="r"><span>🔴 মোট আমি দেব</span><b class="exp">${tk(give)}</b><small>${toBn(pl.length)} জনকে</small></div></div>
+  ${tot ? `<div class="lh-bar" aria-hidden="true"><u style="width:${Math.round(get / tot * 100)}%"></u></div>` : ''}
+  <div class="lh-net"><span>নিট অবস্থান</span><b class="${net >= 0 ? 'inc' : 'exp'}">${net >= 0 ? '+' : '−'}${tk(Math.abs(net))}</b></div>
+  ${exn ? `<p class="lh-note">📝 ${toBn(exn)}টি এন্ট্রি “শুধু এন্ট্রি” — এগুলো ব্যালেন্সে ধরা হয়নি, শুধু পাওনা/দেনার তালিকায় আছে।</p>` : ''}</section>
+  <div class="ltool"><input class="search" id="lq" type="search" placeholder="🔍 নাম বা ফোন" value="${esc(S.lq || '')}" autocomplete="off">
+  <select id="lsort" aria-label="সাজান">${[['recent', 'সর্বশেষ আগে'], ['amt', 'বেশি টাকা আগে'], ['name', 'নাম অনুযায়ী']].map(([k, l]) => `<option value="${k}"${(S.ls || 'recent') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
   <div class="chips">${[['all', 'সব'], ['get', 'আমি পাব'], ['give', 'আমি দেব'], ['done', 'পরিশোধ সম্পন্ন']].map(([k, l]) => `<button data-act="lf" data-v="${k}" class="${f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <select id="lsort" aria-label="সাজান" style="margin-bottom:10px">${[['recent', 'সর্বশেষ লেনদেন আগে'], ['amt', 'বেশি টাকা আগে'], ['name', 'নাম অনুযায়ী']].map(([k, l]) => `<option value="${k}"${(S.ls || 'recent') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
   <div id="llist">${loanRows()}</div>`;
 }
 function viewLoan(r) {
@@ -447,13 +459,17 @@ function viewLoan(r) {
   if (!p) return `<div class="empty"><b>ব্যক্তিকে পাওয়া যায়নি</b><p>হয়তো মুছে ফেলা হয়েছে।</p><a class="btn pri" href="#/loans">ঋণ ও ধার-এ ফিরুন</a></div>`;
   const st = pStats(p); let run = 0;
   const asc = st.es.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0)).map(x => { run += (LK[x.kind]?.s || 0) * (+x.amt || 0); return { ...x, run: Math.round(run * 100) / 100 }; });
-  const tl = asc.slice().reverse().map(x => `<button class="tlrow k-${x.kind}" data-act="ln-edit" data-id="${esc(x.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x.kind].l}</b><small>${esc(dateText(x.date).replace(/^আজ · /, 'আজ, '))}${x.note ? ' · ' + esc(x.note) : ''}</small><small>${x.run === 0 ? 'এরপর: পরিশোধ সম্পন্ন' : 'এরপর: ' + (x.run > 0 ? 'আমি পাব ' : 'আমি দেব ') + tk(Math.abs(x.run))}</small></span><span class="amt" style="color:var(--c)">${LK[x.kind].s > 0 && x.kind === 'lend' || x.kind === 'repay_in' ? '' : ''}${tk(x.amt)}</span></button>`).join('');
+  const tl = asc.slice().reverse().map(x => `<button class="tlrow k-${x.kind}" data-act="ln-edit" data-id="${esc(x.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x.kind].l}${x.ex ? ' <em class="lbd">📝 শুধু এন্ট্রি</em>' : ''}</b><small>${esc(dateText(x.date).replace(/^আজ · /, 'আজ, '))}${x.note ? ' · ' + esc(x.note) : ''}${x.ex ? '' : ' · ' + esc(accName(accId(x.acc)))}</small><small>${x.run === 0 ? 'এরপর: পরিশোধ সম্পন্ন' : 'এরপর: ' + (x.run > 0 ? 'আমি পাব ' : 'আমি দেব ') + tk(Math.abs(x.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x.amt)}</span></button>`).join('');
+  const base = st.st === 'get' ? st.lend : st.st === 'give' ? st.borrow : 0, paid = st.st === 'get' ? st.rin : st.st === 'give' ? st.rout : 0, pc = base ? Math.min(100, Math.round(paid / base * 100)) : 0;
+  const act = (k, ic) => `<button class="lqa k-${k}" data-act="ln-add" data-id="${p.id}" data-kind="${k}"><span>${ic}</span>${LK[k].l}</button>`;
   return `<section class="lhero"><div class="lt">${pav(p, true)}<div><small>${esc(p.name)}</small><b class="${st.st === 'get' ? 'inc' : st.st === 'give' ? 'exp' : 'ldone'}">${st.st === 'done' ? 'পরিশোধ সম্পন্ন' : st.st === 'new' ? '৳০' : tk(Math.abs(st.net))}</b><small>${st.st === 'get' || st.st === 'give' ? ST_L[st.st] + (st.rin + st.rout > 0 ? ' · আংশিক পরিশোধ' : ' · চলমান') : st.st === 'new' ? 'এখনও কোনো লেনদেন নেই' : 'কারো কিছু বাকি নেই'}</small></div></div>
+  ${base ? `<div class="lprog"><div class="lp-h"><span>${st.st === 'get' ? 'ফেরত পেয়েছি' : 'ফেরত দিয়েছি'} ${tk(paid)} / ${tk(base)}</span><b>${toBn(pc)}%</b></div><i class="lp-b"><u style="width:${pc}%"></u></i></div>` : ''}
   <div class="lstat"><div><span>মোট ধার দিয়েছি</span><b>${tk(st.lend)}</b></div><div><span>মোট ধার নিয়েছি</span><b>${tk(st.borrow)}</b></div><div><span>মোট ফেরত</span><b>${tk(st.rin + st.rout)}</b></div></div>
   ${p.phone || p.note ? `<p class="hn2">${[p.phone, p.note].filter(Boolean).map(esc).join(' · ')}</p>` : ''}</section>
-  <div><button class="minibtn" data-act="ln-person-edit" data-id="${p.id}">সম্পাদনা</button><button class="minibtn danger" data-act="ln-person-del" data-id="${p.id}">মুছুন</button></div>
-  <h2 class="hn2" style="margin-top:14px">লেনদেনের ইতিহাস</h2>
-  ${tl ? `<div class="rows">${tl}</div>` : '<div class="empty small"><p>এখনও কোনো লেনদেন নেই। নিচের বোতাম দিয়ে যোগ করুন।</p></div>'}`;
+  <div class="lqas">${act('lend', '📤')}${act('repay_in', '📥')}${act('borrow', '📨')}${act('repay_out', '📩')}</div>
+  <div class="lpb"><button class="minibtn" data-act="ln-person-edit" data-id="${p.id}">✏️ সম্পাদনা</button><button class="minibtn danger" data-act="ln-person-del" data-id="${p.id}">🗑 মুছুন</button></div>
+  <h2 class="hn2" style="margin-top:14px">লেনদেনের ইতিহাস · ${toBn(asc.length)}টি</h2>
+  ${tl ? `<div class="rows">${tl}</div>` : '<div class="empty small"><p>এখনও কোনো লেনদেন নেই। উপরের বোতাম দিয়ে যোগ করুন।</p></div>'}`;
 }
 function personForm(p) {
   let warned = false;
@@ -475,13 +491,13 @@ async function delPerson(p) {
 }
 function lnForm(p, x, kind, pre) {
   let warned = '';
-  formSheet({ title: x ? 'হিসাব সম্পাদনা' : p.name, values: x ? { ...x, acc: accId(x.acc) } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc) } : { kind: kind || 'lend', date: todayStr(), amt: '', note: '', acc: defAcc() }, delMsg: 'এই হিসাবটি মুছে ফেলতে চান?',
-    fields: () => [{ k: 'kind', type: 'seg', options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'date', label: 'তারিখ', type: 'datep', req: true }, { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(x?.acc) }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
+  formSheet({ title: x ? 'হিসাব সম্পাদনা' : p.name, values: x ? { ...x, acc: accId(x.acc), cnt: x.ex ? '0' : '1' } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: '1' } : { kind: kind || 'lend', date: todayStr(), amt: '', note: '', acc: defAcc(), cnt: '1' }, delMsg: 'এই হিসাবটি মুছে ফেলতে চান?',
+    fields: vals => [{ k: 'kind', type: 'seg', options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'date', label: 'তারিখ', type: 'datep', req: true }, { k: 'cnt', label: 'হিসাব-নিকাশে', type: 'seg', options: [{ v: '1', l: '✅ ব্যালেন্সে ধরুন' }, { v: '0', l: '📝 শুধু এন্ট্রি' }], hint: vals.cnt === '0' ? 'শুধু তালিকায় থাকবে। হাতের টাকা, অ্যাকাউন্ট ও মাসের ব্যালেন্স বদলাবে না।' : 'এই লেনদেনে আপনার হাতের টাকা ও অ্যাকাউন্টের ব্যালেন্স বাড়বে/কমবে।' }, ...(vals.cnt === '0' ? [] : [{ k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(x?.acc) }]), { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
     onSave: async o => {
       const others = DB.ln.filter(e => e.pid === p.id && e.id !== x?.id); let net = 0; others.forEach(e => net += (LK[e.kind]?.s || 0) * (+e.amt || 0));
       const owed = o.kind === 'repay_in' ? Math.max(net, 0) : o.kind === 'repay_out' ? Math.max(-net, 0) : Infinity; const key = o.kind + o.amt;
       if (o.amt > owed + 0.001 && warned !== key) { warned = key; throw new Error(`বাকি আছে মাত্র ${tk(owed)}, কিন্তু আপনি ${tk(o.amt)} লিখেছেন। ঠিক থাকলে আবার "সংরক্ষণ" চাপুন।`); }
-      await D.set(`users/${S.target}/ln`, x ? x.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ts: x?.ts || Date.now() }); toast(x ? 'বদলানো হয়েছে' : 'যোগ হয়েছে');
+      await D.set(`users/${S.target}/ln`, x ? x.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === '0' ? 1 : 0, ts: x?.ts || Date.now() }); toast(x ? 'বদলানো হয়েছে' : 'যোগ হয়েছে');
     },
     onDelete: x ? async () => { await D.del(`users/${S.target}/ln`, x.id); toast('মুছে ফেলা হয়েছে'); } : null });
 }
@@ -739,7 +755,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "5.9";
+const VER = "6.0";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1054,6 +1070,7 @@ $app.addEventListener('click', async e => {
       case 'edit-cats': return go('#/cats');
       case 'lf': S.lf = d.v; return paint();
       case 'ln-person': return personForm();
+      case 'ln-add': { const q = DB.people.find(x => x.id === d.id); return q ? lnForm(q, null, d.kind) : null; }
       case 'ln-person-edit': return personForm(DB.people.find(x => x.id === d.id));
       case 'ln-person-del': return delPerson(DB.people.find(x => x.id === d.id));
       case 'ln-edit': { const x = DB.ln.find(e => e.id === d.id); return lnForm(DB.people.find(p => p.id === x.pid), x); }

@@ -632,3 +632,31 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .smans{margin:10px 0;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,#8b5cf6 30%,transparent);background:color-mix(in srgb,#8b5cf6 8%,transparent)}.smans p{margin:6px 0;font-size:14.5px;line-height:1.6}.smans .smaq{color:var(--mut);font-size:13px;margin-top:0}
 .smchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}button.smch2{display:block;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left;margin:4px 4px 0 0}
 .smqa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.smqa button{min-height:46px;padding:4px 6px;border-radius:14px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+
+/* v6.0 — আইকন পিকার ৫/৬ কলাম (সেটিংসের রঙের গ্রিড আর ভাগ করে না) */
+.cgrid[data-cats]{grid-template-columns:repeat(5,1fr);gap:6px 2px;margin:6px 0 4px}
+@media(min-width:400px){.cgrid[data-cats]{grid-template-columns:repeat(6,1fr)}}
+.cgrid[data-cats] .cg{gap:4px;padding:6px 1px 5px;border-width:2px;border-radius:14px;font-size:11px;line-height:1.2;font-weight:600;min-width:0}
+.cgrid[data-cats] .cg .cic{width:38px;height:38px;border-radius:13px;font-size:19px}
+.cgrid[data-cats] .cg span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+/* v6.0 — ঋণ ও ধার পেজ */
+.lhero2{border-radius:var(--radius);padding:16px;margin-bottom:12px;background:var(--surface);box-shadow:var(--shadow)}
+.lh-top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lh-top span{display:block;color:var(--mut);font-size:13.5px}.lh-top b{display:block;margin:2px 0;font:800 23px var(--sans)}.lh-top small{color:var(--mut);font-size:12.5px}
+.lh-top .r{padding-left:12px;border-left:1px solid var(--line)}
+.lh-bar{height:7px;margin:12px 0 10px;border-radius:99px;background:var(--exp);overflow:hidden}.lh-bar u{display:block;height:100%;background:var(--inc);text-decoration:none}
+.lh-net{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:var(--mut)}.lh-net b{font:800 17px var(--sans)}
+.lh-note{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--chip);font-size:12.5px;color:var(--mut);line-height:1.5}
+.ltool{display:flex;gap:8px;margin-bottom:8px}.ltool .search{flex:1;min-width:0;margin:0}.ltool select{width:auto;max-width:42%;margin:0}
+.lgh{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px;font:700 14px var(--sans);color:var(--mut)}.lgh b{font:800 15px var(--sans)}
+.lrow2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.lrow2:last-child{border:0}
+.lrow2 .rm{flex:1;min-width:0}.lrow2 .rm b{display:block;font:700 16px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow2 .rm small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.amt2{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.amt2 b{font:800 17px var(--sans)}
+.pill{padding:2px 9px;border-radius:99px;font:700 11.5px var(--sans);background:var(--chip);color:var(--mut)}
+.pill.get{background:color-mix(in srgb,var(--inc) 16%,transparent);color:var(--inc)}.pill.give{background:color-mix(in srgb,var(--exp) 16%,transparent);color:var(--exp)}
+.lbd{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--mut);font:600 11px var(--sans);font-style:normal}
+.lprog{margin-top:14px}.lp-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}.lp-h b{color:var(--ink)}
+.lp-b{display:block;height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.lp-b u{display:block;height:100%;background:var(--inc);text-decoration:none;border-radius:99px}
+.lqas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.lqa{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;font:600 12px/1.2 var(--sans);cursor:pointer;text-align:center}.lqa span{font-size:20px}.lqa:active{opacity:.8}
+.lpb{display:flex;gap:8px}
