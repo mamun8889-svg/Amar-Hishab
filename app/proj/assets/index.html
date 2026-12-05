@@ -671,6 +671,26 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .lqas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .lqa{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;font:600 12px/1.2 var(--sans);cursor:pointer;text-align:center}.lqa span{font-size:20px}.lqa:active{opacity:.8}
 .lpb{display:flex;gap:8px}
+/* v6.1 — ওয়াইফাই ফর্ম: মাস-ক্যালেন্ডার গ্রিড ও সদস্য কার্ড */
+.mgrid{margin:4px 0 8px;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.mgy{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mgy b{font:800 16px var(--sans)}
+.mgy button{width:36px;height:32px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:700 20px/1 var(--sans);cursor:pointer}
+.mgm{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.mgm button{position:relative;padding:9px 0;border:1.5px solid transparent;border-radius:11px;background:var(--chip);color:var(--ink);font:600 12.5px var(--sans);min-width:0;overflow:hidden;cursor:pointer}
+.mgm button.now{border-color:var(--line);box-shadow:inset 0 0 0 1px var(--mut)}
+.mgm button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.mgm button.due::after,.mgm button.ok::after{content:"";position:absolute;top:5px;right:7px;width:7px;height:7px;border-radius:50%}
+.mgm button.due::after{background:var(--exp)}.mgm button.ok::after{background:var(--inc)}.mgm button.on.due::after,.mgm button.on.ok::after{box-shadow:0 0 0 2px var(--onpri)}
+.fnote{margin:6px 0 8px}
+.mst{padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.mst.empty{background:var(--chip);border-color:transparent;color:var(--mut);line-height:1.55}.mst.empty b{display:block;color:var(--ink);margin-bottom:2px}
+.mh{display:flex;align-items:center;gap:10px}.mh>div{flex:1;min-width:0}.mh b{display:block;font:700 15.5px var(--sans)}.mh small{color:var(--mut);font-size:12.5px}
+.mav{width:38px;height:38px;border-radius:13px;background:var(--chip);display:grid;place-items:center;font-size:20px}
+.mpl{padding:3px 10px;border-radius:99px;font:700 12px var(--sans);background:var(--chip);color:var(--mut)}
+.mpl.ok{background:color-mix(in srgb,var(--inc) 16%,transparent);color:var(--inc)}.mpl.due{background:color-mix(in srgb,var(--exp) 16%,transparent);color:var(--exp)}.mpl.part{background:color-mix(in srgb,var(--loan) 18%,transparent);color:var(--loan)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.m3>div{padding:8px 6px;border-radius:12px;background:var(--chip);text-align:center}.m3 span{display:block;color:var(--mut);font-size:11.5px}.m3 b{font:800 15px var(--sans)}
+.mdue{margin-top:10px}.mdue small{display:block;color:var(--mut);font-size:12px;margin-bottom:5px}.mdue div{display:flex;flex-wrap:wrap;gap:6px}
+.mdue button{padding:6px 11px;border:1px solid color-mix(in srgb,var(--exp) 40%,transparent);border-radius:99px;background:color-mix(in srgb,var(--exp) 10%,transparent);color:var(--exp);font:700 12.5px var(--sans);cursor:pointer}
+.mnote{display:block;margin-top:8px;color:var(--mut);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1478,9 +1498,17 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
     return PAL[x2 % PAL.length];
   };
   function fieldHtml(f, v) {
-    const val = v[f.k] ?? "";
+    const val = f.val ?? v[f.k] ?? "";
     const id = "f_" + f.k;
     const lab = f.label ? `<label for="${id}">${esc(f.label)}</label>` : "";
+    if (f.type === "note") return `<div class="fnote">${f.html}</div>`;
+    if (f.type === "mgrid") {
+      const yr = +(v["_y" + f.k] || (val || todayStr()).slice(0, 4)), cm = todayStr().slice(0, 7), MS = ["\u099C\u09BE\u09A8\u09C1", "\u09AB\u09C7\u09AC\u09CD\u09B0\u09C1", "\u09AE\u09BE\u09B0\u09CD\u099A", "\u098F\u09AA\u09CD\u09B0\u09BF\u09B2", "\u09AE\u09C7", "\u099C\u09C1\u09A8", "\u099C\u09C1\u09B2\u09BE\u0987", "\u0986\u0997\u09B8\u09CD\u099F", "\u09B8\u09C7\u09AA\u09CD\u099F\u09C7", "\u0985\u0995\u09CD\u099F\u09CB", "\u09A8\u09AD\u09C7", "\u09A1\u09BF\u09B8\u09C7"];
+      return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="mgrid" data-mg="${f.k}" data-yr="${yr}"><div class="mgy"><button type="button" data-yd="-1" aria-label="\u0986\u0997\u09C7\u09B0 \u09AC\u099B\u09B0">\u2039</button><b>${toBn(yr)}</b><button type="button" data-yd="1" aria-label="\u09AA\u09B0\u09C7\u09B0 \u09AC\u099B\u09B0">\u203A</button></div><div class="mgm">${MS.map((n, i) => {
+        const mv = yr + "-" + pad(i + 1), mk = (f.marks || {})[mv];
+        return `<button type="button" data-mv="${mv}" class="${mv === val ? "on" : ""}${mv === cm ? " now" : ""}${mk ? " " + mk : ""}">${n}</button>`;
+      }).join("")}</div></div>`;
+    }
     if (f.type === "cats") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="cgrid" data-cats>${f.options.filter((o) => o.v !== "").map((o) => `<button type="button" class="cg${o.v === val ? " on" : ""}" data-cv="${esc(o.v)}"><span class="cic" style="background:${o.c || hue(o.v)}">${esc(o.e || [...String(o.l).trim()][0] || "\u2022")}</span><span>${esc(o.l)}</span></button>`).join("")}</div>`;
     if (f.type === "datep") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${esc(dateText(val))}</b><em>\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8</em></button>`;
     if (f.type === "photo") return `<div class="phf">${lab || "<label>\u09AC\u09BF\u09B2\u09C7\u09B0 \u099B\u09AC\u09BF</label>"}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
@@ -1488,7 +1516,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
     if (f.type === "swatch") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map((c) => `<button type="button" data-c="${c}" class="${c === val ? "on" : ""}" style="background:${c}" aria-label="\u09B0\u0982"></button>`).join("")}<label class="swc" title="\u09A8\u09BF\u099C\u09C7\u09B0 \u09AA\u099B\u09A8\u09CD\u09A6\u09C7\u09B0 \u09B0\u0982">\u{1F3A8}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : "#ff5a1f"}"></label></div>`;
     if (f.type === "money" && f.big) return `<div class="amtf"><span>\u09F3</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || "\u09E6")}" value="${esc(val)}" aria-label="${esc(f.label || "")}"></div>`;
     if (f.type === "seg") return `${lab}<div class="seg" data-seg="${f.k}">${f.options.map((o) => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? "on" : ""}">${esc(o.l)}</button>`).join("")}</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
-    if (f.type === "select") return `${lab}<select id="${id}">${f.options.map((o) => opt(o, val)).join("")}</select>`;
+    if (f.type === "select") return `${lab}<select id="${id}"${f.redraw ? " data-rd" : ""}>${f.options.map((o) => opt(o, val)).join("")}</select>`;
     if (f.type === "textarea") return `${lab}<textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || "")}">${esc(val)}</textarea>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
     if (f.type === "time") return `${lab}<input id="${id}" type="time" value="${esc(val)}">`;
     if (f.type === "date") return `${lab}<input id="${id}" type="date" value="${esc(val)}">`;
@@ -1500,7 +1528,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
     const collect = (sh, fs) => {
       const o = { ...cur };
       fs.forEach((f) => {
-        if (f.type === "seg" || f.type === "fill") return;
+        if (f.type === "seg" || f.type === "fill" || f.type === "note") return;
         const el2 = sh.querySelector("#f_" + f.k);
         if (el2) o[f.k] = el2.value;
       });
@@ -1528,6 +1556,25 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
         if (!b) return;
         cur = collect(sh, fs);
         cur[g.dataset.seg] = b.dataset.v;
+        draw(sh);
+      });
+      sh.querySelectorAll("[data-mg]").forEach((g) => g.onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        cur = collect(sh, fs);
+        cur._noFocus = true;
+        if (b.dataset.yd) cur["_y" + g.dataset.mg] = +g.dataset.yr + +b.dataset.yd;
+        else if (b.dataset.mv) cur[g.dataset.mg] = b.dataset.mv;
+        draw(sh);
+      });
+      sh.querySelectorAll("select[data-rd]").forEach((x2) => x2.onchange = () => {
+        cur = collect(sh, fs);
+        draw(sh);
+      });
+      sh.querySelectorAll("[data-setf]").forEach((b) => b.onclick = () => {
+        cur = collect(sh, fs);
+        cur._noFocus = true;
+        cur[b.dataset.setf] = b.dataset.val;
         draw(sh);
       });
       sh.querySelectorAll("[data-cats]").forEach((g) => g.onclick = (e) => {
@@ -1585,7 +1632,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
         const o = collect(sh, fs);
         err.textContent = "";
         for (const f of fs) {
-          if (f.type === "seg" || f.type === "fill") continue;
+          if (f.type === "seg" || f.type === "fill" || f.type === "note") continue;
           const raw = String(o[f.k] ?? "").trim();
           if (f.type === "money") {
             const n = num(raw);
@@ -2799,14 +2846,57 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
         }
       });
     }
+    function memInfo(k, p, m, t) {
+      const e = +p.monthly || 0, self = t && t.type === "in" && t.who === p.id && bAcc(t) && (t.for || t.date.slice(0, 7)) === m ? +t.amt || 0 : 0;
+      const pd = Math.max(0, bPaid(k, p.id, m) - self);
+      return { e, pd, due: e > 0 ? Math.max(0, e - pd) : 0 };
+    }
+    function wifiFields(k, v, t, base) {
+      const typeSeg = { k: "type", type: "seg", options: [{ v: "in", l: "\u{1F7E2} \u099C\u09AE\u09BE" }, { v: "out", l: "\u{1F534} \u0996\u09B0\u099A" }] }, isIn = v.type === "in";
+      const accF = { k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts2(k, base?.acc), adv: true }, dateF = { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true };
+      if (!isIn) return [typeSeg, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "cat", label: "\u0996\u09BE\u09A4 (\u0995\u09BF\u09B8\u09C7 \u0996\u09B0\u099A)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, "out", v.cat)] }, dateF, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }, photoField2(P2(k) + "att", t?.id, t?.att), accF];
+      const act = FM[k].ppl.filter((x2) => x2.active !== false || x2.id === v.who).sort((a, b) => a.name.localeCompare(b.name, "bn")), p = v.who ? person(k, v.who) : null, cm = todayStr2().slice(0, 7), m = v.for || (v.date || todayStr2()).slice(0, 7);
+      let marks = {}, chips = [], note = "", fills = [];
+      if (!act.length) note = `<div class="mst empty"><b>\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B8\u09A6\u09B8\u09CD\u09AF \u09A8\u09C7\u0987</b><small>\u0986\u0997\u09C7 \u201C\u09B8\u09A6\u09B8\u09CD\u09AF\u201D \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u09B8\u09A6\u09B8\u09CD\u09AF\u09A6\u09C7\u09B0 \u09A8\u09BE\u09AE \u0993 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8, \u09A4\u09BE\u09B0\u09AA\u09B0 \u098F\u0996\u09BE\u09A8\u09C7 \u09A8\u09BE\u09AE \u09AC\u09C7\u099B\u09C7 \u099C\u09AE\u09BE \u09A6\u09BF\u09A8\u0964</small></div>`;
+      else if (!p) note = `<div class="mst empty"><small>\u09B8\u09A6\u09B8\u09CD\u09AF \u09AC\u09BE\u099B\u09BE\u0987 \u0995\u09B0\u09B2\u09C7 \u09A4\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09B0\u09BF\u09AE\u09BE\u09A3, \u098F \u09AE\u09BE\u09B8\u09C7 \u0995\u09A4 \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09C7 \u0993 \u0995\u09A4 \u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u2014 \u09B8\u09AC \u098F\u0996\u09BE\u09A8\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964 \u09B8\u09A6\u09B8\u09CD\u09AF \u099B\u09BE\u09A1\u09BC\u09BE \u099C\u09AE\u09BE (\u09AF\u09C7\u09AE\u09A8 \u09B8\u09C7\u099F\u0986\u09AA \u099A\u09BE\u0981\u09A6\u09BE) \u09B9\u09B2\u09C7 \u09A8\u09BF\u099A\u09C7 \u0996\u09BE\u09A4 \u09AC\u09BE\u099B\u09C1\u09A8\u0964</small></div>`;
+      else {
+        const I2 = memInfo(k, p, m, t), cd = p.createdAt ? new Date(p.createdAt) : null, from = [shiftMonth2(cm, -11), cd ? cd.getFullYear() + "-" + pad3(cd.getMonth() + 1) : ""].sort().pop();
+        if (I2.e > 0) for (let mm = from; mm <= cm; mm = shiftMonth2(mm, 1)) {
+          const x2 = memInfo(k, p, mm, t);
+          marks[mm] = x2.due > 0 ? "due" : "ok";
+          if (x2.due > 0 && mm !== m) chips.push({ m: mm, d: x2.due });
+        }
+        const stc = I2.e > 0 ? I2.pd >= I2.e ? ["\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7", "ok"] : I2.pd > 0 ? ["\u0986\u0982\u09B6\u09BF\u0995", "part"] : ["\u09AC\u0995\u09C7\u09AF\u09BC\u09BE", "due"] : I2.pd > 0 ? ["\u099C\u09AE\u09BE \u0986\u099B\u09C7", "ok"] : ["", ""];
+        note = `<div class="mst"><div class="mh"><span class="mav">${esc2(p.e || "\u{1F464}")}</span><div><b>${esc2(p.name)}</b><small>${I2.e > 0 ? "\u09AE\u09BE\u09B8\u09BF\u0995 " + tk2(I2.e) : "\u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 \u09A0\u09BF\u0995 \u0995\u09B0\u09BE \u09A8\u09C7\u0987"} \xB7 ${monthLabel2(m)}</small></div>${stc[0] ? `<span class="mpl ${stc[1]}">${stc[0]}</span>` : ""}</div>
+      <div class="m3"><div><span>\u09A8\u09BF\u09B0\u09CD\u09A7\u09BE\u09B0\u09BF\u09A4</span><b>${I2.e > 0 ? tk2(I2.e) : "\u2014"}</b></div><div><span>\u098F \u09AE\u09BE\u09B8\u09C7 \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09C7</span><b class="inc">${tk2(I2.pd)}</b></div><div><span>\u09AC\u0995\u09C7\u09AF\u09BC\u09BE</span><b class="${I2.due > 0 ? "exp" : "inc"}">${I2.e > 0 ? I2.due > 0 ? tk2(I2.due) : "\u09A8\u09C7\u0987 \u2713" : "\u2014"}</b></div></div>
+      ${chips.length ? `<div class="mdue"><small>\u0985\u09A8\u09CD\u09AF \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u2014 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09B2\u09C7 \u09B8\u09C7\u0987 \u09AE\u09BE\u09B8 \u09AC\u09BE\u099B\u09BE\u0987 \u09B9\u09AC\u09C7</small><div>${chips.reverse().slice(0, 6).map((c2) => `<button type="button" data-setf="for" data-val="${c2.m}">${monthLabel2(c2.m).split(" ")[0]} \xB7 ${tk2(c2.d)}</button>`).join("")}</div></div>` : ""}
+      ${I2.e > 0 ? '<small class="mnote">\u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u0997\u09CB\u09A8\u09BE \u09B9\u09AF\u09BC \u09B8\u09A6\u09B8\u09CD\u09AF \u09AF\u09CB\u0997 \u0995\u09B0\u09BE\u09B0 \u09AE\u09BE\u09B8 (\u09B8\u09B0\u09CD\u09AC\u09CB\u099A\u09CD\u099A \u09E7\u09E8 \u09AE\u09BE\u09B8) \u09A5\u09C7\u0995\u09C7\u0964</small>' : ""}</div>`;
+        if (!t && (v.amt === "" || v.amt == null) && I2.due > 0) v.amt = String(I2.due);
+        if (I2.due > 0) fills.push([String(I2.due), `\u{1F4B2} \u09AA\u09C1\u09B0\u09CB \u09AC\u0995\u09C7\u09AF\u09BC\u09BE ${tk2(I2.due)}`]);
+        if (I2.e > 0 && I2.e !== I2.due) fills.push([String(I2.e), `\u{1F4C5} \u09AE\u09BE\u09B8\u09BF\u0995 ${tk2(I2.e)}`]);
+      }
+      return [
+        typeSeg,
+        { k: "who", label: "\u09B8\u09A6\u09B8\u09CD\u09AF", type: "select", redraw: true, options: [{ v: "", l: act.length ? "\u2014 \u09B8\u09A6\u09B8\u09CD\u09AF \u09AC\u09BE\u099B\u09C1\u09A8 (\u09AC\u09BE \u09B8\u09A6\u09B8\u09CD\u09AF \u099B\u09BE\u09A1\u09BC\u09BE \u099C\u09AE\u09BE) \u2014" : "\u2014 \u0995\u09CB\u09A8\u09CB \u09B8\u09A6\u09B8\u09CD\u09AF \u09A8\u09C7\u0987 \u2014" }, ...act.map((x2) => ({ v: x2.id, l: x2.name + (+x2.monthly > 0 ? " \xB7 \u09AE\u09BE\u09B8\u09BF\u0995 " + tk2(x2.monthly) : "") }))] },
+        ...p ? [{ k: "for", label: "\u0995\u09CB\u09A8 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09AE\u09BE", type: "mgrid", val: m, marks }] : [],
+        { type: "note", html: note },
+        { k: "amt", label: "\u0995\u09A4 \u099F\u09BE\u0995\u09BE \u09A6\u09BF\u09B2", type: "money", big: true, req: true, ph: "\u09E6" },
+        ...fills.length ? [{ type: "fill", target: "amt", options: fills }] : [],
+        ...!p ? [{ k: "cat", label: "\u0996\u09BE\u09A4 (\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, "in", v.cat)] }] : [],
+        dateF,
+        { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" },
+        photoField2(P2(k) + "att", t?.id, t?.att),
+        accF
+      ];
+    }
     function txForm2(k, t, type, pre) {
       const base = t || pre, ty0 = base ? base.type : type || "in";
       let warned = "";
       formSheet2({
         title: t ? "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF",
         advOpen: !!t || !!pre,
-        values: base ? { ...base, acc: accId2(k, base.acc), date: pre && !t ? pre.date || todayStr2() : base.date, who: base.who || "", for: base.for || "" } : { type: ty0, date: todayStr2(), amt: "", cat: "", note: "", who: "", for: "", acc: accVis2(k)[0].id },
-        fields: (v) => [
+        values: base ? { ...base, acc: accId2(k, base.acc), date: pre && !t ? pre.date || todayStr2() : base.date, who: base.who || "", for: base.for || "" } : { type: ty0, date: todayStr2(), amt: "", cat: "", note: "", who: "", for: k === "wifi" ? todayStr2().slice(0, 7) : "", acc: accVis2(k)[0].id },
+        fields: (v) => k === "wifi" ? wifiFields(k, v, t, base) : [
           { k: "type", type: "seg", options: [{ v: "in", l: "\u{1F7E2} \u099C\u09AE\u09BE" }, { v: "out", l: "\u{1F534} \u0996\u09B0\u099A" }] },
           { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" },
           ...v.type === "in" ? rateChips2(k, v.cat) : [],
@@ -2826,11 +2916,14 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
             throw new Error(`\u26A0 \u098F\u0995\u0987 \u09A4\u09BE\u09B0\u09BF\u0996\u09C7 \u098F\u0995\u0987 \u099F\u09BE\u0995\u09BE\u09B0 (${tk2(+o.amt)}) ${o.type === "in" ? "\u099C\u09AE\u09BE" : "\u0996\u09B0\u099A"} \u0986\u0997\u09C7\u0987 \u0986\u099B\u09C7${w ? ": \u201C" + w.name + "\u201D" : dp.cat ? ": " + dp.cat : ""}\u0964 \u09A1\u09C1\u09AA\u09CD\u09B2\u09BF\u0995\u09C7\u099F \u09A8\u09BE \u09B9\u09B2\u09C7 \u0986\u09AC\u09BE\u09B0 \u201C\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09C1\u09A8\u201D \u099A\u09BE\u09AA\u09C1\u09A8\u0964`);
           }
           const tid = t ? t.id : newId2(), at = await attSave2(P2(k) + "att", tid, o.photo, t?.att);
-          const rec = { type: o.type, amt: o.amt, date: o.date, cat: o.cat || "", who: o.who || "", for: o.type === "in" ? o.for || (o.who ? o.date.slice(0, 7) : "") : "", note: o.note, acc: accId2(k, o.acc), ts: t?.ts || Date.now() };
+          const rec = { type: o.type, amt: o.amt, date: o.date, cat: o.cat || (k === "wifi" && o.type === "in" && cfg(k).cats.some((x2) => x2.type === "in" && x2.name === "\u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2 \u099C\u09AE\u09BE") ? "\u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2 \u099C\u09AE\u09BE" : ""), who: o.type === "in" ? o.who || "" : "", for: o.type === "in" ? o.for || (o.who ? o.date.slice(0, 7) : "") : "", note: o.note, acc: accId2(k, o.acc), ts: t?.ts || Date.now() };
           if (at) rec.att = 1;
+          const wp = k === "wifi" && o.type === "in" && o.who ? person(k, o.who) : null, mm = rec.for || o.date.slice(0, 7), left = wp && +wp.monthly > 0 ? Math.max(0, +wp.monthly - bPaid(k, wp.id, mm) + (t && t.who === wp.id && bAcc(t) && (t.for || t.date.slice(0, 7)) === mm ? +t.amt || 0 : 0) - (bAcc(rec) ? +o.amt : 0)) : 0;
           await D2.set(P2(k) + "tx", tid, rec);
           S2.month = o.date.slice(0, 7);
-          toast2(t ? "\u09AC\u09A6\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : "\u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+          if (wp && +wp.monthly > 0) {
+            toast2(`${wp.name}: ${left > 0 ? "\u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u09A5\u09BE\u0995\u09B2 " + tk2(left) : monthLabel2(mm) + " \u2014 \u09AA\u09C1\u09B0\u09CB \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u2713"}`, 3800);
+          } else toast2(t ? "\u09AC\u09A6\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : "\u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
         },
         onDelete: t ? async () => {
           await D2.del(P2(k) + "tx", t.id);
@@ -7865,7 +7958,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.0";
+  var VER = "6.1";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>

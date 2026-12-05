@@ -4,20 +4,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:gravity="center_vertical"
+    android:padding="10dp"
     android:background="@drawable/ah_wbg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <TextView android:id="@+id/ah_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="✦ আমার হিসাব" android:textColor="#C7D2FE" android:textSize="12sp" android:textStyle="bold" android:singleLine="true"/>
         <TextView android:id="@+id/ah_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#93A4D8" android:textSize="11sp" android:singleLine="true"/>
     </LinearLayout>
-    <TextView android:id="@+id/ah_bal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="—" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" android:singleLine="true"/>
+    <TextView android:id="@+id/ah_bal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="—" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" android:singleLine="true"/>
     <ProgressBar android:id="@+id/ah_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:max="100" android:progress="0" android:progressDrawable="@drawable/ah_pbar"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
         <TextView android:id="@+id/ah_inc" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="" android:textColor="#86EFAC" android:textSize="13sp" android:textStyle="bold" android:singleLine="true"/>
         <TextView android:id="@+id/ah_exp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="" android:textColor="#FCA5A5" android:textSize="13sp" android:textStyle="bold" android:gravity="end" android:singleLine="true"/>
     </LinearLayout>
     <TextView android:id="@+id/ah_ins" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="" android:textColor="#DBE4FF" android:textSize="11sp" android:singleLine="true"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:layout_marginTop="8dp">
         <TextView android:id="@+id/ah_addi" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginRight="4dp" android:gravity="center" android:text="＋ আয়" android:textColor="#BBF7D0" android:textSize="13sp" android:textStyle="bold" android:background="@drawable/ah_bin"/>
         <TextView android:id="@+id/ah_adde" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="4dp" android:gravity="center" android:text="− ব্যয়" android:textColor="#FECACA" android:textSize="13sp" android:textStyle="bold" android:background="@drawable/ah_bex"/>
     </LinearLayout>

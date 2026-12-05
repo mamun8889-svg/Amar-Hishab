@@ -13,7 +13,9 @@ const opt = (o, val) => { const v = o && o.v !== undefined ? o.v : o, l = o && o
 const PAL = ['#ff5a1f', '#2f6fd6', '#141210', '#f0b400', '#e5484d', '#1d9d73', '#0fa3b1', '#a0522d', '#ff8a4c', '#8e44ad', '#d6336c', '#6f675c'];
 const hue = s => { let x = 0; for (const ch of String(s)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return PAL[x % PAL.length]; };
 function fieldHtml(f, v) {
-  const val = v[f.k] ?? ''; const id = 'f_' + f.k; const lab = f.label ? `<label for="${id}">${esc(f.label)}</label>` : '';
+  const val = f.val ?? v[f.k] ?? ''; const id = 'f_' + f.k; const lab = f.label ? `<label for="${id}">${esc(f.label)}</label>` : '';
+  if (f.type === 'note') return `<div class="fnote">${f.html}</div>`;
+  if (f.type === 'mgrid') { const yr = +(v['_y' + f.k] || (val || todayStr()).slice(0, 4)), cm = todayStr().slice(0, 7), MS = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে']; return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="mgrid" data-mg="${f.k}" data-yr="${yr}"><div class="mgy"><button type="button" data-yd="-1" aria-label="আগের বছর">‹</button><b>${toBn(yr)}</b><button type="button" data-yd="1" aria-label="পরের বছর">›</button></div><div class="mgm">${MS.map((n, i) => { const mv = yr + '-' + pad(i + 1), mk = (f.marks || {})[mv]; return `<button type="button" data-mv="${mv}" class="${mv === val ? 'on' : ''}${mv === cm ? ' now' : ''}${mk ? ' ' + mk : ''}">${n}</button>`; }).join('')}</div></div>`; }
   if (f.type === 'cats') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="cgrid" data-cats>${f.options.filter(o => o.v !== '').map(o => `<button type="button" class="cg${o.v === val ? ' on' : ''}" data-cv="${esc(o.v)}"><span class="cic" style="background:${o.c || hue(o.v)}">${esc(o.e || [...String(o.l).trim()][0] || '•')}</span><span>${esc(o.l)}</span></button>`).join('')}</div>`;
   if (f.type === 'datep') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${esc(dateText(val))}</b><em>পরিবর্তন</em></button>`;
   if (f.type === 'photo') return `<div class="phf">${lab || '<label>বিলের ছবি</label>'}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
@@ -21,7 +23,7 @@ function fieldHtml(f, v) {
   if (f.type === 'swatch') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map(c => `<button type="button" data-c="${c}" class="${c === val ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc" title="নিজের পছন্দের রং">🎨<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : '#ff5a1f'}"></label></div>`;
   if (f.type === 'money' && f.big) return `<div class="amtf"><span>৳</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || '০')}" value="${esc(val)}" aria-label="${esc(f.label || '')}"></div>`;
   if (f.type === 'seg') return `${lab}<div class="seg" data-seg="${f.k}">${f.options.map(o => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? 'on' : ''}">${esc(o.l)}</button>`).join('')}</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}`;
-  if (f.type === 'select') return `${lab}<select id="${id}">${f.options.map(o => opt(o, val)).join('')}</select>`;
+  if (f.type === 'select') return `${lab}<select id="${id}"${f.redraw ? ' data-rd' : ''}>${f.options.map(o => opt(o, val)).join('')}</select>`;
   if (f.type === 'textarea') return `${lab}<textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}`;
   if (f.type === 'time') return `${lab}<input id="${id}" type="time" value="${esc(val)}">`;
   if (f.type === 'date') return `${lab}<input id="${id}" type="date" value="${esc(val)}">`;
@@ -31,11 +33,14 @@ function fieldHtml(f, v) {
 // fields: (vals)=>[{k,label,type,options,req,ph,hint}]
 export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg = 'এই এন্ট্রি মুছে ফেলবেন? এটি ফেরানো যাবে না।', saveLabel = 'সংরক্ষণ করুন', zeroOk = false, advOpen = false, advLabel = 'আরও তথ্য (আইটেম, নোট, তারিখ, অ্যাকাউন্ট)' }) {
   let cur = { ...values };
-  const collect = (sh, fs) => { const o = { ...cur }; fs.forEach(f => { if (f.type === 'seg' || f.type === 'fill') return; const el = sh.querySelector('#f_' + f.k); if (el) o[f.k] = el.value; }); return o; };
+  const collect = (sh, fs) => { const o = { ...cur }; fs.forEach(f => { if (f.type === 'seg' || f.type === 'fill' || f.type === 'note') return; const el = sh.querySelector('#f_' + f.k); if (el) o[f.k] = el.value; }); return o; };
   const draw = sh => {
     const fs = fields(cur);
     sh.innerHTML = `<i class="grab"></i><h3>${esc(title)}</h3><form novalidate>${(() => { let o = '', open = false; fs.forEach(f => { if (f.adv && !open) { o += `<details class="adv"${advOpen ? ' open' : ''}><summary>${esc(advLabel)}</summary>`; open = true; } if (!f.adv && open) { o += '</details>'; open = false; } o += fieldHtml(f, cur); }); return o + (open ? '</details>' : ''); })()}<p class="err" role="alert"></p><button class="btn pri" type="submit">${esc(saveLabel)}</button>${onDelete ? '<button class="btn ghost danger" type="button" data-del>মুছে ফেলুন</button>' : ''}<button class="btn ghost" type="button" data-close2>বাতিল</button></form>`;
     sh.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = collect(sh, fs); cur[g.dataset.seg] = b.dataset.v; draw(sh); });
+    sh.querySelectorAll('[data-mg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = collect(sh, fs); cur._noFocus = true; if (b.dataset.yd) cur['_y' + g.dataset.mg] = +g.dataset.yr + +b.dataset.yd; else if (b.dataset.mv) cur[g.dataset.mg] = b.dataset.mv; draw(sh); });
+    sh.querySelectorAll('select[data-rd]').forEach(x => x.onchange = () => { cur = collect(sh, fs); draw(sh); });
+    sh.querySelectorAll('[data-setf]').forEach(b => b.onclick = () => { cur = collect(sh, fs); cur._noFocus = true; cur[b.dataset.setf] = b.dataset.val; draw(sh); });
     sh.querySelectorAll('[data-cats]').forEach(g => g.onclick = e => { const b = e.target.closest('.cg'); if (!b) return; const inp = g.previousElementSibling; const was = b.classList.contains('on'); g.querySelectorAll('.cg').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); inp.value = was ? '' : b.dataset.cv; });
     sh.querySelectorAll('[data-datep]').forEach(b => b.onclick = () => { const inp = sh.querySelector('#' + b.dataset.datep); pickDate(inp.value || todayStr(), v => { inp.value = v; b.querySelector('b').textContent = dateText(v); }); });
     sh.querySelectorAll('[data-photo]').forEach(box => initPhoto(box, sh.querySelector('#' + box.dataset.photo), fs.find(x => 'f_' + x.k === box.dataset.photo)));
@@ -47,7 +52,7 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
     sh.querySelector('form').onsubmit = async ev => {
       ev.preventDefault(); const err = sh.querySelector('.err'); const o = collect(sh, fs); err.textContent = '';
       for (const f of fs) {
-        if (f.type === 'seg' || f.type === 'fill') continue;
+        if (f.type === 'seg' || f.type === 'fill' || f.type === 'note') continue;
         const raw = String(o[f.k] ?? '').trim();
         if (f.type === 'money') { const n = num(raw); if (raw === '' ? f.req : isNaN(n)) { err.textContent = `${f.label} সঠিকভাবে লিখুন`; return; } if (!isNaN(n) && (n < 0 || (n === 0 && !zeroOk && f.req))) { err.textContent = `${f.label} শূন্যের বেশি হতে হবে`; return; } o[f.k] = isNaN(n) ? 0 : n; }
         else { o[f.k] = raw; if (f.req && !raw) { err.textContent = `${f.label} দিন`; return; } }
