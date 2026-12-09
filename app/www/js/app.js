@@ -235,7 +235,7 @@ function shell(r, body) {
   const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', search: 'খুঁজুন', smart: 'স্মার্ট সহায়ক', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
   const back = r.name === 'fm' ? (r.b === 'person' ? `#/fm/${r.a}/ppl` : '#/home') : r.name === 'custom' ? '#/settings' : r.name === 'fund' ? '#/funds' : r.name === 'loan' ? '#/loans' : r.name === 'note' ? '#/notes' : r.name === 'admin' || r.name === 'funds' || r.name === 'cats' ? '#/settings' : '#/home';
   const left = r.name === 'home' ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace('·', '•'))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="ফিরে যান">${I.back}</a><span class="ttl">${esc(title)}</span>`;
-  const bnt = (h, ic, l, on) => `<a class="bn2${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
+  const bnt = (h, ic, l, on, c) => `<a class="bn2 ${c}${on ? ' on' : ''}" href="${h}"><i class="bi">${ic}</i><span>${l}</span></a>`;
   const dm = (h, ic, l, on) => `<a class="dm${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
   const bar = actBar(r);
   const n = r.name;
@@ -245,10 +245,10 @@ function shell(r, body) {
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-এর খাতা দেখছেন — আপনি সুপার এডমিন</span><button data-act="back-self">নিজের খাতায় ফিরুন</button></div>` : ''}
   <main>${body}</main>
   ${bar ? `<div class="actbar${NAVR.has(n) ? ' hasnav' : ''}">${bar}</div>` : ''}
-  ${NAVR.has(n) ? `<nav class="bnav" aria-label="প্রধান মেনু">${bnt('#/home', I.home, 'হোম', n === 'home')}${bnt('#/book/all', I.book, 'হিসাব', n === 'book')}<button class="bfab" data-act="qa" aria-label="নতুন এন্ট্রি"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt('#/loans', I.loan, 'ঋণ/ধার', n === 'loans' || n === 'loan')}${bnt('#/smart', '<span class="bem">✨</span>', 'স্মার্ট', n === 'smart')}</nav>` : ''}
+  ${NAVR.has(n) ? `<nav class="bnav" aria-label="প্রধান মেনু">${bnt('#/home', I.home, 'হোম', n === 'home', 'h1')}${bnt('#/book/all', I.book, 'হিসাব', n === 'book', 'h2')}${bnt('#/accounts', I.wallet, 'টাকা', n === 'accounts', 'h3')}<button class="bfab" data-act="qa" aria-label="নতুন এন্ট্রি"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt('#/loans', I.loan, 'ঋণ/ধার', n === 'loans' || n === 'loan', 'h4')}${bnt('#/reports', I.rep, 'রিপোর্ট', n === 'reports', 'h5')}${bnt('#/smart', '<span class="bem">✨</span>', 'স্মার্ট', n === 'smart', 'h6')}</nav>` : ''}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="মেনু"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/smart', I.rep, '✨ স্মার্ট সহায়ক', n === 'smart')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
+  ${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
   <div class="dsep"></div>${fm.KS.map(k => { const c = fm.cfg(k); return dm('#/fm/' + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === 'fm' && r.a === k); }).join('')}<div class="dsep"></div>${dm('#/settings', I.cog, '⚙️ সেটিংস', ['settings', 'me', 'cats', 'funds', 'fund', 'admin', 'custom'].includes(n))}</aside>`;
 }
 function fabOK(r) {
@@ -773,7 +773,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "6.3";
+const VER = "6.4";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1023,7 +1023,7 @@ $app.addEventListener('click', async e => {
     if (a === 'ins-open') return insOpen();
     switch (a) {
       case 'fab': return fab();
-      case 'qa': { buzz(); const it = [['➕', 'আয়', 'inc', () => txForm(null, 'income')], ['➖', 'ব্যয়', 'exp', () => txForm(null, 'expense')], ['📤', 'ধার দিলাম', 'loan', () => qLoan('lend')], ['📥', 'ধার নিলাম', 'loan', () => qLoan('borrow')], ['🔁', 'ট্রান্সফার', 'sav', () => xfForm()], ['✨', 'স্মার্ট এন্ট্রি', 'ai', () => { go('#/smart'); setTimeout(() => { const q = document.getElementById('sm_txt'); q && q.focus(); }, 350); }]]; return openSheet(`<h3>কী যোগ করবেন?</h3><div class="qagrid">${it.map((x, i) => `<button class="qa ${x[2]}" data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`, sh => sh.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeSheet(); it[b.dataset.i][3](); })); }
+      case 'qa': { buzz(); const go2 = f => () => f(); const it = [['inc', '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', 'আয়', 'টাকা এলো', () => txForm(null, 'income')], ['exp', '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>', 'ব্যয়', 'খরচ করলাম', () => txForm(null, 'expense')], ['loan', '📤', 'ধার দিলাম', 'অন্যকে দিলাম', () => qLoan('lend')], ['loan2', '📥', 'ধার নিলাম', 'অন্যের থেকে নিলাম', () => qLoan('borrow')], ['sav', '🔁', 'ট্রান্সফার', 'অ্যাকাউন্ট থেকে অ্যাকাউন্টে', () => xfForm()], ['ai', '✨', 'স্মার্ট এন্ট্রি', 'লিখে বা বলে এন্ট্রি দিন', () => { go('#/smart'); setTimeout(() => { const q = document.getElementById('sm_txt'); q && q.focus(); }, 350); }]]; const t = (x, i) => `<button class="qa ${x[0]}" data-i="${i}"><span class="qi">${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`; return openSheet(`<div class="qhd"><h3>নতুন এন্ট্রি</h3><p>কী যোগ করতে চান?</p></div><div class="qbig">${t(it[0], 0)}${t(it[1], 1)}</div><div class="qrow">${t(it[2], 2)}${t(it[3], 3)}</div>${t(it[4], 4).replace('class="qa', 'class="qa wide')}${t(it[5], 5).replace('class="qa', 'class="qa wide')}`, sh => sh.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeSheet(); it[b.dataset.i][4](); })); }
       case 'menu': return toggleDrawer();
       case 'rec': S.recOpen = !S.recOpen; return paint();
       case 'pf': { P[d.k] = d.k === 'fs' ? +d.v : d.v; return savePrefs(); }

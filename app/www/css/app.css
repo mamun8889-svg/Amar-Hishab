@@ -709,3 +709,35 @@ main.pgin{animation:pgIn .28s ease-out both}
 .empty3 .eico{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-style:normal;background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 16%,transparent),color-mix(in srgb,var(--inc) 14%,transparent));margin-bottom:4px}
 .empty3 b{font:700 16px var(--sans)}.empty3 small{color:var(--mut);max-width:260px;line-height:1.5}.empty3 .btn{margin-top:8px;padding:10px 18px}
 @media(prefers-reduced-motion:reduce){main.pgin{animation:none}}
+
+/* v6.4 — ৭-বোতামের নেভ, নাইট মোডে ফোটা আইকন, নতুন ＋ শিট */
+.bnav{grid-template-columns:1fr 1fr 1fr 70px 1fr 1fr 1fr;padding:8px 4px max(8px,env(safe-area-inset-bottom));gap:0}
+.bn2{--h:#2f5bea;position:relative;gap:3px;padding:2px 0 1px;color:color-mix(in srgb,var(--ink) 78%,transparent);font:700 10.5px var(--sans);min-width:0}
+.bn2.h2{--h:#e8590c}.bn2.h3{--h:#0f9d76}.bn2.h4{--h:#8b3fe0}.bn2.h5{--h:#c98a00}.bn2.h6{--h:#d6336c}
+.bn2 .bi{display:grid;place-items:center;width:40px;height:28px;border-radius:14px;color:var(--h);transition:background .2s,transform .2s}
+.bn2 .bi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;}
+.bn2 .bem{font-size:18px;line-height:22px}
+.bn2.on{color:var(--ink)}
+.bn2.on .bi{background:color-mix(in srgb,var(--h) 26%,transparent);transform:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 55%,transparent)}
+.bn2.on .bi svg,.bn2.on .bem{transform:none}
+.bn2 span:not(.bem){line-height:1.25;white-space:nowrap}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bn2{--h:#5b9bff}:root:not([data-theme=light]) .bn2.h2{--h:#ff9a4d}:root:not([data-theme=light]) .bn2.h3{--h:#2ee6b0}:root:not([data-theme=light]) .bn2.h4{--h:#c08bff}:root:not([data-theme=light]) .bn2.h5{--h:#ffd04d}:root:not([data-theme=light]) .bn2.h6{--h:#ff7ac6}:root:not([data-theme=light]) .bn2 .bi svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--h) 55%,transparent))}}
+:root[data-theme=dark] .bn2{--h:#5b9bff}:root[data-theme=dark] .bn2.h2{--h:#ff9a4d}:root[data-theme=dark] .bn2.h3{--h:#2ee6b0}:root[data-theme=dark] .bn2.h4{--h:#c08bff}:root[data-theme=dark] .bn2.h5{--h:#ffd04d}:root[data-theme=dark] .bn2.h6{--h:#ff7ac6}:root[data-theme=dark] .bn2 .bi svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--h) 55%,transparent))}
+.qhd{text-align:left;margin:0 0 12px}.qhd h3{margin:0;font:800 20px var(--sans)}.qhd p{margin:2px 0 0;color:var(--mut);font:500 13px var(--sans)}
+.qbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.qa{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:transform .12s}
+.qa b{font:800 15px var(--sans)}.qa small{color:var(--mut);font:500 11.5px/1.3 var(--sans)}
+.qa .qi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;margin-bottom:8px;background:var(--chip)}
+.qbig .qa{padding:16px 14px;border:0;color:#fff}.qbig .qa small{color:rgba(255,255,255,.85)}.qbig .qa .qi{background:rgba(255,255,255,.22)}
+.qa.inc{background:linear-gradient(135deg,#10b981,#047857)}.qa.exp{background:linear-gradient(135deg,#fb7185,#be123c)}
+.qa.loan .qi{background:color-mix(in srgb,var(--loan,#f59e0b) 24%,transparent)}.qa.loan2 .qi{background:color-mix(in srgb,#38bdf8 24%,transparent)}.qa.sav .qi{background:color-mix(in srgb,var(--sav,#6366f1) 24%,transparent)}
+.qa.wide{flex-direction:row;align-items:center;gap:12px;width:100%;margin-bottom:10px;padding:12px 14px}.qa.wide .qi{margin:0;flex:none}.qa.wide b{display:block}.qa.wide small{display:block}
+.qa.ai{background:linear-gradient(135deg,color-mix(in srgb,#8b5cf6 28%,var(--surface)),color-mix(in srgb,#2f5bea 22%,var(--surface)));border-color:color-mix(in srgb,#8b5cf6 45%,var(--line))}.qa.ai .qi{background:linear-gradient(135deg,#8b5cf6,#2f5bea)}
+.qa:active{transform:scale(.97)}
+
+/* v6.4 — চার্ট/বারের অ্যানিমেশন */
+@keyframes dnIn{from{opacity:0;transform:rotate(-70deg) scale(.86)}to{opacity:1;transform:none}}
+@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.donut svg{animation:dnIn .75s cubic-bezier(.2,.8,.2,1) both}
+.bar i,.bar u,.lprog i,.smbar i,.smbar u{transform-origin:left center;animation:barIn .7s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.donut svg,.bar i,.bar u,.lprog i,.smbar i,.smbar u{animation:none}}

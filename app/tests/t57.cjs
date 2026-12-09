@@ -4,7 +4,7 @@ await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p
 await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u='users/'+L.session+'/';L.docs[u+'tx']={a:{type:'income',amt:20000,date:'2026-11-01',cat:'বেতন',note:'',acc:'cash',ts:1},b:{type:'expense',amt:6000,date:'2026-11-05',cat:'পরিবারের জন্য',note:'',acc:'cash',ts:2},c:{type:'expense',amt:2500,date:'2026-11-08',cat:'মেয়ের জন্য',note:'',acc:'cash',ts:3},d:{type:'expense',amt:900,date:'2026-11-09',cat:'ওষুধ',note:'',acc:'cash',ts:4}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L))});
 await p.reload();await w(3600);
 let sh=await p.locator('#sheetRoot').innerText();console.log(sh.slice(0,260).replace(/\n/g,'|'));
-T('auto month summary sheet',sh.includes('মাসের সারাংশ'));T('saving rate shown (57%)',sh.includes('সঞ্চয়ের হার')&&sh.includes('৫৮%')||sh.includes('৫৭%'));
+T('auto month summary sheet',sh.includes('মাসের সারাংশ'));T('saving rate shown (53%)',sh.includes('সঞ্চয়ের হার')&&sh.includes('৫৩%'));
 T('avg/day shown',sh.includes('দিনে গড় ব্যয়'));
 const [dl]=await Promise.all([p.waitForEvent('download',{timeout:8000}).catch(()=>null),p.click('#mscd')]);
 if(dl){const f='/tmp/claude-0/card.png';await dl.saveAs(f);T('card PNG downloaded',dl.suggestedFilename().endsWith('.png'));}else T('card PNG downloaded',false);

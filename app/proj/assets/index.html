@@ -720,6 +720,38 @@ main.pgin{animation:pgIn .28s ease-out both}
 .empty3 .eico{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-style:normal;background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 16%,transparent),color-mix(in srgb,var(--inc) 14%,transparent));margin-bottom:4px}
 .empty3 b{font:700 16px var(--sans)}.empty3 small{color:var(--mut);max-width:260px;line-height:1.5}.empty3 .btn{margin-top:8px;padding:10px 18px}
 @media(prefers-reduced-motion:reduce){main.pgin{animation:none}}
+
+/* v6.4 — ৭-বোতামের নেভ, নাইট মোডে ফোটা আইকন, নতুন ＋ শিট */
+.bnav{grid-template-columns:1fr 1fr 1fr 70px 1fr 1fr 1fr;padding:8px 4px max(8px,env(safe-area-inset-bottom));gap:0}
+.bn2{--h:#2f5bea;position:relative;gap:3px;padding:2px 0 1px;color:color-mix(in srgb,var(--ink) 78%,transparent);font:700 10.5px var(--sans);min-width:0}
+.bn2.h2{--h:#e8590c}.bn2.h3{--h:#0f9d76}.bn2.h4{--h:#8b3fe0}.bn2.h5{--h:#c98a00}.bn2.h6{--h:#d6336c}
+.bn2 .bi{display:grid;place-items:center;width:40px;height:28px;border-radius:14px;color:var(--h);transition:background .2s,transform .2s}
+.bn2 .bi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;}
+.bn2 .bem{font-size:18px;line-height:22px}
+.bn2.on{color:var(--ink)}
+.bn2.on .bi{background:color-mix(in srgb,var(--h) 26%,transparent);transform:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 55%,transparent)}
+.bn2.on .bi svg,.bn2.on .bem{transform:none}
+.bn2 span:not(.bem){line-height:1.25;white-space:nowrap}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bn2{--h:#5b9bff}:root:not([data-theme=light]) .bn2.h2{--h:#ff9a4d}:root:not([data-theme=light]) .bn2.h3{--h:#2ee6b0}:root:not([data-theme=light]) .bn2.h4{--h:#c08bff}:root:not([data-theme=light]) .bn2.h5{--h:#ffd04d}:root:not([data-theme=light]) .bn2.h6{--h:#ff7ac6}:root:not([data-theme=light]) .bn2 .bi svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--h) 55%,transparent))}}
+:root[data-theme=dark] .bn2{--h:#5b9bff}:root[data-theme=dark] .bn2.h2{--h:#ff9a4d}:root[data-theme=dark] .bn2.h3{--h:#2ee6b0}:root[data-theme=dark] .bn2.h4{--h:#c08bff}:root[data-theme=dark] .bn2.h5{--h:#ffd04d}:root[data-theme=dark] .bn2.h6{--h:#ff7ac6}:root[data-theme=dark] .bn2 .bi svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--h) 55%,transparent))}
+.qhd{text-align:left;margin:0 0 12px}.qhd h3{margin:0;font:800 20px var(--sans)}.qhd p{margin:2px 0 0;color:var(--mut);font:500 13px var(--sans)}
+.qbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.qa{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:transform .12s}
+.qa b{font:800 15px var(--sans)}.qa small{color:var(--mut);font:500 11.5px/1.3 var(--sans)}
+.qa .qi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;margin-bottom:8px;background:var(--chip)}
+.qbig .qa{padding:16px 14px;border:0;color:#fff}.qbig .qa small{color:rgba(255,255,255,.85)}.qbig .qa .qi{background:rgba(255,255,255,.22)}
+.qa.inc{background:linear-gradient(135deg,#10b981,#047857)}.qa.exp{background:linear-gradient(135deg,#fb7185,#be123c)}
+.qa.loan .qi{background:color-mix(in srgb,var(--loan,#f59e0b) 24%,transparent)}.qa.loan2 .qi{background:color-mix(in srgb,#38bdf8 24%,transparent)}.qa.sav .qi{background:color-mix(in srgb,var(--sav,#6366f1) 24%,transparent)}
+.qa.wide{flex-direction:row;align-items:center;gap:12px;width:100%;margin-bottom:10px;padding:12px 14px}.qa.wide .qi{margin:0;flex:none}.qa.wide b{display:block}.qa.wide small{display:block}
+.qa.ai{background:linear-gradient(135deg,color-mix(in srgb,#8b5cf6 28%,var(--surface)),color-mix(in srgb,#2f5bea 22%,var(--surface)));border-color:color-mix(in srgb,#8b5cf6 45%,var(--line))}.qa.ai .qi{background:linear-gradient(135deg,#8b5cf6,#2f5bea)}
+.qa:active{transform:scale(.97)}
+
+/* v6.4 — চার্ট/বারের অ্যানিমেশন */
+@keyframes dnIn{from{opacity:0;transform:rotate(-70deg) scale(.86)}to{opacity:1;transform:none}}
+@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.donut svg{animation:dnIn .75s cubic-bezier(.2,.8,.2,1) both}
+.bar i,.bar u,.lprog i,.smbar i,.smbar u{transform-origin:left center;animation:barIn .7s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.donut svg,.bar i,.bar u,.lprog i,.smbar i,.smbar u{animation:none}}
 </style>
 </head>
 <body>
@@ -7076,7 +7108,7 @@ ${xr}
     const title = ntn ? ((ntn.ic || "") + " " + (ntn.title || "\u09A8\u09CB\u099F")).trim() : fk ? fk.name : lp ? lp.name : { book: "\u09B9\u09BF\u09B8\u09BE\u09AC", funds: "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F", loans: "\u098B\u09A3/\u09A7\u09BE\u09B0", notes: "\u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", search: "\u0996\u09C1\u0981\u099C\u09C1\u09A8", smart: "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", note: "\u09A8\u09CB\u099F", budget: "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", cats: "\u0996\u09BE\u09A4\u09B8\u09AE\u09C2\u09B9", reports: "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", accounts: "\u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", custom: "\u0995\u09BE\u09B8\u09CD\u099F\u09AE\u09BE\u0987\u099C\u09C7\u09B6\u09A8 \u09B8\u09C7\u09A8\u09CD\u099F\u09BE\u09B0", settings: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", me: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", admin: "\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2" }[r.name] || (fnd ? (fnd.icon || "") + " " + fnd.name : "\u09AB\u09BE\u09A8\u09CD\u09A1");
     const back = r.name === "fm" ? r.b === "person" ? `#/fm/${r.a}/ppl` : "#/home" : r.name === "custom" ? "#/settings" : r.name === "fund" ? "#/funds" : r.name === "loan" ? "#/loans" : r.name === "note" ? "#/notes" : r.name === "admin" || r.name === "funds" || r.name === "cats" ? "#/settings" : "#/home";
     const left = r.name === "home" ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace("\xB7", "\u2022"))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="\u09AB\u09BF\u09B0\u09C7 \u09AF\u09BE\u09A8">${I.back}</a><span class="ttl">${esc(title)}</span>`;
-    const bnt = (h, ic, l, on) => `<a class="bn2${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
+    const bnt = (h, ic, l, on, c) => `<a class="bn2 ${c}${on ? " on" : ""}" href="${h}"><i class="bi">${ic}</i><span>${l}</span></a>`;
     const dm = (h, ic, l, on) => `<a class="dm${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
     const bar2 = actBar(r);
     const n = r.name;
@@ -7086,10 +7118,10 @@ ${xr}
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-\u098F\u09B0 \u0996\u09BE\u09A4\u09BE \u09A6\u09C7\u0996\u099B\u09C7\u09A8 \u2014 \u0986\u09AA\u09A8\u09BF \u09B8\u09C1\u09AA\u09BE\u09B0 \u098F\u09A1\u09AE\u09BF\u09A8</span><button data-act="back-self">\u09A8\u09BF\u099C\u09C7\u09B0 \u0996\u09BE\u09A4\u09BE\u09AF\u09BC \u09AB\u09BF\u09B0\u09C1\u09A8</button></div>` : ""}
   <main>${body}</main>
   ${bar2 ? `<div class="actbar${NAVR.has(n) ? " hasnav" : ""}">${bar2}</div>` : ""}
-  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/loans", I.loan, "\u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${bnt("#/smart", '<span class="bem">\u2728</span>', "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart")}</nav>` : ""}
+  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home", "h1")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book", "h2")}${bnt("#/accounts", I.wallet, "\u099F\u09BE\u0995\u09BE", n === "accounts", "h3")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/loans", I.loan, "\u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan", "h4")}${bnt("#/reports", I.rep, "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports", "h5")}${bnt("#/smart", '<span class="bem">\u2728</span>', "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart", "h6")}</nav>` : ""}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="\u09AE\u09C7\u09A8\u09C1"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm("#/home", I.home, "\u{1F3E0} \u09B9\u09CB\u09AE", n === "home")}${dm("#/book/all", I.book, "\u{1F4D2} \u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}${dm("#/reports", I.rep, "\u{1F4CA} \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports")}${dm("#/loans", I.loan, "\u{1F91D} \u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/accounts", I.wallet, "\u{1F4B0} \u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", n === "accounts")}${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/smart", I.rep, "\u2728 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", n === "smart")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
+  ${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
   <div class="dsep"></div>${fm.KS.map((k) => {
       const c = fm.cfg(k);
       return dm("#/fm/" + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === "fm" && r.a === k);
@@ -8070,7 +8102,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.3";
+  var VER = "6.4";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8647,16 +8679,18 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return fab();
         case "qa": {
           buzz();
-          const it = [["\u2795", "\u0986\u09AF\u09BC", "inc", () => txForm(null, "income")], ["\u2796", "\u09AC\u09CD\u09AF\u09AF\u09BC", "exp", () => txForm(null, "expense")], ["\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "loan", () => qLoan("lend")], ["\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "loan", () => qLoan("borrow")], ["\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "sav", () => xfForm()], ["\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "ai", () => {
+          const go2 = (f) => () => f();
+          const it = [["inc", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', "\u0986\u09AF\u09BC", "\u099F\u09BE\u0995\u09BE \u098F\u09B2\u09CB", () => txForm(null, "income")], ["exp", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>', "\u09AC\u09CD\u09AF\u09AF\u09BC", "\u0996\u09B0\u099A \u0995\u09B0\u09B2\u09BE\u09AE", () => txForm(null, "expense")], ["loan", "\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u0995\u09C7 \u09A6\u09BF\u09B2\u09BE\u09AE", () => qLoan("lend")], ["loan2", "\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A5\u09C7\u0995\u09C7 \u09A8\u09BF\u09B2\u09BE\u09AE", () => qLoan("borrow")], ["sav", "\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A5\u09C7\u0995\u09C7 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7", () => xfForm()], ["ai", "\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "\u09B2\u09BF\u0996\u09C7 \u09AC\u09BE \u09AC\u09B2\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09BF\u09A8", () => {
             go("#/smart");
             setTimeout(() => {
               const q = document.getElementById("sm_txt");
               q && q.focus();
             }, 350);
           }]];
-          return openSheet(`<h3>\u0995\u09C0 \u09AF\u09CB\u0997 \u0995\u09B0\u09AC\u09C7\u09A8?</h3><div class="qagrid">${it.map((x2, i) => `<button class="qa ${x2[2]}" data-i="${i}"><span>${x2[0]}</span>${x2[1]}</button>`).join("")}</div>`, (sh) => sh.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+          const t = (x2, i) => `<button class="qa ${x2[0]}" data-i="${i}"><span class="qi">${x2[1]}</span><b>${x2[2]}</b><small>${x2[3]}</small></button>`;
+          return openSheet(`<div class="qhd"><h3>\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</h3><p>\u0995\u09C0 \u09AF\u09CB\u0997 \u0995\u09B0\u09A4\u09C7 \u099A\u09BE\u09A8?</p></div><div class="qbig">${t(it[0], 0)}${t(it[1], 1)}</div><div class="qrow">${t(it[2], 2)}${t(it[3], 3)}</div>${t(it[4], 4).replace('class="qa', 'class="qa wide')}${t(it[5], 5).replace('class="qa', 'class="qa wide')}`, (sh) => sh.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
             closeSheet();
-            it[b.dataset.i][3]();
+            it[b.dataset.i][4]();
           }));
         }
         case "menu":

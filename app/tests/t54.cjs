@@ -2,7 +2,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 let pass=0,fail=0;const T=(n,ok)=>{console.log((ok?'PASS ':'FAIL ')+n);ok?pass++:fail++};const w=ms=>p.waitForTimeout(ms);
 await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1500);
 const base=p.url().split('#')[0];
-T('nav on home',await p.locator('.bnav .bn2').count()===4&&await p.locator('.bnav .bfab').count()===1);
+T('nav on home',await p.locator('.bnav .bn2').count()===6&&await p.locator('.bnav .bfab').count()===1);
 T('home tab active',await p.locator('.bn2.on').innerText().then(t=>t.includes('হোম')));
 T('home big actbar removed',await p.locator('.actbar').count()===0);
 await p.screenshot({path:'/tmp/claude-0/nav_home.png'});

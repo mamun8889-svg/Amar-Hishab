@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:800},deviceScaleFactor:2,colorScheme:'dark'});
+await p.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+await p.goto('file://'+__dirname+'/index_apk.html');await p.waitForTimeout(800);
+const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');
+await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await p.waitForTimeout(1500);
+await p.evaluate(()=>{const s=document.getElementById('sheetRoot');if(s){s.innerHTML='';s.classList.remove('open')}});
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.bn2 span:not(.bem)')].map(x=>x.textContent).join('|')+' drawer:'+[...document.querySelectorAll('.drawer a.dm')].map(x=>x.textContent.trim()).join('|')));
+await p.screenshot({path:'/tmp/claude-0/n1.png'});
+await p.click('.bfab');await p.waitForTimeout(600);await p.screenshot({path:'/tmp/claude-0/n2.png'});
+await b.close()})();
