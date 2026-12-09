@@ -784,6 +784,11 @@ main.pgin{animation:pgIn .28s ease-out both}
 .icn .dt{fill:#ffd34d;opacity:0;animation:fadeIn .3s 1s forwards}.icn .z{stroke:rgba(255,255,255,.4);stroke-dasharray:3 3}
 @keyframes lnIn{to{stroke-dashoffset:0}}@keyframes fadeIn{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.ins-ch span,.ins-ch b,.icr .a,.icn .ln,.icn .fl,.icn .dt{animation:none!important;stroke-dashoffset:0;opacity:1}.icr .a{stroke-dashoffset:var(--o)}}
+
+/* v6.9 — টেক্সট-চিপ (ফিল বোতাম) ও মিলিত ইনসাইট */
+.fillrow button.tx{width:auto;height:auto;min-height:40px;padding:8px 14px;font:700 14px/1.3 var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:999px;background:var(--chip);white-space:nowrap}
+.fillrow button.tx:active{transform:scale(.97)}
+.insb .ins-x{display:block;margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.22)}.insb .ins-x small{margin:0;font-size:12.5px;line-height:1.4;color:inherit;opacity:.95}
 </style>
 </head>
 <body>
@@ -1605,7 +1610,7 @@ main.pgin{animation:pgIn .28s ease-out both}
     if (f.type === "cats") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="cgrid" data-cats>${f.options.filter((o) => o.v !== "").map((o) => `<button type="button" class="cg${o.v === val ? " on" : ""}" data-cv="${esc(o.v)}"><span class="cic" style="background:${o.c || hue(o.v)}">${esc(o.e || [...String(o.l).trim()][0] || "\u2022")}</span><span>${esc(o.l)}</span></button>`).join("")}</div>`;
     if (f.type === "datep") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${esc(dateText(val))}</b><em>\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8</em></button>`;
     if (f.type === "photo") return `<div class="phf">${lab || "<label>\u09AC\u09BF\u09B2\u09C7\u09B0 \u099B\u09AC\u09BF</label>"}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
-    if (f.type === "fill") return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map((e) => `<button type="button" data-e="${esc(Array.isArray(e) ? e[0] : e)}">${esc(Array.isArray(e) ? e[1] : e)}</button>`).join("")}</div>`;
+    if (f.type === "fill") return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map((e) => `<button type="button"${/[\p{L}\p{N}]/u.test(String(Array.isArray(e) ? e[1] : e)) ? ' class="tx"' : ""} data-e="${esc(Array.isArray(e) ? e[0] : e)}">${esc(Array.isArray(e) ? e[1] : e)}</button>`).join("")}</div>`;
     if (f.type === "swatch") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map((c) => `<button type="button" data-c="${c}" class="${c === val ? "on" : ""}" style="background:${c}" aria-label="\u09B0\u0982"></button>`).join("")}<label class="swc" title="\u09A8\u09BF\u099C\u09C7\u09B0 \u09AA\u099B\u09A8\u09CD\u09A6\u09C7\u09B0 \u09B0\u0982">\u{1F3A8}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : "#ff5a1f"}"></label></div>`;
     if (f.type === "money" && f.big) return `<div class="amtf"><span>\u09F3</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || "\u09E6")}" value="${esc(val)}" aria-label="${esc(f.label || "")}"></div>`;
     if (f.type === "seg") return `${lab}<div class="seg" data-seg="${f.k}">${f.options.map((o) => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? "on" : ""}">${esc(o.l)}</button>`).join("")}</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
@@ -8134,7 +8139,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.8";
+  var VER = "6.9";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -9624,13 +9629,40 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     }
     return "";
   }
+  function insTopic(x2) {
+    const id = String(x2.id || ""), ti = String(x2.title || "");
+    let m;
+    if (m = ti.match(/^(.+?): এ মাসে/)) return "cat:" + m[1];
+    if (id === "catchg" || id === "topcat") return "cat:" + ti.split(" \u0996\u09BE\u09A4\u09C7")[0];
+    if (/^(bo|bw|bf)/.test(id)) return "cat:" + ti.split(" \u09AC\u09BE\u099C\u09C7\u099F")[0];
+    if (id === "fc" || ti.includes("\u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A4\u09BF")) return "pace";
+    if (id.startsWith("goal") || x2.ic === "\u{1F3AF}" && ti.includes("\u09B2\u0995\u09CD\u09B7\u09CD\u09AF")) return "goal";
+    if (id === "debt" || id === "recv") return "debt";
+    return "";
+  }
+  function mergeIns(list) {
+    const at = {}, out = [];
+    list.forEach((x2) => {
+      const k = insTopic(x2);
+      if (!k) return out.push(x2);
+      if (at[k] == null) {
+        at[k] = out.length;
+        return out.push(x2);
+      }
+      const p = out[at[k]];
+      p.extra ||= [];
+      if (p.extra.length < 2) p.extra.push({ t: x2.title, b: x2.big, cs: x2.cs || x2.sub });
+    });
+    return out;
+  }
+  var insExtra = (x2) => x2.extra && x2.extra.length ? `<span class="ins-x">${x2.extra.map((e) => `<small>\uFF0B ${esc(e.t)}${e.b ? " \u2014 " + esc(e.b) : ""}</small>`).join("")}</span>` : "";
   var insInner = () => {
     const K = '<span class="ins-k">\u{1F9E0} \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3</span>';
     if (INS.state === "few") return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09CD\u09AF\u09BE\u099F\u09BE\u09B0\u09CD\u09A8 \u09A4\u09C8\u09B0\u09BF \u09B9\u099A\u09CD\u099B\u09C7</b><small class="ins-s">\u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u09B9\u09B2\u09C7 \u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964</small></div>${insChart({ state: "few" }) || '<span class="ins-ic">\u{1F4CA}</span>'}</div>`;
     const x2 = INS.list[INS.i];
     if (!x2) return "";
     const tag = x2.d.k !== "none" ? "button" : "div";
-    return `<${tag} class="insb tone-${x2.tone}"${tag === "button" ? ` data-act="ins-open" aria-label="\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8: ${esc(x2.title)}"` : ""}><div class="ins-t">${K}<b class="ins-h">${esc(x2.title)}</b>${x2.big ? `<strong class="ins-big">${esc(x2.big)}</strong>` : ""}<small class="ins-s">${esc(x2.cs || x2.sub)}</small>${tag === "button" ? '<span class="ins-a">\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8 \u2192</span>' : ""}</div>${insChart(x2) || `<span class="ins-ic">${x2.ic}</span>`}</${tag}>`;
+    return `<${tag} class="insb tone-${x2.tone}"${tag === "button" ? ` data-act="ins-open" aria-label="\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8: ${esc(x2.title)}"` : ""}><div class="ins-t">${K}<b class="ins-h">${esc(x2.title)}</b>${x2.big ? `<strong class="ins-big">${esc(x2.big)}</strong>` : ""}<small class="ins-s">${esc(x2.cs || x2.sub)}</small>${insExtra(x2)}${tag === "button" ? '<span class="ins-a">\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8 \u2192</span>' : ""}</div>${insChart(x2) || `<span class="ins-ic">${x2.ic}</span>`}</${tag}>`;
   };
   function fitIns() {
     document.querySelectorAll(".insb .ins-h,.insb .ins-s").forEach((el2) => {
@@ -9666,7 +9698,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       }
       try {
         const h = sm.homeItems();
-        res.list = [...h.warn, ...h.mid, ...res.list, ...h.tail];
+        res.list = mergeIns([...h.warn, ...h.mid, ...res.list, ...h.tail]);
         if (res.list.length) res.state = "ok";
       } catch (e) {
         console.error(e);

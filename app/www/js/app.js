@@ -773,7 +773,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "6.8";
+const VER = "6.9";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1231,12 +1231,29 @@ function insChart(x) {
   } catch (e) { console.error(e); }
   return '';
 }
+// একই বিষয়ের একাধিক কার্ড (সাধারণ ইনসাইট + স্মার্ট সহায়ক) মিলিয়ে একটি কার্ডে
+function insTopic(x) {
+  const id = String(x.id || ''), ti = String(x.title || ''); let m;
+  if ((m = ti.match(/^(.+?): এ মাসে/))) return 'cat:' + m[1];
+  if (id === 'catchg' || id === 'topcat') return 'cat:' + ti.split(' খাতে')[0];
+  if (/^(bo|bw|bf)/.test(id)) return 'cat:' + ti.split(' বাজেট')[0];
+  if (id === 'fc' || ti.includes('মাসের গতি')) return 'pace';
+  if (id.startsWith('goal') || (x.ic === '🎯' && ti.includes('লক্ষ্য'))) return 'goal';
+  if (id === 'debt' || id === 'recv') return 'debt';
+  return '';
+}
+function mergeIns(list) {
+  const at = {}, out = [];
+  list.forEach(x => { const k = insTopic(x); if (!k) return out.push(x); if (at[k] == null) { at[k] = out.length; return out.push(x); } const p = out[at[k]]; (p.extra ||= []); if (p.extra.length < 2) p.extra.push({ t: x.title, b: x.big, cs: x.cs || x.sub }); });
+  return out;
+}
+const insExtra = x => x.extra && x.extra.length ? `<span class="ins-x">${x.extra.map(e => `<small>＋ ${esc(e.t)}${e.b ? ' — ' + esc(e.b) : ''}</small>`).join('')}</span>` : '';
 const insInner = () => {
   const K = '<span class="ins-k">🧠 স্মার্ট আর্থিক বিশ্লেষণ</span>';
   if (INS.state === 'few') return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">আপনার মাসিক প্যাটার্ন তৈরি হচ্ছে</b><small class="ins-s">আরও কিছু হিসাব যোগ হলে বিস্তারিত বিশ্লেষণ দেখা যাবে।</small></div>${insChart({ state: 'few' }) || '<span class="ins-ic">📊</span>'}</div>`;
   const x = INS.list[INS.i]; if (!x) return '';
   const tag = x.d.k !== 'none' ? 'button' : 'div';
-  return `<${tag} class="insb tone-${x.tone}"${tag === 'button' ? ` data-act="ins-open" aria-label="বিস্তারিত দেখুন: ${esc(x.title)}"` : ''}><div class="ins-t">${K}<b class="ins-h">${esc(x.title)}</b>${x.big ? `<strong class="ins-big">${esc(x.big)}</strong>` : ''}<small class="ins-s">${esc(x.cs || x.sub)}</small>${tag === 'button' ? '<span class="ins-a">বিস্তারিত দেখুন →</span>' : ''}</div>${insChart(x) || `<span class="ins-ic">${x.ic}</span>`}</${tag}>`;
+  return `<${tag} class="insb tone-${x.tone}"${tag === 'button' ? ` data-act="ins-open" aria-label="বিস্তারিত দেখুন: ${esc(x.title)}"` : ''}><div class="ins-t">${K}<b class="ins-h">${esc(x.title)}</b>${x.big ? `<strong class="ins-big">${esc(x.big)}</strong>` : ''}<small class="ins-s">${esc(x.cs || x.sub)}</small>${insExtra(x)}${tag === 'button' ? '<span class="ins-a">বিস্তারিত দেখুন →</span>' : ''}</div>${insChart(x) || `<span class="ins-ic">${x.ic}</span>`}</${tag}>`;
 };
 function fitIns() {
   document.querySelectorAll('.insb .ins-h,.insb .ins-s').forEach(el => { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize); for (let k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && f > 11; k++) { f -= 0.75; el.style.fontSize = f + 'px'; } });
@@ -1250,7 +1267,7 @@ function insCard() {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('ah_ins_seen') || '{}'); } catch (e) {}
     const res = buildInsights({ tx: DB.tx, month: S.month, today: todayStr(), debts, seen, plan: pl.insightData() });
     const top = res.list[0]; if (top && top.key && !seen[top.key]) { seen[top.key] = todayStr(); const ks = Object.keys(seen); if (ks.length > 200) ks.sort((a, b) => seen[a] < seen[b] ? -1 : 1).slice(0, ks.length - 200).forEach(k => delete seen[k]); try { localStorage.setItem('ah_ins_seen', JSON.stringify(seen)); } catch (e) {} }
-    try { const h = sm.homeItems(); res.list = [...h.warn, ...h.mid, ...res.list, ...h.tail]; if (res.list.length) res.state = 'ok'; } catch (e) { console.error(e); }
+    try { const h = sm.homeItems(); res.list = mergeIns([...h.warn, ...h.mid, ...res.list, ...h.tail]); if (res.list.length) res.state = 'ok'; } catch (e) { console.error(e); }
     return res; })());
   INS.list = r.list; INS.state = r.state; if (INS.i >= r.list.length) INS.i = 0;
   return `<section class="sec insc" aria-label="স্মার্ট ইনসাইট"><div class="insw">${insInner()}</div><div class="insd" aria-hidden="true">${insDots()}</div></section>`;
