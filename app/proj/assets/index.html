@@ -2854,7 +2854,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
     function wifiFields(k, v, t, base) {
       const typeSeg = { k: "type", type: "seg", options: [{ v: "in", l: "\u{1F7E2} \u099C\u09AE\u09BE" }, { v: "out", l: "\u{1F534} \u0996\u09B0\u099A" }] }, isIn = v.type === "in";
       const accF = { k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts2(k, base?.acc), adv: true }, dateF = { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true };
-      if (!isIn) return [typeSeg, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "cat", label: "\u0996\u09BE\u09A4 (\u0995\u09BF\u09B8\u09C7 \u0996\u09B0\u099A)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, "out", v.cat)] }, dateF, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }, photoField2(P2(k) + "att", t?.id, t?.att), accF];
+      if (!isIn) return [typeSeg, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "cat", label: "\u0996\u09BE\u09A4 (\u0995\u09BF\u09B8\u09C7 \u0996\u09B0\u099A)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, "out", v.cat)] }, dateF, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }, { ...photoField2(P2(k) + "att", t?.id, t?.att), adv: true }, accF];
       const act = FM[k].ppl.filter((x2) => x2.active !== false || x2.id === v.who).sort((a, b) => a.name.localeCompare(b.name, "bn")), p = v.who ? person(k, v.who) : null, cm = todayStr2().slice(0, 7), m = v.for || (v.date || todayStr2()).slice(0, 7);
       let marks = {}, chips = [], note = "", fills = [];
       if (!act.length) note = `<div class="mst empty"><b>\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B8\u09A6\u09B8\u09CD\u09AF \u09A8\u09C7\u0987</b><small>\u0986\u0997\u09C7 \u201C\u09B8\u09A6\u09B8\u09CD\u09AF\u201D \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u09B8\u09A6\u09B8\u09CD\u09AF\u09A6\u09C7\u09B0 \u09A8\u09BE\u09AE \u0993 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8, \u09A4\u09BE\u09B0\u09AA\u09B0 \u098F\u0996\u09BE\u09A8\u09C7 \u09A8\u09BE\u09AE \u09AC\u09C7\u099B\u09C7 \u099C\u09AE\u09BE \u09A6\u09BF\u09A8\u0964</small></div>`;
@@ -2885,7 +2885,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
         ...!p ? [{ k: "cat", label: "\u0996\u09BE\u09A4 (\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, "in", v.cat)] }] : [],
         dateF,
         { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" },
-        photoField2(P2(k) + "att", t?.id, t?.att),
+        { ...photoField2(P2(k) + "att", t?.id, t?.att), adv: true },
         accF
       ];
     }
@@ -2903,7 +2903,7 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
           { k: "cat", label: v.type === "in" ? "\u0996\u09BE\u09A4 (\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7)" : "\u0996\u09BE\u09A4 (\u0995\u09BF\u09B8\u09C7 \u0996\u09B0\u099A)", type: "cats", options: [{ v: "", l: "\u2014" }, ...catOpts2(k, v.type, v.cat)] },
           { k: "who", label: KINDS[k].per.split("/")[0] + " (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "select", options: [{ v: "", l: "\u2014" }, ...FM[k].ppl.filter((p) => p.active !== false || p.id === v.who).map((p) => ({ v: p.id, l: p.name }))], adv: true },
           ...v.type === "in" ? [{ k: "for", label: "\u09AF\u09C7 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF (\u09AE\u09BE\u09B8\u09BF\u0995 \u09B9\u09BF\u09B8\u09BE\u09AC\u09C7)", type: "select", options: monOpts(), adv: true }] : [],
-          photoField2(P2(k) + "att", t?.id, t?.att),
+          { ...photoField2(P2(k) + "att", t?.id, t?.att), adv: true },
           { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text", adv: true },
           { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true, adv: true },
           { k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts2(k, base?.acc), adv: true }
@@ -7340,7 +7340,29 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     try {
       if (!window.Android || !window.Android.widgetSet || !S.loaded.tx || S.target !== S.me.uid) return;
       const sg = bal < 0 ? "\u2212" : "", ins = INS.list && INS.list[0] ? (INS.list[0].ic || "") + " " + INS.list[0].title : "", pc = s.income > 0 ? Math.min(100, Math.round(s.expense / s.income * 100)) : s.expense > 0 ? 100 : 0;
-      const a = ["\u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC", sg + tk(Math.abs(bal)), "\u2197 " + tk(s.income), "\u2198 " + tk(s.expense), monthLabel(m), ins, String(pc)], k = a.join("|");
+      const td = todayStr(), cur = m === td.slice(0, 7), dd = cur ? +td.slice(8, 10) : new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), tdx = cur ? DB.tx.filter((x2) => x2.type === "expense" && x2.date === td).reduce((q, x2) => q + (+x2.amt || 0), 0) : 0;
+      let F = null, pw = 0, dn = 0;
+      try {
+        F = sm.forecast();
+      } catch (e) {
+      }
+      try {
+        DB.people.forEach((q) => {
+          const n = pStats(q).net;
+          if (n > 0) pw += n;
+          else dn -= n;
+        });
+      } catch (e) {
+      }
+      const avg = Math.round(s.expense / Math.max(1, dd)), L = [];
+      if (ins) L.push(ins);
+      L.push(cur ? "\u{1F4C5} \u0986\u099C " + tk(tdx) + " \u0996\u09B0\u099A \xB7 \u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC " + tk(avg) : "\u{1F4C5} \u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC " + tk(avg));
+      const l3 = [];
+      if (F && cur) l3.push("\u{1F52E} \u09E9\u09E6 \u09A6\u09BF\u09A8\u09C7 \u2248 " + tk(Math.round(F.end)));
+      if (pw) l3.push("\u{1F7E2} \u09AA\u09BE\u09AC " + tk(pw));
+      if (dn) l3.push("\u{1F534} \u09A6\u09C7\u09AC " + tk(dn));
+      if (l3.length) L.push(l3.join(" \xB7 "));
+      const a = ["\u2726 \u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC", sg + tk(Math.abs(bal)), "\u2197 \u0986\u09AF\u09BC " + tk(s.income), "\u2198 \u09AC\u09CD\u09AF\u09AF\u09BC " + tk(s.expense), monthLabel(m), L.slice(0, 3).join("\n"), String(pc)], k = a.join("|");
       if (k === WD) return;
       WD = k;
       window.Android.widgetSet(...a);
@@ -7958,7 +7980,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.1";
+  var VER = "6.2";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>

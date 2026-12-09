@@ -371,7 +371,9 @@ function fundMenu(id) {
 // হোম-স্ক্রিন উইজেটের জন্য সারাংশ (শুধু নিজের খাতা, শুধু ফোনের অ্যাপে)
 let WD = '';
 function pushWidget(m, bal, s) {
-  try { if (!window.Android || !window.Android.widgetSet || !S.loaded.tx || S.target !== S.me.uid) return; const sg = bal < 0 ? '−' : '', ins = (INS.list && INS.list[0]) ? ((INS.list[0].ic || '') + ' ' + INS.list[0].title) : '', pc = s.income > 0 ? Math.min(100, Math.round(s.expense / s.income * 100)) : (s.expense > 0 ? 100 : 0); const a = ['আমার হিসাব', sg + tk(Math.abs(bal)), '↗ ' + tk(s.income), '↘ ' + tk(s.expense), monthLabel(m), ins, String(pc)], k = a.join('|'); if (k === WD) return; WD = k; window.Android.widgetSet(...a); } catch (e) {}
+  try { if (!window.Android || !window.Android.widgetSet || !S.loaded.tx || S.target !== S.me.uid) return; const sg = bal < 0 ? '−' : '', ins = (INS.list && INS.list[0]) ? ((INS.list[0].ic || '') + ' ' + INS.list[0].title) : '', pc = s.income > 0 ? Math.min(100, Math.round(s.expense / s.income * 100)) : (s.expense > 0 ? 100 : 0); const td = todayStr(), cur = m === td.slice(0, 7), dd = cur ? +td.slice(8, 10) : new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), tdx = cur ? DB.tx.filter(x => x.type === 'expense' && x.date === td).reduce((q, x) => q + (+x.amt || 0), 0) : 0; let F = null, pw = 0, dn = 0; try { F = sm.forecast(); } catch (e) {} try { DB.people.forEach(q => { const n = pStats(q).net; if (n > 0) pw += n; else dn -= n; }); } catch (e) {}
+    const avg = Math.round(s.expense / Math.max(1, dd)), L = []; if (ins) L.push(ins); L.push(cur ? '📅 আজ ' + tk(tdx) + ' খরচ · দিনে গড় ' + tk(avg) : '📅 দিনে গড় ' + tk(avg)); const l3 = []; if (F && cur) l3.push('🔮 ৩০ দিনে ≈ ' + tk(Math.round(F.end))); if (pw) l3.push('🟢 পাব ' + tk(pw)); if (dn) l3.push('🔴 দেব ' + tk(dn)); if (l3.length) L.push(l3.join(' · '));
+    const a = ['✦ আমার হিসাব', sg + tk(Math.abs(bal)), '↗ আয় ' + tk(s.income), '↘ ব্যয় ' + tk(s.expense), monthLabel(m), L.slice(0, 3).join('\n'), String(pc)], k = a.join('|'); if (k === WD) return; WD = k; window.Android.widgetSet(...a); } catch (e) {}
 }
 function viewHome() {
   const m = S.month, s = sums(m), mm = P.balMode !== 'cum', bal = mm ? monthNet(m) : totalBal(); const all = allItems(); const td = todayStr();
@@ -755,7 +757,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "6.1";
+const VER = "6.2";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');

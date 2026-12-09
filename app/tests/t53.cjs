@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:900}});await c.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true;window.Android={widgetSet:(...a)=>{window.__w=a}}});const p=await c.newPage();await p.clock.install({time:new Date('2026-11-20T10:00:00')});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let pass=0,fail=0;const T=(n,ok)=>{console.log((ok?'PASS ':'FAIL ')+n);ok?pass++:fail++};const w=ms=>p.waitForTimeout(ms);
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1500);
+const base=p.url().split('#')[0];
+await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u='users/'+L.session+'/';const d=(n)=>'2026-11-'+String(n).padStart(2,'0');L.docs[u+'tx']={a:{type:'income',amt:20000,date:d(1),cat:'বেতন',note:'',acc:'cash',ts:1},b:{type:'expense',amt:3000,date:d(5),cat:'বাজার',note:'',acc:'cash',ts:2},c:{type:'expense',amt:500,date:d(20),cat:'বাজার',note:'',acc:'cash',ts:3}};L.docs[u+'people']={p1:{name:'করিম',phone:''}};L.docs[u+'ln']={l1:{pid:'p1',kind:'lend',amt:1500,date:d(10),note:'',acc:'cash',ts:4}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L))});
+await p.reload();await w(1800);
+const a=await p.evaluate(()=>window.__w);console.log(JSON.stringify(a));
+T('7 args',Array.isArray(a)&&a.length===7);
+T('income chip text',a&&a[2].startsWith('↗ আয় ')&&a[2].includes('২০,০০০'));T('expense chip text',a&&a[3].startsWith('↘ ব্যয় ')&&a[3].includes('৩,৫০০'));
+T('lines: today expense + avg',a&&a[5].includes('আজ ৳৫০০')&&a[5].includes('দিনে গড় ৳১৭৫'));
+T('lines: receivable',a&&a[5].includes('পাব ৳১,৫০০'));
+T('max 3 lines',a&&a[5].split('\n').length<=3);
+// photo inside adv for wifi
+await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u='users/'+L.session+'/fm_wifi_';L.docs[u+'ppl']={m1:{name:'করিম',monthly:100,createdAt:Date.now()-9e9,active:true}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L))});
+await p.reload();await w(1200);await p.goto(base+'#/fm/wifi');await w(800);await p.click('[data-act=fm-new]');await w(700);
+const vis=await p.evaluate(()=>[...document.querySelectorAll('#sheetRoot .fld,#sheetRoot label,#sheetRoot .photo,#sheetRoot [class*=photo]')].filter(e=>e.offsetParent&&/ছবি/.test(e.innerText||'')).length);
+T('photo hidden until আরও তথ্য opened',vis===0);
+await p.click('#sheetRoot .adv-t, #sheetRoot [data-adv], #sheetRoot summary, #sheetRoot button:has-text("আরও তথ্য")').catch(()=>{});await w(400);
+const vis2=await p.evaluate(()=>[...document.querySelectorAll('#sheetRoot *')].filter(e=>e.offsetParent&&/ছবি তুলুন/.test(e.innerText||'')&&e.children.length<3).length);
+T('photo visible after opening আরও তথ্য',vis2>0);
+T('single আরও তথ্য header',(await p.locator('#sheetRoot').innerText()).split('আরও তথ্য').length-1===1);
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

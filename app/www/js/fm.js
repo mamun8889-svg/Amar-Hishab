@@ -248,7 +248,7 @@ export function install(c) {
   function wifiFields(k, v, t, base) {
     const typeSeg = { k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, isIn = v.type === 'in';
     const accF = { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(k, base?.acc), adv: true }, dateF = { k: 'date', label: 'তারিখ', type: 'datep', req: true };
-    if (!isIn) return [typeSeg, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'cat', label: 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, 'out', v.cat)] }, dateF, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, photoField(P(k) + 'att', t?.id, t?.att), accF];
+    if (!isIn) return [typeSeg, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'cat', label: 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, 'out', v.cat)] }, dateF, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, { ...photoField(P(k) + 'att', t?.id, t?.att), adv: true }, accF];
     const act = FM[k].ppl.filter(x => x.active !== false || x.id === v.who).sort((a, b) => a.name.localeCompare(b.name, 'bn')), p = v.who ? person(k, v.who) : null, cm = todayStr().slice(0, 7), m = v.for || (v.date || todayStr()).slice(0, 7);
     let marks = {}, chips = [], note = '', fills = [];
     if (!act.length) note = `<div class="mst empty"><b>এখনও কোনো সদস্য নেই</b><small>আগে “সদস্য” তালিকায় সদস্যদের নাম ও মাসিক পরিমাণ যোগ করুন, তারপর এখানে নাম বেছে জমা দিন।</small></div>`;
@@ -269,7 +269,7 @@ export function install(c) {
       ...(p ? [{ k: 'for', label: 'কোন মাসের জমা', type: 'mgrid', val: m, marks }] : []), { type: 'note', html: note },
       { k: 'amt', label: 'কত টাকা দিল', type: 'money', big: true, req: true, ph: '০' }, ...(fills.length ? [{ type: 'fill', target: 'amt', options: fills }] : []),
       ...(!p ? [{ k: 'cat', label: 'খাত (কোথা থেকে)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, 'in', v.cat)] }] : []),
-      dateF, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, photoField(P(k) + 'att', t?.id, t?.att), accF];
+      dateF, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, { ...photoField(P(k) + 'att', t?.id, t?.att), adv: true }, accF];
   }
   function txForm(k, t, type, pre) {
     const base = t || pre, ty0 = base ? base.type : type || 'in'; let warned = '';
@@ -279,7 +279,7 @@ export function install(c) {
         { k: 'cat', label: v.type === 'in' ? 'খাত (কোথা থেকে)' : 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, v.type, v.cat)] },
         { k: 'who', label: KINDS[k].per.split('/')[0] + ' (ঐচ্ছিক)', type: 'select', options: [{ v: '', l: '—' }, ...FM[k].ppl.filter(p => p.active !== false || p.id === v.who).map(p => ({ v: p.id, l: p.name }))], adv: true },
         ...(v.type === 'in' ? [{ k: 'for', label: 'যে মাসের জন্য (মাসিক হিসাবে)', type: 'select', options: monOpts(), adv: true }] : []),
-        photoField(P(k) + 'att', t?.id, t?.att),
+        { ...photoField(P(k) + 'att', t?.id, t?.att), adv: true },
         { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text', adv: true }, { k: 'date', label: 'তারিখ', type: 'datep', req: true, adv: true }, { k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(k, base?.acc), adv: true }],
       onSave: async o => { const dp = FM[k].tx.find(x => x.id !== t?.id && x.type === o.type && x.date === o.date && +x.amt === +o.amt), dk = [o.date, +o.amt, o.type].join('|'); if (dp && warned !== dk) { warned = dk; const w = dp.who && person(k, dp.who); throw new Error(`⚠ একই তারিখে একই টাকার (${tk(+o.amt)}) ${o.type === 'in' ? 'জমা' : 'খরচ'} আগেই আছে${w ? ': “' + w.name + '”' : dp.cat ? ': ' + dp.cat : ''}। ডুপ্লিকেট না হলে আবার “সংরক্ষণ করুন” চাপুন।`); } const tid = t ? t.id : newId(), at = await attSave(P(k) + 'att', tid, o.photo, t?.att); const rec = { type: o.type, amt: o.amt, date: o.date, cat: o.cat || (k === 'wifi' && o.type === 'in' && cfg(k).cats.some(x => x.type === 'in' && x.name === 'মাসিক বিল জমা') ? 'মাসিক বিল জমা' : ''), who: o.type === 'in' ? (o.who || '') : '', for: o.type === 'in' ? (o.for || (o.who ? o.date.slice(0, 7) : '')) : '', note: o.note, acc: accId(k, o.acc), ts: t?.ts || Date.now() }; if (at) rec.att = 1; const wp = k === 'wifi' && o.type === 'in' && o.who ? person(k, o.who) : null, mm = rec.for || o.date.slice(0, 7), left = wp && +wp.monthly > 0 ? Math.max(0, +wp.monthly - bPaid(k, wp.id, mm) + (t && t.who === wp.id && bAcc(t) && (t.for || t.date.slice(0, 7)) === mm ? (+t.amt || 0) : 0) - (bAcc(rec) ? +o.amt : 0)) : 0; await D.set(P(k) + 'tx', tid, rec); S.month = o.date.slice(0, 7); if (wp && +wp.monthly > 0) { toast(`${wp.name}: ${left > 0 ? 'বকেয়া থাকল ' + tk(left) : monthLabel(mm) + ' — পুরো পরিশোধ ✓'}`, 3800); } else toast(t ? 'বদলানো হয়েছে' : 'যোগ হয়েছে'); },
       onDelete: t ? async () => { await D.del(P(k) + 'tx', t.id); if (t.att) { try { await D.del(P(k) + 'att', t.id); } catch (e) {} } toast('মুছে ফেলা হয়েছে'); } : null });
