@@ -691,6 +691,35 @@ h4.msh.tc-risk,h4.msh.tc-warn,h4.msh.tc-pos{color:var(--tc)}
 .mdue{margin-top:10px}.mdue small{display:block;color:var(--mut);font-size:12px;margin-bottom:5px}.mdue div{display:flex;flex-wrap:wrap;gap:6px}
 .mdue button{padding:6px 11px;border:1px solid color-mix(in srgb,var(--exp) 40%,transparent);border-radius:99px;background:color-mix(in srgb,var(--exp) 10%,transparent);color:var(--exp);font:700 12.5px var(--sans);cursor:pointer}
 .mnote{display:block;margin-top:8px;color:var(--mut);font-size:11.5px}
+
+/* v6.3 — নিচের নেভিগেশন বার ও ভাসমান ＋ */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:7;max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:end;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px -18px rgba(15,23,42,.45)}
+.bn2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 2px;color:var(--mut);text-decoration:none;font:600 11px var(--sans);transition:color .15s}
+.bn2 svg{width:22px;height:22px}.bn2 .bem{font-size:19px;line-height:22px}
+.bn2.on{color:var(--pri)}.bn2.on svg,.bn2.on .bem{transform:translateY(-1px) scale(1.08)}
+.bfab{justify-self:center;width:56px;height:56px;margin-top:-26px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--onpri);background:linear-gradient(135deg,var(--pri),var(--acc2));box-shadow:0 10px 22px -8px var(--pri),0 0 0 5px var(--bg);cursor:pointer;transition:transform .15s}
+.bfab:active{transform:scale(.92) rotate(90deg)}
+@media(min-width:700px){.bnav{left:50%;transform:translateX(-50%);width:560px}}
+.actbar.hasnav{bottom:70px;background:none;padding-bottom:6px}
+body.kb .bnav{display:none}body.kb .actbar.hasnav{bottom:0}
+main{padding-bottom:150px}
+.qagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 10px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:700 13px var(--sans);cursor:pointer}
+.qa span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:var(--chip)}
+.qa.inc span{background:color-mix(in srgb,var(--inc) 18%,transparent)}.qa.exp span{background:color-mix(in srgb,var(--exp) 18%,transparent)}.qa.loan span{background:color-mix(in srgb,var(--loan) 20%,transparent)}.qa.sav span{background:color-mix(in srgb,var(--sav) 20%,transparent)}.qa.ai span{background:linear-gradient(135deg,#8b5cf6,#2f5bea);}
+.qa:active{transform:scale(.96)}
+.bn2 span{line-height:1.4;padding-bottom:1px}.bnav{padding-top:8px}
+
+/* v6.3 — অ্যানিমেশন ও ফাঁকা পেজ */
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main.pgin{animation:pgIn .28s ease-out both}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.sheet{animation:none}
+.qa,.bn2,.bfab,.ab,.chips button{transition:transform .12s,background .15s}
+.empty3{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;text-align:center}
+.empty3 .eico{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-style:normal;background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 16%,transparent),color-mix(in srgb,var(--inc) 14%,transparent));margin-bottom:4px}
+.empty3 b{font:700 16px var(--sans)}.empty3 small{color:var(--mut);max-width:260px;line-height:1.5}.empty3 .btn{margin-top:8px;padding:10px 18px}
+@media(prefers-reduced-motion:reduce){main.pgin{animation:none}}
 </style>
 </head>
 <body>
@@ -6413,9 +6442,9 @@ ${xr}
   }
 
   // www/js/prefs.js
-  var DASH = [["chart", "\u0996\u09BE\u09A4 \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0 \u099A\u09BE\u09B0\u09CD\u099F"], ["loan", "\u098B\u09A3 \u0993 \u09A7\u09BE\u09B0\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6"], ["funds", "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F"]];
+  var DASH = [["chart", "\u0996\u09BE\u09A4 \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0 \u099A\u09BE\u09B0\u09CD\u099F"], ["due", "\u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u0993 \u09AA\u09BE\u0993\u09A8\u09BE\u09B0 \u09B8\u09A4\u09B0\u09CD\u0995\u09A4\u09BE"], ["notes", "\u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F"], ["recent", "\u09B8\u09BE\u09AE\u09CD\u09AA\u09CD\u09B0\u09A4\u09BF\u0995 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8"], ["loan", "\u098B\u09A3 \u0993 \u09A7\u09BE\u09B0\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6"], ["funds", "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F"]];
   var ACCENTS = ["#ff5a1f", "#e5484d", "#d6336c", "#8e44ad", "#2f6fd6", "#0fa3b1", "#1d9d73", "#f0b400", "#a0522d", "#141210"];
-  var DEF = { name: "\u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC", uname: "", logo: "", accent: "", cInc: "", cExp: "", cLoan: "", cSav: "", fs: 1, balMode: "month", debtF: [], hidF: [], mend: true, card: "soft", bg: "warm", dash: DASH.map(([id]) => ({ id, on: true })) };
+  var DEF = { name: "\u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC", uname: "", logo: "", accent: "", cInc: "", cExp: "", cLoan: "", cSav: "", fs: 1, balMode: "month", debtF: [], hidF: [], mend: true, card: "soft", bg: "warm", insOn: true, dash: DASH.map(([id]) => ({ id, on: true })) };
   var P = { ...DEF };
   var KEY2 = "ah_prefs";
   function normalize(o) {
@@ -6428,8 +6457,18 @@ ${xr}
         d.push({ id: x2.id, on: x2.on !== false });
       }
     });
-    DASH.forEach(([id]) => {
-      if (!seen.has(id)) d.push({ id, on: true });
+    DASH.forEach(([id], k) => {
+      if (seen.has(id)) return;
+      let at = 0;
+      for (let q = k - 1; q >= 0; q--) {
+        const f = d.findIndex((y) => y.id === DASH[q][0]);
+        if (f >= 0) {
+          at = f + 1;
+          break;
+        }
+      }
+      d.splice(at, 0, { id, on: true });
+      seen.add(id);
     });
     r.debtF = Array.isArray(r.debtF) ? r.debtF.map(String) : [];
     r.hidF = Array.isArray(r.hidF) ? r.hidF.map(String) : [];
@@ -6437,6 +6476,7 @@ ${xr}
     r.fs = +r.fs || 1;
     r.balMode = r.balMode === "cum" ? "cum" : "month";
     r.mend = r.mend !== false;
+    r.insOn = r.insOn !== false;
     return r;
   }
   function setPrefs(o) {
@@ -6929,6 +6969,34 @@ ${xr}
     scrollTo(0, sy);
     nt.afterRender();
     fitIns();
+    afterAnim(r);
+  }
+  var LR = "";
+  var CU = "";
+  function afterAnim(r) {
+    try {
+      const k = r.name + "/" + (r.a || ""), mn = document.querySelector("main");
+      if (mn && LR !== k) {
+        LR = k;
+        mn.classList.add("pgin");
+      }
+      if (r.name !== "home" || !S.loaded.tx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ck = S.month + "|" + S.me.uid;
+      if (CU === ck) return;
+      CU = ck;
+      document.querySelectorAll(".ov3 b").forEach((el2) => {
+        const t0 = el2.textContent, neg = /[−-]/.test(t0), n = parseFloat(t0.replace(/[০-৯]/g, (d) => "\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(d)).replace(/[^0-9.]/g, ""));
+        if (!isFinite(n) || n === 0) return;
+        const st = performance.now();
+        const f = (now) => {
+          const q = Math.min(1, (now - st) / 650), v = Math.round(n * (1 - Math.pow(1 - q, 3)));
+          el2.textContent = q < 1 ? tk(neg ? -v : v) : t0;
+          if (q < 1) requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      });
+    } catch (e) {
+    }
   }
   var I = {
     menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -6954,7 +7022,7 @@ ${xr}
   };
   var abtn = (cls, ic, l, k) => `<button class="ab ${cls}" data-act="quick" data-k="${k}">${ic}<span>${l}</span></button>`;
   function actBar(r) {
-    if (r.name === "home" || r.name === "book") return abtn("in inc", I.plus, "\u0986\u09AF\u09BC \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8", "tx-income") + abtn("out exp", I.minus, "\u09AC\u09CD\u09AF\u09AF\u09BC \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8", "tx-expense");
+    if (r.name === "home" || r.name === "book") return "";
     if (r.name === "loans") return abtn("out", I.plus, "\u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", "ln-person");
     if (r.name === "notes") return `<button class="ab in" data-act="nt-new">${I.plus}<span>\u09A8\u09A4\u09C1\u09A8 \u09A8\u09CB\u099F</span></button>`;
     if (r.name === "cats") return abtn("in", I.plus, "\u0986\u09AF\u09BC\u09C7\u09B0 \u0996\u09BE\u09A4", "cat-income") + abtn("out", I.plus, "\u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u0996\u09BE\u09A4", "cat-expense");
@@ -6984,6 +7052,20 @@ ${xr}
     }
     return "";
   }
+  var buzz = (ms = 12) => {
+    try {
+      if (P.haptic !== "off" && navigator.vibrate) navigator.vibrate(ms);
+    } catch (e) {
+    }
+  };
+  var qLoan = (kind) => {
+    if (!DB.people.length) {
+      toast("\u0986\u0997\u09C7 \u098F\u0995\u099C\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8");
+      return personForm();
+    }
+    menuSheet(kind === "lend" ? "\u0995\u09BE\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09C7\u09A8?" : "\u0995\u09BE\u09B0 \u0995\u09BE\u099B \u09A5\u09C7\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09C7\u09A8?", [...DB.people.map((p) => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: "\uFF0B \u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", f: () => personForm() }]);
+  };
+  var NAVR = /* @__PURE__ */ new Set(["home", "book", "loans", "loan", "smart", "reports", "accounts", "budget", "notes", "cats", "search"]);
   function shell(r, body) {
     const viewing = S.target !== S.me.uid;
     const tn = viewing ? (DB.users.find((u) => u.id === S.target) || {}).name || "\u0985\u09A8\u09CD\u09AF \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u0995\u09BE\u09B0\u09C0" : "";
@@ -6994,14 +7076,17 @@ ${xr}
     const title = ntn ? ((ntn.ic || "") + " " + (ntn.title || "\u09A8\u09CB\u099F")).trim() : fk ? fk.name : lp ? lp.name : { book: "\u09B9\u09BF\u09B8\u09BE\u09AC", funds: "\u09AB\u09BE\u09A8\u09CD\u09A1 \u0993 \u09AE\u09CD\u09AF\u09BE\u09A8\u09C7\u099C\u09AE\u09C7\u09A8\u09CD\u099F", loans: "\u098B\u09A3/\u09A7\u09BE\u09B0", notes: "\u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", search: "\u0996\u09C1\u0981\u099C\u09C1\u09A8", smart: "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", note: "\u09A8\u09CB\u099F", budget: "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", cats: "\u0996\u09BE\u09A4\u09B8\u09AE\u09C2\u09B9", reports: "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", accounts: "\u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", custom: "\u0995\u09BE\u09B8\u09CD\u099F\u09AE\u09BE\u0987\u099C\u09C7\u09B6\u09A8 \u09B8\u09C7\u09A8\u09CD\u099F\u09BE\u09B0", settings: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", me: "\u09B8\u09C7\u099F\u09BF\u0982\u09B8", admin: "\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2" }[r.name] || (fnd ? (fnd.icon || "") + " " + fnd.name : "\u09AB\u09BE\u09A8\u09CD\u09A1");
     const back = r.name === "fm" ? r.b === "person" ? `#/fm/${r.a}/ppl` : "#/home" : r.name === "custom" ? "#/settings" : r.name === "fund" ? "#/funds" : r.name === "loan" ? "#/loans" : r.name === "note" ? "#/notes" : r.name === "admin" || r.name === "funds" || r.name === "cats" ? "#/settings" : "#/home";
     const left = r.name === "home" ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace("\xB7", "\u2022"))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="\u09AB\u09BF\u09B0\u09C7 \u09AF\u09BE\u09A8">${I.back}</a><span class="ttl">${esc(title)}</span>`;
+    const bnt = (h, ic, l, on) => `<a class="bn2${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
     const dm = (h, ic, l, on) => `<a class="dm${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
     const bar2 = actBar(r);
     const n = r.name;
     const dk = isDark(), thb = r.name === "home" ? `<button class="hb thm" data-act="theme-toggle" aria-label="${dk ? "\u09A6\u09BF\u09A8\u09C7\u09B0 \u09AE\u09CB\u09A1" : "\u09B0\u09BE\u09A4\u09C7\u09B0 \u09AE\u09CB\u09A1"}" title="${dk ? "\u09A6\u09BF\u09A8\u09C7\u09B0 \u09AE\u09CB\u09A1" : "\u09B0\u09BE\u09A4\u09C7\u09B0 \u09AE\u09CB\u09A1"}">${dk ? I.sun : I.moon}</button>` : "";
-    return `<header class="top">${left}${thb}<button class="hb" data-act="menu" aria-label="\u09AE\u09C7\u09A8\u09C1">${I.menu}</button></header>
+    const sbt = NAVR.has(r.name) && r.name !== "search" ? `<a class="hb" href="#/search" aria-label="\u0996\u09C1\u0981\u099C\u09C1\u09A8"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>` : "";
+    return `<header class="top">${left}${thb}${sbt}<button class="hb" data-act="menu" aria-label="\u09AE\u09C7\u09A8\u09C1">${I.menu}</button></header>
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-\u098F\u09B0 \u0996\u09BE\u09A4\u09BE \u09A6\u09C7\u0996\u099B\u09C7\u09A8 \u2014 \u0986\u09AA\u09A8\u09BF \u09B8\u09C1\u09AA\u09BE\u09B0 \u098F\u09A1\u09AE\u09BF\u09A8</span><button data-act="back-self">\u09A8\u09BF\u099C\u09C7\u09B0 \u0996\u09BE\u09A4\u09BE\u09AF\u09BC \u09AB\u09BF\u09B0\u09C1\u09A8</button></div>` : ""}
   <main>${body}</main>
-  ${bar2 ? `<div class="actbar">${bar2}</div>` : ""}
+  ${bar2 ? `<div class="actbar${NAVR.has(n) ? " hasnav" : ""}">${bar2}</div>` : ""}
+  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/loans", I.loan, "\u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${bnt("#/smart", '<span class="bem">\u2728</span>', "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart")}</nav>` : ""}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="\u09AE\u09C7\u09A8\u09C1"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
   ${dm("#/home", I.home, "\u{1F3E0} \u09B9\u09CB\u09AE", n === "home")}${dm("#/book/all", I.book, "\u{1F4D2} \u09B9\u09BF\u09B8\u09BE\u09AC", n === "book")}${dm("#/reports", I.rep, "\u{1F4CA} \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports")}${dm("#/loans", I.loan, "\u{1F91D} \u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/accounts", I.wallet, "\u{1F4B0} \u099F\u09BE\u0995\u09BE/\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", n === "accounts")}${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/smart", I.rep, "\u2728 \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u09B8\u09B9\u09BE\u09AF\u09BC\u0995", n === "smart")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
@@ -7079,7 +7164,10 @@ ${xr}
     return L;
   }
   var itemRow = (it) => `<button class="row" data-act="${it.k === "tx" ? "edit-tx" : it.k === "ln" ? "ln-edit" : it.k === "ft" ? "ft-edit" : "xf-edit"}" data-id="${esc(it.id)}" data-lp="1">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === "tx" && it.att ? attIc(attPersonal(), it.id, it) : ""}</b><small>${it.sub.map(esc).join(" \xB7 ")}</small></span><span class="amt ${it.cls}">${it.sign > 0 ? "+" : it.sign < 0 ? "\u2212" : ""}${tk(it.amt)}</span></button>`;
-  var emptyBox = (t) => `<div class="empty3"><b>${t}</b>${t === "\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987" ? "<small>\u0986\u09AA\u09A8\u09BE\u09B0 \u09AA\u09CD\u09B0\u09A5\u09AE \u0986\u09AF\u09BC \u09AC\u09BE \u09AC\u09CD\u09AF\u09AF\u09BC \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8\u0964</small>" : ""}</div>`;
+  var emptyBox = (t) => {
+    const first = t === "\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987";
+    return `<div class="empty3"><i class="eico">${first ? "\u{1FA99}" : "\u{1F50E}"}</i><b>${t}</b>${first ? '<small>\u0986\u09AA\u09A8\u09BE\u09B0 \u09AA\u09CD\u09B0\u09A5\u09AE \u0986\u09AF\u09BC \u09AC\u09BE \u09AC\u09CD\u09AF\u09AF\u09BC \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8 \u2014 \u09AE\u09BE\u09A4\u09CD\u09B0 \u0995\u09AF\u09BC\u09C7\u0995 \u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1\u0964</small><button class="btn pri" data-act="qa">\uFF0B \u09AA\u09CD\u09B0\u09A5\u09AE \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8</button>' : "<small>\u0985\u09A8\u09CD\u09AF \u09B6\u09AC\u09CD\u09A6 \u09AC\u09BE \u09AB\u09BF\u09B2\u09CD\u099F\u09BE\u09B0 \u09A6\u09BF\u09AF\u09BC\u09C7 \u0986\u09AC\u09BE\u09B0 \u099A\u09C7\u09B7\u09CD\u099F\u09BE \u0995\u09B0\u09C1\u09A8\u0964</small>"}</div>`;
+  };
   var totalBal = () => closing("9999-12");
   var monthNet = (m) => {
     const s = sums(m);
@@ -7387,16 +7475,17 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         return `<section class="sec recsec"><button class="recbtn" data-act="rec" aria-expanded="${o}"><span>\u{1F9FE} \u09B8\u09BE\u09AE\u09CD\u09AA\u09CD\u09B0\u09A4\u09BF\u0995 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8</span><i class="${o ? "up" : ""}">\u203A</i></button>${o ? l.length ? `<div class="rows">${l.map(itemRow).join("")}</div><a href="#/book/all" class="lnk">\u09B8\u09AC \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A6\u09C7\u0996\u09C1\u09A8 \u2192</a>` : `<div class="empty3"><b>\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987</b><small>\u0986\u09AA\u09A8\u09BE\u09B0 \u09AA\u09CD\u09B0\u09A5\u09AE \u0986\u09AF\u09BC \u09AC\u09BE \u09AC\u09CD\u09AF\u09AF\u09BC \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8\u0964</small></div>` : ""}</section>`;
       },
       chart: () => secChart(m),
+      due: () => pl.homeDue(),
+      notes: () => nt.homeSec(),
       loan: secLoan,
       funds: secFunds
     };
     const cur = m === td.slice(0, 7), fit = (t) => t.length > 9 ? " sm" : "";
     const hsub = !mm ? "\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : monthLabel(m) + "-\u098F\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8";
-    const on = P.dash.filter((d) => d.on && d.id !== "recent"), chartOn = on.some((d) => d.id === "chart");
     return `${monthbar(m, "month", "mb-s")}
-  ${insCard()}
+  ${P.insOn === false ? "" : insCard()}
   <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6"><div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><span>\u{1F4B0} \u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8\u09C7 \u09B9\u09BE\u09A4\u09C7</span><b class="${fit(tk(bal))}">${tk(bal)}</b><small>${esc(hsub)}</small></div><div class="i"><span>\u2197 \u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span>\u2198 \u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
-  ${chartOn ? sec.chart() : ""}${pl.homeDue()}${nt.homeSec()}${sec.recent()}${on.filter((d) => d.id !== "chart").map((d) => sec[d.id] ? sec[d.id]() : "").join("")}`;
+  ${P.dash.filter((d) => d.on).map((d) => sec[d.id] ? sec[d.id]() : "").join("")}`;
   }
   var BT = [["all", "\u09B8\u09AC"], ["income", "\u0986\u09AF\u09BC"], ["expense", "\u09AC\u09CD\u09AF\u09AF\u09BC"], ["transfer", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0"], ["loan", "\u098B\u09A3"]];
   function bookItems() {
@@ -7941,9 +8030,10 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   <label>\u09AE\u09C2\u09B2 \u09B0\u0982 (\u0985\u09CD\u09AF\u09BE\u0995\u09B8\u09C7\u09A8\u09CD\u099F)</label><div class="swrow" data-sw2>${ACCENTS.map((c) => `<button type="button" data-act="pf-accent" data-v="${c}" class="${(P.accent || ACCENTS[0]) === c ? "on" : ""}" style="background:${c}" aria-label="\u09B0\u0982"></button>`).join("")}<label class="swc">\u{1F3A8}<input id="pf_accent" type="color" value="${P.accent || "#ff5a1f"}"></label></div>
   ${ssub("\u0986\u0995\u09BE\u09B0 \u0993 \u09A7\u09B0\u09A8")}<label>\u09B2\u09C7\u0996\u09BE\u09B0 \u0986\u0995\u09BE\u09B0</label>${seg("pf", "fs", P.fs, FS)}
   <label>\u0995\u09BE\u09B0\u09CD\u09A1 \u09B8\u09CD\u099F\u09BE\u0987\u09B2</label>${seg("pf", "card", P.card, [["soft", "\u09A8\u09B0\u09AE"], ["flat", "\u09B8\u09AE\u09A4\u09B2"], ["round", "\u0997\u09CB\u09B2"], ["sharp", "\u0995\u09CB\u09A3\u09BE"]])}
+  <label>\u09B8\u09CD\u09AA\u09B0\u09CD\u09B6\u09C7 \u09B9\u09BE\u09B2\u0995\u09BE \u0995\u09AE\u09CD\u09AA\u09A8</label>${seg("pf", "haptic", P.haptic || "on", [["on", "\u099A\u09BE\u09B2\u09C1"], ["off", "\u09AC\u09A8\u09CD\u09A7"]])}
   <label>\u09AC\u09CD\u09AF\u09BE\u0995\u0997\u09CD\u09B0\u09BE\u0989\u09A8\u09CD\u09A1</label>${seg("pf", "bg", P.bg, [["warm", "\u0989\u09B7\u09CD\u09A3"], ["plain", "\u09B8\u09BE\u09A6\u09BE"], ["cool", "\u09A8\u09C0\u09B2\u099A\u09C7"]])}
   ${ssub("\u09B0\u0999\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AC\u09B8\u09CD\u09A5\u09BE")}<div class="cgrid">${cc("cInc", "\u{1F7E2} \u0986\u09AF\u09BC", "--inc")}${cc("cExp", "\u{1F7E0} \u09AC\u09CD\u09AF\u09AF\u09BC", "--exp")}${cc("cLoan", "\u{1F7E1} \u098B\u09A3", "--loan")}${cc("cSav", "\u{1F535} \u09B8\u099E\u09CD\u099A\u09AF\u09BC", "--sav")}</div>${hint("\u21BA \u099A\u09BE\u09AA\u09B2\u09C7 \u09A1\u09BF\u09AB\u09B2\u09CD\u099F \u09B0\u0982 \u09AB\u09BF\u09B0\u09C7 \u0986\u09B8\u09C7\u0964")}
-  ${ssub("\u09B9\u09CB\u09AE \u09B8\u09CD\u0995\u09CD\u09B0\u09BF\u09A8\u09C7\u09B0 \u0985\u0982\u09B6")}<div class="slist">${P.dash.map((d, i) => `<div class="srow"><b>${esc(DASH.find((x2) => x2[0] === d.id)[1])}</b><button data-act="dash-up" data-i="${i}" ${i ? "" : "disabled"} aria-label="\u0993\u09AA\u09B0\u09C7">\u25B2</button><button data-act="dash-dn" data-i="${i}" ${i < P.dash.length - 1 ? "" : "disabled"} aria-label="\u09A8\u09BF\u099A\u09C7">\u25BC</button><button data-act="dash-tg" data-i="${i}" class="vis ${d.on ? "on" : ""}" aria-label="${d.on ? "\u09A6\u09C7\u0996\u09BE\u099A\u09CD\u099B\u09C7" : "\u09B2\u09C1\u0995\u09BE\u09A8\u09CB"}">${d.on ? "\u{1F441}" : "\u{1F6AB}"}</button></div>`).join("")}</div>`;
+  ${ssub("\u09B9\u09CB\u09AE \u09B8\u09CD\u0995\u09CD\u09B0\u09BF\u09A8\u09C7\u09B0 \u0985\u0982\u09B6")}<div class="slist"><div class="srow"><b>\u{1F9E0} \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u0995\u09BE\u09B0\u09CD\u09A1 (\u09B8\u09AC\u09BE\u09B0 \u0989\u09AA\u09B0\u09C7)</b><button data-act="ins-tg" class="vis ${P.insOn === false ? "" : "on"}" aria-label="\u09A6\u09C7\u0996\u09BE\u09A8/\u09B2\u09C1\u0995\u09BE\u09A8">${P.insOn === false ? "\u{1F6AB}" : "\u{1F441}"}</button></div>${P.dash.map((d, i) => `<div class="srow"><b>${esc(DASH.find((x2) => x2[0] === d.id)[1])}</b><button data-act="dash-up" data-i="${i}" ${i ? "" : "disabled"} aria-label="\u0993\u09AA\u09B0\u09C7">\u25B2</button><button data-act="dash-dn" data-i="${i}" ${i < P.dash.length - 1 ? "" : "disabled"} aria-label="\u09A8\u09BF\u099A\u09C7">\u25BC</button><button data-act="dash-tg" data-i="${i}" class="vis ${d.on ? "on" : ""}" aria-label="${d.on ? "\u09A6\u09C7\u0996\u09BE\u099A\u09CD\u099B\u09C7" : "\u09B2\u09C1\u0995\u09BE\u09A8\u09CB"}">${d.on ? "\u{1F441}" : "\u{1F6AB}"}</button></div>`).join("")}</div>`;
     const ntf = `${tgl("\u{1F4C5}", "\u09AE\u09BE\u09B8 \u09B6\u09C7\u09B7\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6", P.mend === false ? "\u09AC\u09A8\u09CD\u09A7 \u0986\u099B\u09C7" : "\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B6\u09C7\u09B7 \u09A6\u09BF\u09A8 \u09B0\u09BE\u09A4 \u09EE\u099F\u09BE\u09AF\u09BC \u09A8\u09CB\u099F\u09BF\u09AB\u09BF\u0995\u09C7\u09B6\u09A8", P.mend !== false, "mend-toggle")}${opt2("\u{1F4CA}", "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6 \u09A6\u09C7\u0996\u09C1\u09A8", "\u0986\u09AF\u09BC, \u09AC\u09CD\u09AF\u09AF\u09BC, \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 \u0993 \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u0985\u09AC\u09B8\u09CD\u09A5\u09BE", "msum-now")}
   ${hint("\u09A8\u09CB\u099F\u09BF\u09AB\u09BF\u0995\u09C7\u09B6\u09A8 \u09A8\u09BE \u098F\u09B2\u09C7\u0993 \u09A8\u09A4\u09C1\u09A8 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AA\u09CD\u09B0\u09A5\u09AE \u09E9 \u09A6\u09BF\u09A8\u09C7 \u0985\u09CD\u09AF\u09BE\u09AA \u0996\u09C1\u09B2\u09B2\u09C7 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6 \u09A6\u09C7\u0996\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u0964 \u09AB\u09CB\u09A8\u09C7 \u0985\u09CD\u09AF\u09BE\u09AA \u098F\u0995\u09AC\u09BE\u09B0 \u0996\u09C1\u09B2\u09B2\u09C7 \u09AA\u09B0\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \u09A8\u09BF\u099C\u09C7 \u09B8\u09C7\u099F \u09B9\u09AF\u09BC\u0964")}`;
     const acct = `${ssub("\u09B9\u09CB\u09AE \u09AA\u09C7\u099C\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8")}${seg("pf", "balMode", P.balMode, [["month", "\u09AE\u09BE\u09B8\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF\u0995 \u0986\u09B2\u09BE\u09A6\u09BE"], ["cum", "\u09A7\u09BE\u09B0\u09BE\u09AC\u09BE\u09B9\u09BF\u0995 \u099C\u09C7\u09B0"]])}${hint(P.balMode === "cum" ? "\u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AA\u09B0\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7 \u099A\u09B2\u09C7\u0964" : "\u09AA\u09CD\u09B0\u09A4\u09BF\u099F\u09BF \u09AE\u09BE\u09B8 \u09A8\u09BF\u099C\u09C7\u09B0 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u098F\u0995 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0995\u09CD\u09B2\u09CB\u099C\u09BF\u0982 \u0985\u09A8\u09CD\u09AF \u09AE\u09BE\u09B8\u09C7\u09B0 \u0993\u09AA\u09C7\u09A8\u09BF\u0982\u09AF\u09BC\u09C7\u09B0 \u09B8\u09BE\u09A5\u09C7 \u09AE\u09C7\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC \u09A8\u09BE\u0964")}
@@ -7980,7 +8070,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.2";
+  var VER = "6.3";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8521,6 +8611,16 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     txForm(null, r.name === "book" ? S.book : "expense");
   }
   var fundOf = (id) => DB.funds.find((f) => f.id === id);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button,.bn2,.ab,.qa,.chips button,[data-act]")) buzz(8);
+  }, true);
+  document.addEventListener("focusin", (e) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add("kb");
+  });
+  document.addEventListener("focusout", () => setTimeout(() => {
+    const a = document.activeElement;
+    if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove("kb");
+  }, 120));
   $app.addEventListener("click", async (e) => {
     if (S.lp) {
       S.lp = 0;
@@ -8545,6 +8645,20 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       switch (a) {
         case "fab":
           return fab();
+        case "qa": {
+          buzz();
+          const it = [["\u2795", "\u0986\u09AF\u09BC", "inc", () => txForm(null, "income")], ["\u2796", "\u09AC\u09CD\u09AF\u09AF\u09BC", "exp", () => txForm(null, "expense")], ["\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "loan", () => qLoan("lend")], ["\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "loan", () => qLoan("borrow")], ["\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "sav", () => xfForm()], ["\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "ai", () => {
+            go("#/smart");
+            setTimeout(() => {
+              const q = document.getElementById("sm_txt");
+              q && q.focus();
+            }, 350);
+          }]];
+          return openSheet(`<h3>\u0995\u09C0 \u09AF\u09CB\u0997 \u0995\u09B0\u09AC\u09C7\u09A8?</h3><div class="qagrid">${it.map((x2, i) => `<button class="qa ${x2[2]}" data-i="${i}"><span>${x2[0]}</span>${x2[1]}</button>`).join("")}</div>`, (sh) => sh.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+            closeSheet();
+            it[b.dataset.i][3]();
+          }));
+        }
         case "menu":
           return toggleDrawer();
         case "rec":
@@ -8594,6 +8708,9 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           }
           return savePrefs();
         }
+        case "ins-tg":
+          P.insOn = P.insOn === false;
+          return savePrefs();
         case "dash-tg":
           P.dash[+d.i].on = !P.dash[+d.i].on;
           return savePrefs();
@@ -9424,19 +9541,107 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     L.push("", "\u2014 \u0986\u09AE\u09BE\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC");
     return L.join("\n");
   }
+  async function monthCardPng(m) {
+    const d = monthSumData(m), cats = {};
+    monthTx(m).filter((t) => t.type === "expense").forEach((t) => {
+      const c = t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF";
+      cats[c] = (cats[c] || 0) + (+t.amt || 0);
+    });
+    const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    let pw = 0, dn = 0;
+    DB.people.forEach((q) => {
+      const n = pStats(q).net;
+      if (n > 0) pw += n;
+      else dn -= n;
+    });
+    const W = 1080, H = 1500, cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    const g = cv.getContext("2d"), F = "Noto Sans Bengali, Hind Siliguri, sans-serif";
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0A1744");
+    bg.addColorStop(0.55, "#1B2A7A");
+    bg.addColorStop(1, "#3A2A8F");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    const rr = (x2, y, w, h, r, f, st) => {
+      g.beginPath();
+      g.roundRect(x2, y, w, h, r);
+      if (f) {
+        g.fillStyle = f;
+        g.fill();
+      }
+      if (st) {
+        g.strokeStyle = st;
+        g.lineWidth = 2;
+        g.stroke();
+      }
+    };
+    const tx = (t, x2, y, sz, col2, wt2 = 600, al = "left") => {
+      g.font = `${wt2} ${sz}px ${F}`;
+      g.fillStyle = col2;
+      g.textAlign = al;
+      g.fillText(t, x2, y);
+    };
+    tx("\u2726 " + appName(), 70, 120, 44, "#C7D2FE", 700);
+    tx(monthLabel(m), W - 70, 120, 38, "#DCE4FF", 600, "right");
+    tx("\u09AE\u09BE\u09B8\u09BF\u0995 \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F \u0995\u09BE\u09B0\u09CD\u09A1", 70, 190, 34, "#8FA2E0", 500);
+    tx("\u09AE\u09BE\u09B8\u09C7\u09B0 \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4", 70, 300, 36, "#8FA2E0", 500);
+    tx((d.net < 0 ? "\u2212" : "") + tk(Math.abs(d.net)), 70, 410, 120, d.net < 0 ? "#FDA4AF" : "#FFFFFF", 800);
+    rr(70, 460, 440, 150, 36, "rgba(34,197,94,.18)", "rgba(52,211,153,.45)");
+    tx("\u2197 \u0986\u09AF\u09BC", 100, 520, 34, "#86EFAC", 600);
+    tx(tk(d.s.income), 100, 584, 56, "#D1FAE5", 800);
+    rr(570, 460, 440, 150, 36, "rgba(244,63,94,.18)", "rgba(251,113,133,.45)");
+    tx("\u2198 \u09AC\u09CD\u09AF\u09AF\u09BC", 600, 520, 34, "#FDA4AF", 600);
+    tx(tk(d.s.expense), 600, 584, 56, "#FFE4E6", 800);
+    const rate = d.s.income > 0 ? Math.round(d.net / d.s.income * 100) : null, avg = Math.round(d.s.expense / lastDay(m));
+    rr(70, 650, 940, 120, 30, "rgba(255,255,255,.09)");
+    tx("\u{1F437} \u09B8\u099E\u09CD\u099A\u09AF\u09BC\u09C7\u09B0 \u09B9\u09BE\u09B0", 100, 706, 30, "#B6C3F5", 500);
+    tx(rate === null ? "\u2014" : toBn(rate) + "%", 100, 750, 46, "#fff", 800);
+    tx("\u{1F4C5} \u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC \u09AC\u09CD\u09AF\u09AF\u09BC", 560, 706, 30, "#B6C3F5", 500);
+    tx(tk(avg), 560, 750, 46, "#fff", 800);
+    tx("\u09B8\u09AC\u099A\u09C7\u09AF\u09BC\u09C7 \u09AC\u09C7\u09B6\u09BF \u0996\u09B0\u099A", 70, 850, 38, "#C7D2FE", 700);
+    const mx = top.length ? top[0][1] : 1, cols = ["#FBBF24", "#FB7185", "#A78BFA", "#34D399", "#60A5FA"];
+    top.forEach(([c, a], i) => {
+      const y = 900 + i * 98;
+      tx(c, 70, y + 36, 34, "#fff", 600);
+      tx(tk(a), W - 70, y + 36, 34, "#DCE4FF", 700, "right");
+      rr(70, y + 52, 940, 16, 8, "rgba(255,255,255,.12)");
+      rr(70, y + 52, Math.max(24, 940 * a / mx), 16, 8, cols[i % 5]);
+    });
+    if (!top.length) tx("\u098F\u0987 \u09AE\u09BE\u09B8\u09C7 \u0995\u09CB\u09A8\u09CB \u0996\u09B0\u099A \u09A8\u09C7\u0987", 70, 940, 34, "#8FA2E0", 500);
+    if (pw || dn) {
+      rr(70, 1370, 940, 70, 24, "rgba(255,255,255,.08)");
+      tx("\u{1F7E2} \u09AA\u09BE\u09AC " + tk(pw), 100, 1417, 32, "#86EFAC", 700);
+      tx("\u{1F534} \u09A6\u09C7\u09AC " + tk(dn), 980, 1417, 32, "#FDA4AF", 700, "right");
+    }
+    tx("\u2014 " + appName() + " \u09A6\u09BF\u09AF\u09BC\u09C7 \u09A4\u09C8\u09B0\u09BF", W / 2, 1478, 26, "#7F90D1", 500, "center");
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
   function showMonthSum(m) {
     const d = monthSumData(m), diff = d.ps.expense > 0 ? Math.round((d.s.expense - d.ps.expense) / d.ps.expense * 100) : null;
     const cmp2 = diff === null ? "" : `<p class="msc">\u0997\u09A4 \u09AE\u09BE\u09B8\u09C7\u09B0 (${monthLabel(d.pm)}) \u099A\u09C7\u09AF\u09BC\u09C7 \u09AC\u09CD\u09AF\u09AF\u09BC ${diff === 0 ? "\u098F\u0995\u0987" : toBn(Math.abs(diff)) + "% " + (diff > 0 ? '<b class="exp">\u09AC\u09C7\u09B6\u09BF</b>' : '<b class="inc">\u0995\u09AE</b>')}</p>`;
     const html = `<h3>\u{1F4C5} ${esc(monthLabel(m))} \u2014 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6</h3>
   <div class="msg"><div class="msb inc"><small>\u2197 \u0986\u09AF\u09BC</small><b>${tk(d.s.income)}</b></div><div class="msb exp"><small>\u2198 \u09AC\u09CD\u09AF\u09AF\u09BC</small><b>${tk(d.s.expense)}</b></div></div>
   <div class="msn ${d.net < 0 ? "exp" : "inc"}"><small>\u09AE\u09BE\u09B8\u09C7\u09B0 \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4</small><b>${d.net < 0 ? "\u2212" : ""}${tk(Math.abs(d.net))}</b></div>${cmp2}
+  ${d.has && d.s.income > 0 ? `<div class="msg"><div class="msb"><small>\u{1F437} \u09B8\u099E\u09CD\u099A\u09AF\u09BC\u09C7\u09B0 \u09B9\u09BE\u09B0</small><b>${toBn(Math.round(d.net / d.s.income * 100))}%</b></div><div class="msb"><small>\u{1F4C5} \u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC \u09AC\u09CD\u09AF\u09AF\u09BC</small><b>${tk(Math.round(d.s.expense / lastDay(m)))}</b></div></div>` : ""}
   ${d.has ? "" : '<p class="sub">\u098F\u0987 \u09AE\u09BE\u09B8\u09C7 \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u0995\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF\u0964</p>'}
   ${d.top.length ? `<h4 class="msh">\u09B8\u09AC\u099A\u09C7\u09AF\u09BC\u09C7 \u09AC\u09C7\u09B6\u09BF \u0996\u09B0\u099A</h4>${d.top.map(([c, a]) => `<div class="msr"><span>${esc(c)}</span><b>${tk(a)}</b></div>`).join("")}` : ""}
   ${d.AF.length ? `<h4 class="msh">\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u0985\u09AC\u09B8\u09CD\u09A5\u09BE</h4>${d.AF.map((f) => `<div class="msr"><span>${esc(f.icon || "")} ${esc(f.name)}</span><b class="${f.bal < 0 ? "exp" : ""}">${f.bal < 0 ? "\u2212" : ""}${tk(Math.abs(f.bal))}</b></div>`).join("")}${d.neg.length ? `<p class="msc"><b class="exp">\u26A0\uFE0F \u0998\u09BE\u099F\u09A4\u09BF:</b> ${d.neg.map((f) => esc(f.name)).join(", ")} \u2014 \u0985\u09A8\u09CD\u09AF \u09AB\u09BE\u09A8\u09CD\u09A1 \u09A5\u09C7\u0995\u09C7 \u09AC\u09BF\u09AF\u09BC\u09CB\u0997 \u0995\u09B0\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF\u0964</p>` : ""}` : ""}
-  <div class="row2" style="display:flex;gap:8px;margin-top:14px"><button class="btn gold" id="mssh" style="flex:1">\u{1F4AC} \u09B6\u09C7\u09AF\u09BC\u09BE\u09B0</button><button class="btn ghost" id="msx" style="flex:1">\u09AC\u09A8\u09CD\u09A7 \u0995\u09B0\u09C1\u09A8</button></div>`;
+  <div class="row2" style="display:flex;gap:8px;margin-top:14px"><button class="btn gold" id="mssh" style="flex:1">\u{1F4AC} \u09B2\u09C7\u0996\u09BE</button><button class="btn gold" id="mscd" style="flex:1">\u{1F5BC} \u0995\u09BE\u09B0\u09CD\u09A1</button><button class="btn ghost" id="msx" style="flex:1">\u09AC\u09A8\u09CD\u09A7</button></div>`;
     openSheet(html, (sh) => {
       sh.querySelector("#msx").onclick = closeSheet;
       sh.querySelector("#mssh").onclick = () => shareText(`${monthLabel(m)} \u2014 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6`, monthSumText(d));
+      sh.querySelector("#mscd").onclick = async () => {
+        try {
+          const u8 = await monthCardPng(m);
+          saveBin(`amar-hishab-${m}-card.png`, "image/png", u8, 1);
+          toast("\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F \u0995\u09BE\u09B0\u09CD\u09A1 \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+        } catch (e) {
+          toast("\u0995\u09BE\u09B0\u09CD\u09A1 \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF");
+        }
+      };
     });
   }
   var MEK = "";

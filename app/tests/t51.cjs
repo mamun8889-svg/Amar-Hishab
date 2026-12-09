@@ -3,12 +3,12 @@ let pass=0,fail=0;const T=(n,ok)=>{console.log((ok?'PASS ':'FAIL ')+n);ok?pass++
 await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('Test User');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1500);
 const base=p.url().split('#')[0];
 // icon grid
-await p.goto(base+'#/home');await w(600);await p.click('button:has-text("ব্যয় যোগ করুন")');await w(600);
+await p.goto(base+'#/home');await w(600);await p.click('.bfab').then(()=>p.waitForTimeout(400)).then(()=>p.click('#sheetRoot .qa >> nth=1'));await w(600);
 const cols=await p.evaluate(()=>{const g=document.querySelector('#sheetRoot .cgrid[data-cats]');return g?getComputedStyle(g).gridTemplateColumns.split(' ').length:0});
 const cw=await p.evaluate(()=>{const e=document.querySelector('#sheetRoot .cgrid[data-cats] .cic');return e?e.getBoundingClientRect().width:0});
 console.log('cols',cols,'icon',cw);T('picker 5 cols at 390px',cols===5);T('icon small (<=40px)',cw>0&&cw<=40);
 await p.evaluate(()=>{document.querySelector('#sheetRoot').innerHTML='';document.querySelector('#sheetRoot').classList.remove('open')});
-await p.setViewportSize({width:420,height:900});await p.click('button:has-text("ব্যয় যোগ করুন")');await w(500);
+await p.setViewportSize({width:420,height:900});await p.click('.bfab').then(()=>p.waitForTimeout(400)).then(()=>p.click('#sheetRoot .qa >> nth=1'));await w(500);
 const cols6=await p.evaluate(()=>getComputedStyle(document.querySelector('#sheetRoot .cgrid[data-cats]')).gridTemplateColumns.split(' ').length);T('picker 6 cols at 420px',cols6===6);
 await p.evaluate(()=>{document.querySelector('#sheetRoot').innerHTML='';document.querySelector('#sheetRoot').classList.remove('open')});await p.setViewportSize({width:390,height:900});
 // settings colour grid still 2 cols

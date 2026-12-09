@@ -170,7 +170,16 @@ function render() {
   try { body = r.name === 'book' ? viewBook(r) : r.name === 'funds' ? viewFunds() : r.name === 'fund' ? viewFund(r) : r.name === 'loans' ? viewLoans() : r.name === 'loan' ? viewLoan(r) : r.name === 'budget' ? pl.viewPlan() : r.name === 'smart' ? sm.view() : r.name === 'search' ? viewSearch() : r.name === 'notes' ? nt.viewNotes() : r.name === 'note' ? nt.viewNote(r) : r.name === 'cats' ? viewCats() : r.name === 'accounts' ? viewAccounts() : r.name === 'reports' ? viewReports() : r.name === 'fm' ? fm.view(r) : r.name === 'custom' ? viewCustom() : r.name === 'settings' || r.name === 'me' ? viewSettings() : r.name === 'admin' && isSuper() ? viewAdmin() : viewHome(); }
   catch (e) { console.error(e); (S.errs ||= []).push(String(e.stack || e).slice(0, 300)); body = `<div class="empty"><b>কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।</b><a class="btn pri" href="#/home">হোমে যান</a></div>`; }
   $app.innerHTML = shell(r, body);
-  scrollTo(0, sy); nt.afterRender(); fitIns();
+  scrollTo(0, sy); nt.afterRender(); fitIns(); afterAnim(r);
+}
+let LR = '', CU = '';
+function afterAnim(r) {
+  try {
+    const k = r.name + '/' + (r.a || ''), mn = document.querySelector('main'); if (mn && LR !== k) { LR = k; mn.classList.add('pgin'); }
+    if (r.name !== 'home' || !S.loaded.tx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ck = S.month + '|' + S.me.uid; if (CU === ck) return; CU = ck;
+    document.querySelectorAll('.ov3 b').forEach(el => { const t0 = el.textContent, neg = /[−-]/.test(t0), n = parseFloat(t0.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9.]/g, '')); if (!isFinite(n) || n === 0) return; const st = performance.now(); const f = now => { const q = Math.min(1, (now - st) / 650), v = Math.round(n * (1 - Math.pow(1 - q, 3))); el.textContent = q < 1 ? tk(neg ? -v : v) : t0; if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  } catch (e) {}
 }
 const I = {
   menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -196,7 +205,7 @@ const I = {
 };
 const abtn = (cls, ic, l, k) => `<button class="ab ${cls}" data-act="quick" data-k="${k}">${ic}<span>${l}</span></button>`;
 function actBar(r) {
-  if (r.name === 'home' || r.name === 'book') return abtn('in inc', I.plus, 'আয় যোগ করুন', 'tx-income') + abtn('out exp', I.minus, 'ব্যয় যোগ করুন', 'tx-expense');
+  if (r.name === 'home' || r.name === 'book') return '';
   if (r.name === 'loans') return abtn('out', I.plus, 'নতুন ব্যক্তি', 'ln-person');
   if (r.name === 'notes') return `<button class="ab in" data-act="nt-new">${I.plus}<span>নতুন নোট</span></button>`;
   if (r.name === 'cats') return abtn('in', I.plus, 'আয়ের খাত', 'cat-income') + abtn('out', I.plus, 'ব্যয়ের খাত', 'cat-expense');
@@ -215,6 +224,9 @@ function actBar(r) {
   }
   return '';
 }
+const buzz = (ms = 12) => { try { if (P.haptic !== 'off' && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const qLoan = kind => { if (!DB.people.length) { toast('আগে একজন ব্যক্তি যোগ করুন'); return personForm(); } menuSheet(kind === 'lend' ? 'কাকে ধার দিলেন?' : 'কার কাছ থেকে ধার নিলেন?', [...DB.people.map(p => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: '＋ নতুন ব্যক্তি', f: () => personForm() }]); };
+const NAVR = new Set(['home', 'book', 'loans', 'loan', 'smart', 'reports', 'accounts', 'budget', 'notes', 'cats', 'search']);
 function shell(r, body) {
   const viewing = S.target !== S.me.uid; const tn = viewing ? (DB.users.find(u => u.id === S.target) || {}).name || 'অন্য ব্যবহারকারী' : '';
   const fnd = r.name === 'fund' ? DB.funds.find(x => x.id === r.a) : null;
@@ -223,14 +235,17 @@ function shell(r, body) {
   const ntn = r.name === 'note' ? nt.byId(r.a) : null; const title = ntn ? ((ntn.ic || '') + ' ' + (ntn.title || 'নোট')).trim() : fk ? fk.name : lp ? lp.name : { book: 'হিসাব', funds: 'ফান্ড ও ম্যানেজমেন্ট', loans: 'ঋণ/ধার', notes: 'আমার নোট', search: 'খুঁজুন', smart: 'স্মার্ট সহায়ক', note: 'নোট', budget: 'বাজেট ও লক্ষ্য', cats: 'খাতসমূহ', reports: 'রিপোর্ট', accounts: 'টাকা/অ্যাকাউন্ট', custom: 'কাস্টমাইজেশন সেন্টার', settings: 'সেটিংস', me: 'সেটিংস', admin: 'অ্যাডমিন প্যানেল' }[r.name] || (fnd ? (fnd.icon || '') + ' ' + fnd.name : 'ফান্ড');
   const back = r.name === 'fm' ? (r.b === 'person' ? `#/fm/${r.a}/ppl` : '#/home') : r.name === 'custom' ? '#/settings' : r.name === 'fund' ? '#/funds' : r.name === 'loan' ? '#/loans' : r.name === 'note' ? '#/notes' : r.name === 'admin' || r.name === 'funds' || r.name === 'cats' ? '#/settings' : '#/home';
   const left = r.name === 'home' ? `<a class="brand hbrand" href="#/home">${brandHtml(38).replace('<span class="bn">', '<span class="bw"><span class="bn">')}<small class="bdt">${esc(dateText(todayStr()).replace('·', '•'))}</small></span></a>` : `<a class="hb" href="${back}" aria-label="ফিরে যান">${I.back}</a><span class="ttl">${esc(title)}</span>`;
+  const bnt = (h, ic, l, on) => `<a class="bn2${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
   const dm = (h, ic, l, on) => `<a class="dm${on ? ' on' : ''}" href="${h}">${ic}<span>${l}</span></a>`;
   const bar = actBar(r);
   const n = r.name;
   const dk = isDark(), thb = r.name === 'home' ? `<button class="hb thm" data-act="theme-toggle" aria-label="${dk ? 'দিনের মোড' : 'রাতের মোড'}" title="${dk ? 'দিনের মোড' : 'রাতের মোড'}">${dk ? I.sun : I.moon}</button>` : '';
-  return `<header class="top">${left}${thb}<button class="hb" data-act="menu" aria-label="মেনু">${I.menu}</button></header>
+  const sbt = NAVR.has(r.name) && r.name !== 'search' ? `<a class="hb" href="#/search" aria-label="খুঁজুন"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>` : '';
+  return `<header class="top">${left}${thb}${sbt}<button class="hb" data-act="menu" aria-label="মেনু">${I.menu}</button></header>
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-এর খাতা দেখছেন — আপনি সুপার এডমিন</span><button data-act="back-self">নিজের খাতায় ফিরুন</button></div>` : ''}
   <main>${body}</main>
-  ${bar ? `<div class="actbar">${bar}</div>` : ''}
+  ${bar ? `<div class="actbar${NAVR.has(n) ? ' hasnav' : ''}">${bar}</div>` : ''}
+  ${NAVR.has(n) ? `<nav class="bnav" aria-label="প্রধান মেনু">${bnt('#/home', I.home, 'হোম', n === 'home')}${bnt('#/book/all', I.book, 'হিসাব', n === 'book')}<button class="bfab" data-act="qa" aria-label="নতুন এন্ট্রি"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt('#/loans', I.loan, 'ঋণ/ধার', n === 'loans' || n === 'loan')}${bnt('#/smart', '<span class="bem">✨</span>', 'স্মার্ট', n === 'smart')}</nav>` : ''}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="মেনু"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
   ${dm('#/home', I.home, '🏠 হোম', n === 'home')}${dm('#/book/all', I.book, '📒 হিসাব', n === 'book')}${dm('#/reports', I.rep, '📊 রিপোর্ট', n === 'reports')}${dm('#/loans', I.loan, '🤝 ঋণ/ধার', n === 'loans' || n === 'loan')}${dm('#/accounts', I.wallet, '💰 টাকা/অ্যাকাউন্ট', n === 'accounts')}${dm('#/budget', I.rep, '🎯 বাজেট ও লক্ষ্য', n === 'budget')}${dm('#/notes', I.note, '📝 আমার নোট', n === 'notes' || n === 'note')}${dm('#/smart', I.rep, '✨ স্মার্ট সহায়ক', n === 'smart')}${dm('#/search', I.book, '🔍 সব জায়গায় খুঁজুন', n === 'search')}
@@ -270,7 +285,7 @@ function buildItems() {
   return L;
 }
 const itemRow = it => `<button class="row" data-act="${it.k === 'tx' ? 'edit-tx' : it.k === 'ln' ? 'ln-edit' : it.k === 'ft' ? 'ft-edit' : 'xf-edit'}" data-id="${esc(it.id)}" data-lp="1">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(attPersonal(), it.id, it) : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${it.cls}">${it.sign > 0 ? '+' : it.sign < 0 ? '−' : ''}${tk(it.amt)}</span></button>`;
-const emptyBox = (t) => `<div class="empty3"><b>${t}</b>${t === 'এখনো কোনো হিসাব নেই' ? '<small>আপনার প্রথম আয় বা ব্যয় যোগ করুন।</small>' : ''}</div>`;
+const emptyBox = (t) => { const first = t === 'এখনো কোনো হিসাব নেই'; return `<div class="empty3"><i class="eico">${first ? '🪙' : '🔎'}</i><b>${t}</b>${first ? '<small>আপনার প্রথম আয় বা ব্যয় যোগ করুন — মাত্র কয়েক সেকেন্ড।</small><button class="btn pri" data-act="qa">＋ প্রথম এন্ট্রি যোগ করুন</button>' : '<small>অন্য শব্দ বা ফিল্টার দিয়ে আবার চেষ্টা করুন।</small>'}</div>`; };
 const totalBal = () => closing('9999-12');
 const monthNet = m => { const s = sums(m); return s.income - s.expense - s.loan - s.saving + s.lnCash; };
 function secChart(m) {
@@ -381,14 +396,14 @@ function viewHome() {
   if (!S.loaded.tx) return `<div class="skel"></div><div class="skel"></div><div class="skel" style="height:160px"></div>`;
   const sec = {
     recent: () => { const l = all.slice().sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 10); const o = !!S.recOpen; return `<section class="sec recsec"><button class="recbtn" data-act="rec" aria-expanded="${o}"><span>🧾 সাম্প্রতিক লেনদেন</span><i class="${o ? 'up' : ''}">›</i></button>${o ? (l.length ? `<div class="rows">${l.map(itemRow).join('')}</div><a href="#/book/all" class="lnk">সব লেনদেন দেখুন →</a>` : `<div class="empty3"><b>এখনো কোনো হিসাব নেই</b><small>আপনার প্রথম আয় বা ব্যয় যোগ করুন।</small></div>`) : ''}</section>`; },
-    chart: () => secChart(m), loan: secLoan, funds: secFunds };
+    chart: () => secChart(m), due: () => pl.homeDue(), notes: () => nt.homeSec(), loan: secLoan, funds: secFunds };
   const cur = m === td.slice(0, 7), fit = t => t.length > 9 ? ' sm' : '';
   const hsub = !mm ? 'বর্তমান ব্যালেন্স' : cur ? 'এই মাসের ব্যালেন্স' : monthLabel(m) + '-এর ব্যালেন্স';
-  const on = P.dash.filter(d => d.on && d.id !== 'recent'), chartOn = on.some(d => d.id === 'chart');
+
   return `${monthbar(m, 'month', 'mb-s')}
-  ${insCard()}
+  ${P.insOn === false ? '' : insCard()}
   <div class="ov3" role="group" aria-label="এই মাসের সারাংশ"><div class="h${bal < 0 ? ' neg' : ''}"${mm ? ' title="প্রতি মাস আলাদা হিসাব — আগের মাসের জের যোগ হয় না"' : ''}><span>💰 বর্তমানে হাতে</span><b class="${fit(tk(bal))}">${tk(bal)}</b><small>${esc(hsub)}</small></div><div class="i"><span>↗ আয়</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? 'এই মাসের আয়' : esc(monthLabel(m))}</small></div><div class="e"><span>↘ ব্যয়</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? 'এই মাসের ব্যয়' : esc(monthLabel(m))}</small></div></div>
-  ${chartOn ? sec.chart() : ''}${pl.homeDue()}${nt.homeSec()}${sec.recent()}${on.filter(d => d.id !== 'chart').map(d => sec[d.id] ? sec[d.id]() : '').join('')}`;
+  ${P.dash.filter(d => d.on).map(d => sec[d.id] ? sec[d.id]() : '').join('')}`;
 }
 
 // ---------- খাতা ----------
@@ -724,9 +739,10 @@ function viewSettings() {
   <label>মূল রং (অ্যাকসেন্ট)</label><div class="swrow" data-sw2>${ACCENTS.map(c => `<button type="button" data-act="pf-accent" data-v="${c}" class="${(P.accent || ACCENTS[0]) === c ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc">🎨<input id="pf_accent" type="color" value="${P.accent || '#ff5a1f'}"></label></div>
   ${ssub('আকার ও ধরন')}<label>লেখার আকার</label>${seg('pf', 'fs', P.fs, FS)}
   <label>কার্ড স্টাইল</label>${seg('pf', 'card', P.card, [['soft', 'নরম'], ['flat', 'সমতল'], ['round', 'গোল'], ['sharp', 'কোণা']])}
+  <label>স্পর্শে হালকা কম্পন</label>${seg('pf', 'haptic', P.haptic || 'on', [['on', 'চালু'], ['off', 'বন্ধ']])}
   <label>ব্যাকগ্রাউন্ড</label>${seg('pf', 'bg', P.bg, [['warm', 'উষ্ণ'], ['plain', 'সাদা'], ['cool', 'নীলচে']])}
   ${ssub('রঙের ব্যবস্থা')}<div class="cgrid">${cc('cInc', '🟢 আয়', '--inc')}${cc('cExp', '🟠 ব্যয়', '--exp')}${cc('cLoan', '🟡 ঋণ', '--loan')}${cc('cSav', '🔵 সঞ্চয়', '--sav')}</div>${hint('↺ চাপলে ডিফল্ট রং ফিরে আসে।')}
-  ${ssub('হোম স্ক্রিনের অংশ')}<div class="slist">${P.dash.map((d, i) => `<div class="srow"><b>${esc(DASH.find(x => x[0] === d.id)[1])}</b><button data-act="dash-up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="ওপরে">▲</button><button data-act="dash-dn" data-i="${i}" ${i < P.dash.length - 1 ? '' : 'disabled'} aria-label="নিচে">▼</button><button data-act="dash-tg" data-i="${i}" class="vis ${d.on ? 'on' : ''}" aria-label="${d.on ? 'দেখাচ্ছে' : 'লুকানো'}">${d.on ? '👁' : '🚫'}</button></div>`).join('')}</div>`;
+  ${ssub('হোম স্ক্রিনের অংশ')}<div class="slist"><div class="srow"><b>🧠 স্মার্ট আর্থিক বিশ্লেষণ কার্ড (সবার উপরে)</b><button data-act="ins-tg" class="vis ${P.insOn === false ? '' : 'on'}" aria-label="দেখান/লুকান">${P.insOn === false ? '🚫' : '👁'}</button></div>${P.dash.map((d, i) => `<div class="srow"><b>${esc(DASH.find(x => x[0] === d.id)[1])}</b><button data-act="dash-up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="ওপরে">▲</button><button data-act="dash-dn" data-i="${i}" ${i < P.dash.length - 1 ? '' : 'disabled'} aria-label="নিচে">▼</button><button data-act="dash-tg" data-i="${i}" class="vis ${d.on ? 'on' : ''}" aria-label="${d.on ? 'দেখাচ্ছে' : 'লুকানো'}">${d.on ? '👁' : '🚫'}</button></div>`).join('')}</div>`;
   const ntf = `${tgl('📅', 'মাস শেষের সারাংশ', P.mend === false ? 'বন্ধ আছে' : 'প্রতি মাসের শেষ দিন রাত ৮টায় নোটিফিকেশন', P.mend !== false, 'mend-toggle')}${opt('📊', 'এই মাসের সারাংশ দেখুন', 'আয়, ব্যয়, উদ্বৃত্ত ও ফান্ডের অবস্থা', 'msum-now')}
   ${hint('নোটিফিকেশন না এলেও নতুন মাসের প্রথম ৩ দিনে অ্যাপ খুললে আগের মাসের সারাংশ দেখানো হয়। ফোনে অ্যাপ একবার খুললে পরের মাসের জন্য নিজে সেট হয়।')}`;
   const acct = `${ssub('হোম পেজের ব্যালেন্স')}${seg('pf', 'balMode', P.balMode, [['month', 'মাসভিত্তিক আলাদা'], ['cum', 'ধারাবাহিক জের']])}${hint(P.balMode === 'cum' ? 'আগের মাসের ব্যালেন্স পরের মাসে যোগ হয়ে চলে।' : 'প্রতিটি মাস নিজের আলাদা হিসাব — এক মাসের ক্লোজিং অন্য মাসের ওপেনিংয়ের সাথে মেলানো হয় না।')}
@@ -757,7 +773,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "6.2";
+const VER = "6.3";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -990,6 +1006,9 @@ function fab() {
   txForm(null, r.name === 'book' ? S.book : 'expense');
 }
 const fundOf = id => DB.funds.find(f => f.id === id);
+document.addEventListener('click', e => { if (e.target.closest('button,.bn2,.ab,.qa,.chips button,[data-act]')) buzz(8); }, true);
+document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) document.body.classList.add('kb'); });
+document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.body.classList.remove('kb'); }, 120));
 $app.addEventListener('click', async e => {
   if (S.lp) { S.lp = 0; if (e.target.closest('[data-lp]')) return; }
   const dl = e.target.closest('.drawer a.dm'); if (dl) { e.preventDefault(); return closeDr(dl.getAttribute('href')); }
@@ -1004,6 +1023,7 @@ $app.addEventListener('click', async e => {
     if (a === 'ins-open') return insOpen();
     switch (a) {
       case 'fab': return fab();
+      case 'qa': { buzz(); const it = [['➕', 'আয়', 'inc', () => txForm(null, 'income')], ['➖', 'ব্যয়', 'exp', () => txForm(null, 'expense')], ['📤', 'ধার দিলাম', 'loan', () => qLoan('lend')], ['📥', 'ধার নিলাম', 'loan', () => qLoan('borrow')], ['🔁', 'ট্রান্সফার', 'sav', () => xfForm()], ['✨', 'স্মার্ট এন্ট্রি', 'ai', () => { go('#/smart'); setTimeout(() => { const q = document.getElementById('sm_txt'); q && q.focus(); }, 350); }]]; return openSheet(`<h3>কী যোগ করবেন?</h3><div class="qagrid">${it.map((x, i) => `<button class="qa ${x[2]}" data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`, sh => sh.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeSheet(); it[b.dataset.i][3](); })); }
       case 'menu': return toggleDrawer();
       case 'rec': S.recOpen = !S.recOpen; return paint();
       case 'pf': { P[d.k] = d.k === 'fs' ? +d.v : d.v; return savePrefs(); }
@@ -1015,6 +1035,7 @@ $app.addEventListener('click', async e => {
       case 'pf-logo': return document.getElementById('pf_logo').click();
       case 'pf-logo-clear': P.logo = ''; return savePrefs();
       case 'dash-up': case 'dash-dn': { const i = +d.i, j = a === 'dash-up' ? i - 1 : i + 1; if (P.dash[j]) { [P.dash[i], P.dash[j]] = [P.dash[j], P.dash[i]]; } return savePrefs(); }
+      case 'ins-tg': P.insOn = P.insOn === false; return savePrefs();
       case 'dash-tg': P.dash[+d.i].on = !P.dash[+d.i].on; return savePrefs();
       case 'rt': S.rt = d.v; return paint();
       case 'yr': S.ry = String(+(S.ry || S.month.slice(0, 4)) + +d.d); return paint();
@@ -1229,17 +1250,40 @@ function monthSumText(d) {
   if (d.AF.length) { L.push('', 'ফান্ডের অবস্থা:'); d.AF.forEach(f => L.push(`• ${f.name}: ${f.bal < 0 ? '−' : ''}${tk(Math.abs(f.bal))}${f.bal < 0 ? ' (ঘাটতি)' : ''}`)); }
   L.push('', '— আমার হিসাব'); return L.join('\n');
 }
+
+async function monthCardPng(m) {
+  const d = monthSumData(m), cats = {}; monthTx(m).filter(t => t.type === 'expense').forEach(t => { const c = t.cat || 'অন্যান্য'; cats[c] = (cats[c] || 0) + (+t.amt || 0); });
+  const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5); let pw = 0, dn = 0; DB.people.forEach(q => { const n = pStats(q).net; if (n > 0) pw += n; else dn -= n; });
+  const W = 1080, H = 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), F = 'Noto Sans Bengali, Hind Siliguri, sans-serif';
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0A1744'); bg.addColorStop(.55, '#1B2A7A'); bg.addColorStop(1, '#3A2A8F'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const rr = (x, y, w, h, r, f, st) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } if (st) { g.strokeStyle = st; g.lineWidth = 2; g.stroke(); } };
+  const tx = (t, x, y, sz, col, wt = 600, al = 'left') => { g.font = `${wt} ${sz}px ${F}`; g.fillStyle = col; g.textAlign = al; g.fillText(t, x, y); };
+  tx('✦ ' + appName(), 70, 120, 44, '#C7D2FE', 700); tx(monthLabel(m), W - 70, 120, 38, '#DCE4FF', 600, 'right');
+  tx('মাসিক রিপোর্ট কার্ড', 70, 190, 34, '#8FA2E0', 500);
+  tx('মাসের উদ্বৃত্ত', 70, 300, 36, '#8FA2E0', 500); tx((d.net < 0 ? '−' : '') + tk(Math.abs(d.net)), 70, 410, 120, d.net < 0 ? '#FDA4AF' : '#FFFFFF', 800);
+  rr(70, 460, 440, 150, 36, 'rgba(34,197,94,.18)', 'rgba(52,211,153,.45)'); tx('↗ আয়', 100, 520, 34, '#86EFAC', 600); tx(tk(d.s.income), 100, 584, 56, '#D1FAE5', 800);
+  rr(570, 460, 440, 150, 36, 'rgba(244,63,94,.18)', 'rgba(251,113,133,.45)'); tx('↘ ব্যয়', 600, 520, 34, '#FDA4AF', 600); tx(tk(d.s.expense), 600, 584, 56, '#FFE4E6', 800);
+  const rate = d.s.income > 0 ? Math.round(d.net / d.s.income * 100) : null, avg = Math.round(d.s.expense / lastDay(m));
+  rr(70, 650, 940, 120, 30, 'rgba(255,255,255,.09)'); tx('🐷 সঞ্চয়ের হার', 100, 706, 30, '#B6C3F5', 500); tx(rate === null ? '—' : toBn(rate) + '%', 100, 750, 46, '#fff', 800); tx('📅 দিনে গড় ব্যয়', 560, 706, 30, '#B6C3F5', 500); tx(tk(avg), 560, 750, 46, '#fff', 800);
+  tx('সবচেয়ে বেশি খরচ', 70, 850, 38, '#C7D2FE', 700); const mx = top.length ? top[0][1] : 1, cols = ['#FBBF24', '#FB7185', '#A78BFA', '#34D399', '#60A5FA'];
+  top.forEach(([c, a], i) => { const y = 900 + i * 98; tx(c, 70, y + 36, 34, '#fff', 600); tx(tk(a), W - 70, y + 36, 34, '#DCE4FF', 700, 'right'); rr(70, y + 52, 940, 16, 8, 'rgba(255,255,255,.12)'); rr(70, y + 52, Math.max(24, 940 * a / mx), 16, 8, cols[i % 5]); });
+  if (!top.length) tx('এই মাসে কোনো খরচ নেই', 70, 940, 34, '#8FA2E0', 500);
+  if (pw || dn) { rr(70, 1370, 940, 70, 24, 'rgba(255,255,255,.08)'); tx('🟢 পাব ' + tk(pw), 100, 1417, 32, '#86EFAC', 700); tx('🔴 দেব ' + tk(dn), 980, 1417, 32, '#FDA4AF', 700, 'right'); }
+  tx('— ' + appName() + ' দিয়ে তৈরি', W / 2, 1478, 26, '#7F90D1', 500, 'center');
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await blob.arrayBuffer());
+}
 function showMonthSum(m) {
   const d = monthSumData(m), diff = d.ps.expense > 0 ? Math.round((d.s.expense - d.ps.expense) / d.ps.expense * 100) : null;
   const cmp = diff === null ? '' : `<p class="msc">গত মাসের (${monthLabel(d.pm)}) চেয়ে ব্যয় ${diff === 0 ? 'একই' : toBn(Math.abs(diff)) + '% ' + (diff > 0 ? '<b class="exp">বেশি</b>' : '<b class="inc">কম</b>')}</p>`;
   const html = `<h3>📅 ${esc(monthLabel(m))} — মাসের সারাংশ</h3>
   <div class="msg"><div class="msb inc"><small>↗ আয়</small><b>${tk(d.s.income)}</b></div><div class="msb exp"><small>↘ ব্যয়</small><b>${tk(d.s.expense)}</b></div></div>
   <div class="msn ${d.net < 0 ? 'exp' : 'inc'}"><small>মাসের উদ্বৃত্ত</small><b>${d.net < 0 ? '−' : ''}${tk(Math.abs(d.net))}</b></div>${cmp}
+  ${d.has && d.s.income > 0 ? `<div class="msg"><div class="msb"><small>🐷 সঞ্চয়ের হার</small><b>${toBn(Math.round(d.net / d.s.income * 100))}%</b></div><div class="msb"><small>📅 দিনে গড় ব্যয়</small><b>${tk(Math.round(d.s.expense / lastDay(m)))}</b></div></div>` : ''}
   ${d.has ? '' : '<p class="sub">এই মাসে কোনো হিসাব যোগ করা হয়নি।</p>'}
   ${d.top.length ? `<h4 class="msh">সবচেয়ে বেশি খরচ</h4>${d.top.map(([c, a]) => `<div class="msr"><span>${esc(c)}</span><b>${tk(a)}</b></div>`).join('')}` : ''}
   ${d.AF.length ? `<h4 class="msh">ফান্ডের অবস্থা</h4>${d.AF.map(f => `<div class="msr"><span>${esc(f.icon || '')} ${esc(f.name)}</span><b class="${f.bal < 0 ? 'exp' : ''}">${f.bal < 0 ? '−' : ''}${tk(Math.abs(f.bal))}</b></div>`).join('')}${d.neg.length ? `<p class="msc"><b class="exp">⚠️ ঘাটতি:</b> ${d.neg.map(f => esc(f.name)).join(', ')} — অন্য ফান্ড থেকে বিয়োগ করা হয়নি।</p>` : ''}` : ''}
-  <div class="row2" style="display:flex;gap:8px;margin-top:14px"><button class="btn gold" id="mssh" style="flex:1">💬 শেয়ার</button><button class="btn ghost" id="msx" style="flex:1">বন্ধ করুন</button></div>`;
-  openSheet(html, sh => { sh.querySelector('#msx').onclick = closeSheet; sh.querySelector('#mssh').onclick = () => shareText(`${monthLabel(m)} — মাসের সারাংশ`, monthSumText(d)); });
+  <div class="row2" style="display:flex;gap:8px;margin-top:14px"><button class="btn gold" id="mssh" style="flex:1">💬 লেখা</button><button class="btn gold" id="mscd" style="flex:1">🖼 কার্ড</button><button class="btn ghost" id="msx" style="flex:1">বন্ধ</button></div>`;
+  openSheet(html, sh => { sh.querySelector('#msx').onclick = closeSheet; sh.querySelector('#mssh').onclick = () => shareText(`${monthLabel(m)} — মাসের সারাংশ`, monthSumText(d)); sh.querySelector('#mscd').onclick = async () => { try { const u8 = await monthCardPng(m); saveBin(`amar-hishab-${m}-card.png`, 'image/png', u8, 1); toast('রিপোর্ট কার্ড তৈরি হয়েছে'); } catch (e) { toast('কার্ড তৈরি করা যায়নি'); } }; });
 }
 let MEK = '';
 function armMonthEnd() {

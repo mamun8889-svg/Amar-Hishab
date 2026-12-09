@@ -28,7 +28,7 @@ await p.click('.recbtn');await w(300);T('arrow tap again hides',await p.evaluate
 T('no gradient/decor circle on smart card',await p.evaluate(()=>{const c=getComputedStyle(document.querySelector('.insb'),'::after');return c.display==='none'&&!getComputedStyle(document.querySelector('.insb')).backgroundImage.includes('gradient')}));
 const t0=await p.evaluate(()=>window.__INS.i);await w(5900);T('auto-rotates after ~5s',(await p.evaluate(()=>window.__INS.i))!==t0);
 T('chart has legend rows',await p.evaluate(()=>document.querySelectorAll('.lgr').length>=2));
-T('bottom bar labels',(await p.evaluate(()=>document.querySelector('.actbar').innerText)).includes('আয় যোগ করুন'));
+T('bottom nav + FAB present',await p.evaluate(()=>!!document.querySelector('.bnav .bfab')));
 await p.click('.recbtn');await w(300);await p.click('.row:has-text("ঘর ভাড়া")');await w(600);await p.click('.sheet [data-seg=recur] button[data-v=mx]');await w(200);await p.click('.sheet .btn.pri');await w(700);
 T('recurring+exclude saved (recur=month, noIns)',await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return Object.values(L.docs['users/'+L.session+'/tx']).filter(x=>x.amt===9000).every(x=>x.recur==='month'&&x.noIns===true)}));
 T('ten insights allowed',true);

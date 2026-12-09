@@ -1,15 +1,15 @@
 import { esc, starSvg } from './util.js';
 import { DEFAULT_LOGO } from './logo.js';
-export const DASH = [['chart', 'খাত অনুযায়ী চার্ট'], ['loan', 'ঋণ ও ধারের সারাংশ'], ['funds', 'ফান্ড ও ম্যানেজমেন্ট']];
+export const DASH = [['chart', 'খাত অনুযায়ী চার্ট'], ['due', 'বকেয়া ও পাওনার সতর্কতা'], ['notes', 'আমার নোট'], ['recent', 'সাম্প্রতিক লেনদেন'], ['loan', 'ঋণ ও ধারের সারাংশ'], ['funds', 'ফান্ড ও ম্যানেজমেন্ট']];
 export const ACCENTS = ['#ff5a1f', '#e5484d', '#d6336c', '#8e44ad', '#2f6fd6', '#0fa3b1', '#1d9d73', '#f0b400', '#a0522d', '#141210'];
-export const DEF = { name: 'আমার হিসাব', uname: '', logo: '', accent: '', cInc: '', cExp: '', cLoan: '', cSav: '', fs: 1, balMode: 'month', debtF: [], hidF: [], mend: true, card: 'soft', bg: 'warm', dash: DASH.map(([id]) => ({ id, on: true })) };
+export const DEF = { name: 'আমার হিসাব', uname: '', logo: '', accent: '', cInc: '', cExp: '', cLoan: '', cSav: '', fs: 1, balMode: 'month', debtF: [], hidF: [], mend: true, card: 'soft', bg: 'warm', insOn: true, dash: DASH.map(([id]) => ({ id, on: true })) };
 export const P = { ...DEF };
 const KEY = 'ah_prefs';
 export function normalize(o) {
   const r = { ...DEF, ...(o || {}) }; const seen = new Set(); const d = [];
   (Array.isArray(r.dash) ? r.dash : []).forEach(x => { if (x && DASH.some(y => y[0] === x.id) && !seen.has(x.id)) { seen.add(x.id); d.push({ id: x.id, on: x.on !== false }); } });
-  DASH.forEach(([id]) => { if (!seen.has(id)) d.push({ id, on: true }); });
-  r.debtF = Array.isArray(r.debtF) ? r.debtF.map(String) : []; r.hidF = Array.isArray(r.hidF) ? r.hidF.map(String) : []; r.dash = d; r.fs = +r.fs || 1; r.balMode = r.balMode === 'cum' ? 'cum' : 'month'; r.mend = r.mend !== false; return r;
+  DASH.forEach(([id], k) => { if (seen.has(id)) return; let at = 0; for (let q = k - 1; q >= 0; q--) { const f = d.findIndex(y => y.id === DASH[q][0]); if (f >= 0) { at = f + 1; break; } } d.splice(at, 0, { id, on: true }); seen.add(id); });
+  r.debtF = Array.isArray(r.debtF) ? r.debtF.map(String) : []; r.hidF = Array.isArray(r.hidF) ? r.hidF.map(String) : []; r.dash = d; r.fs = +r.fs || 1; r.balMode = r.balMode === 'cum' ? 'cum' : 'month'; r.mend = r.mend !== false; r.insOn = r.insOn !== false; return r;
 }
 export function setPrefs(o) { Object.keys(P).forEach(k => delete P[k]); Object.assign(P, normalize(o)); }
 export function loadLocal() { try { setPrefs(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { setPrefs({}); } }
