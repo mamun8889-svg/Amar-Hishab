@@ -772,9 +772,9 @@ main.pgin{animation:pgIn .28s ease-out both}
 .ins-ch .icb span{flex:1;max-width:26px;height:var(--h);border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.88);transform-origin:bottom;animation:barUp .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
 .ins-ch .icb span.hi{background:#ffd34d;box-shadow:0 0 10px rgba(255,211,77,.55)}
 .ins-ch .icl{display:flex;justify-content:space-around;gap:2px}.ins-ch .icl i{font-style:normal;font-size:9px;color:rgba(255,255,255,.8);white-space:nowrap}
-.ins-ch .ich{display:flex;flex-direction:column;gap:5px;height:52px;justify-content:center}
-.ins-ch .ich span{display:flex;align-items:center;gap:4px}.ins-ch .ich em{font-style:normal;font-size:9px;width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.9)}
-.ins-ch .ich b{display:block;height:7px;max-width:36px;width:calc(var(--w)*.36);border-radius:4px;background:rgba(255,255,255,.88);transform-origin:left;animation:barIn .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.ins-ch .ich{display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:50px}
+.ins-ch .ich span{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:5px;width:100%}.ins-ch .ich em{font-style:normal;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.92)}
+.ins-ch .ich b{display:block;height:8px;width:var(--w);min-width:5px;border-radius:4px;background:rgba(255,255,255,.88);transform-origin:left;animation:barIn .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
 .ins-ch .ich .hi b{background:#ffd34d;box-shadow:0 0 8px rgba(255,211,77,.55)}
 .ins-ch .icr{width:52px;height:52px;margin:0 auto;display:block}.icr circle{fill:none;stroke-width:6}.icr .t{stroke:rgba(255,255,255,.25)}
 .icr .a{stroke:#ffd34d;stroke-linecap:round;stroke-dasharray:var(--C);stroke-dashoffset:var(--C);animation:ringIn .9s .1s cubic-bezier(.2,.8,.2,1) forwards}.icr .a.ov{stroke:#fff}
@@ -8134,7 +8134,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.7";
+  var VER = "6.8";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -9497,29 +9497,99 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     });
     return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n);
   }
+  var numIn = (t) => {
+    const q = B2E(t || "").replace(/,/g, "").match(/\d+(\.\d+)?/);
+    return q ? +q[0] : 0;
+  };
+  var catSum = (m, cat, upto) => {
+    let e = 0;
+    monthTx(m).forEach((t) => {
+      if (t.type === "expense" && (t.cat || "\u0985\u09A8\u09CD\u09AF\u09BE\u09A8\u09CD\u09AF") === cat && (!upto || +t.date.slice(8) <= upto)) e += +t.amt || 0;
+    });
+    return e;
+  };
   function insChart(x2) {
     try {
-      const id = String(x2.id || ""), m = S.month, cur = sums(m), pm = shiftMonth(m, -1), prev = sums(pm), dMax = (a) => a.indexOf(Math.max(...a));
+      const id = String(x2.id || ""), ti = String(x2.title || ""), m = S.month, cur = sums(m), pm = shiftMonth(m, -1), prev = sums(pm), dMax = (a) => a.indexOf(Math.max(...a));
+      const td = todayStr(), isCur = m === td.slice(0, 7), upto = isCur ? +td.slice(8) : 0;
       const pctIn = () => {
         const q = B2E((x2.cs || "") + " " + (x2.big || "")).match(/(\d+)\s*%/);
         return q ? +q[1] : null;
       };
+      if (ti.startsWith("\u0985\u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u09AC\u09A1\u09BC \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF")) {
+        const big = numIn(x2.big || ti), nor = numIn(String(x2.cs || x2.sub || "").split("\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3 \u0996\u09B0\u099A")[1] || "");
+        if (big && nor) return chBars([nor, big], ["\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3", "\u098F\u0987 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"], 1, "\u0996\u09BE\u09A4\u09C7\u09B0 \u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995 \u0996\u09B0\u099A");
+        return "";
+      }
+      const cm = ti.match(/^(.+?): এ মাসে/);
+      if (cm) {
+        const c = cm[1];
+        return chBars([catSum(pm, c), catSum(m, c)], ["\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u09AE\u09BE\u09B8"], 1, c.length > 9 ? c.slice(0, 8) + "\u2026" : c);
+      }
+      if (ti.includes("\u09AE\u09BE\u09B8\u09C7\u09B0 \u0997\u09A4\u09BF")) {
+        const dim = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), dd = Math.max(1, +td.slice(8));
+        return chBars([prev.expense, Math.round(cur.expense / dd * dim)], ["\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u0997\u09A4\u09BF\u09A4\u09C7"], 1, "\u09AE\u09BE\u09B8\u09C7\u09B0 \u09AE\u09CB\u099F \u09AC\u09CD\u09AF\u09AF\u09BC");
+      }
       if (id === "mom") return chBars([prev.expense, cur.expense], ["\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u09AE\u09BE\u09B8"], 1, "\u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
       if (id === "save" || id === "over") return chBars([cur.income, cur.expense], ["\u0986\u09AF\u09BC", "\u09AC\u09CD\u09AF\u09AF\u09BC"], id === "over" ? 1 : 0, "\u0986\u09AF\u09BC \u09AC\u09A8\u09BE\u09AE \u09AC\u09CD\u09AF\u09AF\u09BC");
-      if (id === "topcat" || id === "catchg" || id === "small") {
-        const t = catTop(m, 4);
+      if (id === "topcat") {
+        const t = catTop(m, 3);
         if (t.length) return chH(t, "\u09B6\u09C0\u09B0\u09CD\u09B7 \u0996\u09BE\u09A4");
+        return "";
       }
-      if (id === "topday" || id === "unusual" || id === "wday") {
-        const v2 = expDays(7);
-        if (Math.max(...v2) > 0) return chBars(v2, null, dMax(v2), "\u09ED \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
+      if (id === "catchg") {
+        const c = ti.split(" \u0996\u09BE\u09A4\u09C7")[0];
+        return chBars([catSum(pm, c, upto), catSum(m, c, upto)], ["\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u09AE\u09BE\u09B8"], 1, c.length > 9 ? c.slice(0, 8) + "\u2026" : c);
+      }
+      if (id === "small") {
+        const sv = numIn(x2.big);
+        if (sv && cur.expense) return chBars([sv, Math.max(0, cur.expense - sv)], ["\u099B\u09CB\u099F \u0996\u09B0\u099A", "\u09AC\u09BE\u0995\u09BF"], 0, "\u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 \u09AD\u09BE\u0997");
+        return "";
+      }
+      if (id === "repeat") {
+        const tot = numIn(String(x2.cs || "").split("\u09AE\u09CB\u099F")[1] || "");
+        if (tot && cur.expense) return chRing(tot / cur.expense * 100, "\u09AE\u09CB\u099F \u0996\u09B0\u099A\u09C7\u09B0 \u0985\u0982\u09B6");
+        return "";
+      }
+      if (id === "topday") {
+        const dm = {};
+        monthTx(m).forEach((t2) => {
+          if (t2.type === "expense") dm[t2.date] = (dm[t2.date] || 0) + (+t2.amt || 0);
+        });
+        const t = Object.entries(dm).sort((a, b) => b[1] - a[1]).slice(0, 5).sort((a, b) => a[0] < b[0] ? -1 : 1);
+        if (t.length) {
+          const v = t.map((z) => z[1]);
+          return chBars(v, t.map((z) => toBn(+z[0].slice(8))), dMax(v), "\u09B6\u09C0\u09B0\u09CD\u09B7 \u09EB \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
+        }
+        return "";
+      }
+      if (id === "unusual") {
+        const v = expDays(7);
+        if (Math.max(...v) > 0) return chBars(v, null, dMax(v), "\u09ED \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
+        return "";
+      }
+      if (id === "wday") {
+        const sum2 = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0], now = /* @__PURE__ */ new Date();
+        for (let k = 0; k < 90; k++) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k);
+          cnt[d.getDay()]++;
+        }
+        const lo = dstr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 89));
+        [m, shiftMonth(m, -1), shiftMonth(m, -2), shiftMonth(m, -3)].forEach((k) => monthTx(k).forEach((t) => {
+          if (t.type === "expense" && t.date >= lo && t.date <= dstr(now)) {
+            const w = new Date(+t.date.slice(0, 4), +t.date.slice(5, 7) - 1, +t.date.slice(8, 10)).getDay();
+            sum2[w] += +t.amt || 0;
+          }
+        }));
+        const v = sum2.map((a, i) => a / Math.max(1, cnt[i]));
+        return chBars(v, ["\u09B0", "\u09B8\u09CB", "\u09AE", "\u09AC\u09C1", "\u09AC\u09C3", "\u09B6\u09C1", "\u09B6"], dMax(v), "\u09AC\u09BE\u09B0\u09AD\u09BF\u09A4\u09CD\u09A4\u09BF\u0995 \u0997\u09A1\u09BC \u09AC\u09CD\u09AF\u09AF\u09BC");
       }
       if (id === "trend") {
-        const v2 = [shiftMonth(m, -2), shiftMonth(m, -1), m].map((k) => sums(k).expense);
-        return chBars(v2, ["\u09E8 \u09AE\u09BE\u09B8", "\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u09AE\u09BE\u09B8"], 2, "\u09E9 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
+        const v = [shiftMonth(m, -2), shiftMonth(m, -1), m].map((k) => sums(k).expense);
+        return chBars(v, ["\u09E8 \u09AE\u09BE\u09B8", "\u0997\u09A4 \u09AE\u09BE\u09B8", "\u098F \u09AE\u09BE\u09B8"], 2, "\u09E9 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
       }
       if (id === "fc") {
-        const dim = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), dd = Math.max(1, +todayStr().slice(8));
+        const dim = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), dd = Math.max(1, +td.slice(8));
         return chBars([cur.expense, Math.round(cur.expense / dd * dim)], ["\u098F\u0996\u09A8", "\u09AE\u09BE\u09B8\u09B6\u09C7\u09B7"], 1, "\u09AC\u09CD\u09AF\u09AF\u09BC\u09C7\u09B0 \u0997\u09A4\u09BF");
       }
       if (id === "debt" || id === "recv") {
@@ -9530,22 +9600,25 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           else o -= n;
         });
         if (g + o > 0) return chBars([g, o], ["\u09AA\u09BE\u0993\u09A8\u09BE", "\u09A6\u09C7\u09A8\u09BE"], id === "debt" ? 1 : 0, "\u09A6\u09C7\u09A8\u09BE-\u09AA\u09BE\u0993\u09A8\u09BE");
+        return "";
       }
       if (/^(bo|bw|bf)/.test(id) || id.startsWith("goal")) {
         const p = pctIn();
         if (p != null) return chRing(p, id.startsWith("goal") ? "\u09B2\u0995\u09CD\u09B7\u09CD\u09AF \u09AA\u09C2\u09B0\u09A3" : "\u09AC\u09BE\u099C\u09C7\u099F \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0");
+        return "";
       }
       if (x2.ic === "\u{1F52E}" && sm) {
         const F = sm.forecast();
         if (F && F.full && F.full.mid) {
-          const a = F.full.mid.slice(0, 31), v2 = [];
-          for (let i = 0; i < 12; i++) v2.push(a[Math.round(i * (a.length - 1) / 11)]);
-          return chLine(v2, "\u09E9\u09E6 \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8");
+          const a = F.full.mid.slice(0, 31), v = [];
+          for (let i = 0; i < 12; i++) v.push(a[Math.round(i * (a.length - 1) / 11)]);
+          return chLine(v, "\u09E9\u09E6 \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AA\u09C2\u09B0\u09CD\u09AC\u09BE\u09AD\u09BE\u09B8");
         }
       }
-      const v = expDays(7);
-      if (Math.max(...v) > 0) return chBars(v, null, dMax(v), "\u09ED \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
-      if (cur.income + cur.expense > 0) return chBars([cur.income, cur.expense], ["\u0986\u09AF\u09BC", "\u09AC\u09CD\u09AF\u09AF\u09BC"], 1, "\u0986\u09AF\u09BC \u09AC\u09A8\u09BE\u09AE \u09AC\u09CD\u09AF\u09AF\u09BC");
+      if (x2.state === "few") {
+        const v = expDays(7);
+        if (Math.max(...v) > 0) return chBars(v, null, dMax(v), "\u09ED \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC");
+      }
     } catch (e) {
       console.error(e);
     }
@@ -9553,7 +9626,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   }
   var insInner = () => {
     const K = '<span class="ins-k">\u{1F9E0} \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3</span>';
-    if (INS.state === "few") return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09CD\u09AF\u09BE\u099F\u09BE\u09B0\u09CD\u09A8 \u09A4\u09C8\u09B0\u09BF \u09B9\u099A\u09CD\u099B\u09C7</b><small class="ins-s">\u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u09B9\u09B2\u09C7 \u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964</small></div>${insChart({}) || '<span class="ins-ic">\u{1F4CA}</span>'}</div>`;
+    if (INS.state === "few") return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09CD\u09AF\u09BE\u099F\u09BE\u09B0\u09CD\u09A8 \u09A4\u09C8\u09B0\u09BF \u09B9\u099A\u09CD\u099B\u09C7</b><small class="ins-s">\u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u09B9\u09B2\u09C7 \u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964</small></div>${insChart({ state: "few" }) || '<span class="ins-ic">\u{1F4CA}</span>'}</div>`;
     const x2 = INS.list[INS.i];
     if (!x2) return "";
     const tag = x2.d.k !== "none" ? "button" : "div";
