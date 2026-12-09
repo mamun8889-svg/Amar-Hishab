@@ -773,7 +773,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "6.5";
+const VER = "6.6";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1193,13 +1193,39 @@ const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums
 const rp = installRp({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
 // ---------- স্মার্ট ইনসাইট কার্ড ----------
 const INS = { list: [], state: 'few', i: 0, pause: 0, swiped: 0, last: Date.now() };
-const miniBars = () => { const f = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const v = []; const now = new Date(); for (let k = 6; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k); let e = 0; try { monthTx(f(d).slice(0, 7)).forEach(x => { if (x.date === f(d) && x.type === 'expense') e += +x.amt || 0; }); } catch (x) {} v.push(e); } const mx = Math.max(...v); if (!mx) return ''; return `<span class="ins-ch" aria-hidden="true"><span class="icb">${v.map((e, k) => `<span class="${k === 6 ? 'now' : ''}" style="--h:${Math.max(8, Math.round(e / mx * 100))}%;--d:${k * 70}ms"></span>`).join('')}</span><small>৭ দিনের ব্যয়</small></span>`; };
+const B2E = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const chWrap = (svg, cap) => `<span class="ins-ch" aria-hidden="true">${svg}<small>${cap}</small></span>`;
+const chBars = (v, lab, hi, cap) => { const mx = Math.max(...v, 1); return chWrap(`<span class="icb">${v.map((e, k) => `<span class="${k === hi ? 'hi' : ''}" style="--h:${Math.max(7, Math.round(Math.max(e, 0) / mx * 100))}%;--d:${k * 80}ms"></span>`).join('')}</span>${lab ? `<span class="icl">${lab.map(l => `<i>${l}</i>`).join('')}</span>` : ''}`, cap); };
+const chH = (items, cap) => { const mx = Math.max(...items.map(x => x[1]), 1); return chWrap(`<span class="ich">${items.map((x, k) => `<span class="${k === 0 ? 'hi' : ''}"><em>${esc(x[0])}</em><b style="--w:${Math.max(6, Math.round(x[1] / mx * 100))}%;--d:${k * 90}ms"></b></span>`).join('')}</span>`, cap); };
+const chRing = (pct, cap) => { const p = Math.max(0, Math.min(100, pct)), C = 2 * Math.PI * 22; return chWrap(`<svg class="icr" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" class="t"/><circle cx="28" cy="28" r="22" class="a${pct > 100 ? ' ov' : ''}" style="--C:${C.toFixed(1)};--o:${(C * (1 - p / 100)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle">${toBn(Math.round(pct))}%</text></svg>`, cap); };
+const chLine = (v, cap) => { const W = 92, H = 50, mn = Math.min(...v), mx = Math.max(...v), r = (mx - mn) || 1, X = i => 3 + i * (W - 6) / (v.length - 1), Y = x => H - 5 - (x - mn) / r * (H - 12); const d = v.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1)).join(' '); const z = mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/>` : ''; return chWrap(`<svg class="icn" viewBox="0 0 ${W} ${H}">${z}<path d="${d} L${X(v.length - 1)} ${H} L${X(0)} ${H}Z" class="fl"/><path d="${d}" class="ln" pathLength="1"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.2" class="dt"/></svg>`, cap); };
+const dstr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function expDays(n) { const v = [], now = new Date(); for (let k = n - 1; k >= 0; k--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k), ds = dstr(d); let e = 0; monthTx(ds.slice(0, 7)).forEach(x => { if (x.date === ds && x.type === 'expense') e += +x.amt || 0; }); v.push(e); } return v; }
+function catTop(m, n) { const c = {}; monthTx(m).forEach(t => { if (t.type === 'expense') { const k = t.cat || 'অন্যান্য'; c[k] = (c[k] || 0) + (+t.amt || 0); } }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); }
+function insChart(x) {
+  try {
+    const id = String(x.id || ''), m = S.month, cur = sums(m), pm = shiftMonth(m, -1), prev = sums(pm), dMax = a => a.indexOf(Math.max(...a));
+    const pctIn = () => { const q = B2E((x.cs || '') + ' ' + (x.big || '')).match(/(\d+)\s*%/); return q ? +q[1] : null; };
+    if (id === 'mom') return chBars([prev.expense, cur.expense], ['গত মাস', 'এ মাস'], 1, 'মাসের ব্যয়');
+    if (id === 'save' || id === 'over') return chBars([cur.income, cur.expense], ['আয়', 'ব্যয়'], id === 'over' ? 1 : 0, 'আয় বনাম ব্যয়');
+    if (id === 'topcat' || id === 'catchg' || id === 'small') { const t = catTop(m, 4); if (t.length) return chH(t, 'শীর্ষ খাত'); }
+    if (id === 'topday' || id === 'unusual' || id === 'wday') { const v = expDays(7); if (Math.max(...v) > 0) return chBars(v, null, dMax(v), '৭ দিনের ব্যয়'); }
+    if (id === 'trend') { const v = [shiftMonth(m, -2), shiftMonth(m, -1), m].map(k => sums(k).expense); return chBars(v, ['২ মাস', 'গত মাস', 'এ মাস'], 2, '৩ মাসের ব্যয়'); }
+    if (id === 'fc') { const dim = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(), dd = Math.max(1, +todayStr().slice(8)); return chBars([cur.expense, Math.round(cur.expense / dd * dim)], ['এখন', 'মাসশেষ'], 1, 'ব্যয়ের গতি'); }
+    if (id === 'debt' || id === 'recv') { let g = 0, o = 0; DB.people.forEach(p => { const n = pStats(p).net; if (n > 0) g += n; else o -= n; }); if (g + o > 0) return chBars([g, o], ['পাওনা', 'দেনা'], id === 'debt' ? 1 : 0, 'দেনা-পাওনা'); }
+    if (/^(bo|bw|bf)/.test(id) || id.startsWith('goal')) { const p = pctIn(); if (p != null) return chRing(p, id.startsWith('goal') ? 'লক্ষ্য পূরণ' : 'বাজেট ব্যবহার'); }
+    if (x.ic === '🔮' && sm) { const F = sm.forecast(); if (F && F.full && F.full.mid) { const a = F.full.mid.slice(0, 31), v = []; for (let i = 0; i < 12; i++) v.push(a[Math.round(i * (a.length - 1) / 11)]); return chLine(v, '৩০ দিনের পূর্বাভাস'); } }
+    const v = expDays(7); if (Math.max(...v) > 0) return chBars(v, null, dMax(v), '৭ দিনের ব্যয়');
+    if (cur.income + cur.expense > 0) return chBars([cur.income, cur.expense], ['আয়', 'ব্যয়'], 1, 'আয় বনাম ব্যয়');
+  } catch (e) { console.error(e); }
+  return '';
+}
 const insInner = () => {
   const K = '<span class="ins-k">🧠 স্মার্ট আর্থিক বিশ্লেষণ</span>';
-  if (INS.state === 'few') return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">আপনার মাসিক প্যাটার্ন তৈরি হচ্ছে</b><small class="ins-s">আরও কিছু হিসাব যোগ হলে বিস্তারিত বিশ্লেষণ দেখা যাবে।</small></div>${miniBars() || '<span class="ins-ic">📊</span>'}</div>`;
+  if (INS.state === 'few') return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">আপনার মাসিক প্যাটার্ন তৈরি হচ্ছে</b><small class="ins-s">আরও কিছু হিসাব যোগ হলে বিস্তারিত বিশ্লেষণ দেখা যাবে।</small></div>${insChart({}) || '<span class="ins-ic">📊</span>'}</div>`;
   const x = INS.list[INS.i]; if (!x) return '';
   const tag = x.d.k !== 'none' ? 'button' : 'div';
-  return `<${tag} class="insb tone-${x.tone}"${tag === 'button' ? ` data-act="ins-open" aria-label="বিস্তারিত দেখুন: ${esc(x.title)}"` : ''}><div class="ins-t">${K}<b class="ins-h">${esc(x.title)}</b>${x.big ? `<strong class="ins-big">${esc(x.big)}</strong>` : ''}<small class="ins-s">${esc(x.cs || x.sub)}</small>${tag === 'button' ? '<span class="ins-a">বিস্তারিত দেখুন →</span>' : ''}</div>${miniBars() || `<span class="ins-ic">${x.ic}</span>`}</${tag}>`;
+  return `<${tag} class="insb tone-${x.tone}"${tag === 'button' ? ` data-act="ins-open" aria-label="বিস্তারিত দেখুন: ${esc(x.title)}"` : ''}><div class="ins-t">${K}<b class="ins-h">${esc(x.title)}</b>${x.big ? `<strong class="ins-big">${esc(x.big)}</strong>` : ''}<small class="ins-s">${esc(x.cs || x.sub)}</small>${tag === 'button' ? '<span class="ins-a">বিস্তারিত দেখুন →</span>' : ''}</div>${insChart(x) || `<span class="ins-ic">${x.ic}</span>`}</${tag}>`;
 };
 function fitIns() {
   document.querySelectorAll('.insb .ins-h,.insb .ins-s').forEach(el => { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize); for (let k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && f > 11; k++) { f -= 0.75; el.style.fontSize = f + 'px'; } });
@@ -1231,7 +1257,7 @@ function insOpen() {
   const html = detailHtml(x); if (!html) return;
   openSheet(html, sh => { const b = sh.querySelector('[data-ins=cat]'); if (b) b.onclick = () => { closeSheet(); S.pendQ = b.dataset.c; go('#/book/expense'); }; });
 }
-window.__INS = INS;
+window.__INS = INS; window.__INS_R = () => { const w = document.querySelector('.insw'); if (w) { w.innerHTML = insInner(); fitIns(); } };
 setInterval(() => { if (document.hidden || Date.now() - INS.last < 5000 || INS.list.length < 2 || !document.querySelector('.insc')) return; if (document.getElementById('sheetRoot').classList.contains('open')) { INS.last = Date.now(); return; } insGo(1); }, 500);
 { let sx = 0, sy = 0, on = false; $app.addEventListener('touchstart', e => { on = !!e.target.closest('.insc'); if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
   $app.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { INS.swiped = Date.now(); insGo(dx < 0 ? 1 : -1); } }, { passive: true }); }
