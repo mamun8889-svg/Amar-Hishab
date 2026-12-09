@@ -7,7 +7,7 @@ await p.click('header.top a[href="#/search"]');await w(500);T('search page opens
 const v0=await p.evaluate(()=>window.__v);await p.goto(base+'#/home');await w(400);await p.click('.bn2:has-text("হিসাব")');await w(300);const v1=await p.evaluate(()=>window.__v);T('haptic fires on tap',v1>v0);
 T('pgin class on main',await p.locator('main.pgin').count()===1);
 T('empty state has CTA',await p.locator('.empty3 [data-act=qa]').count()===1);
-await p.click('.empty3 [data-act=qa]');await w(400);T('CTA opens quick-add',await p.locator('#sheetRoot .qa').count()===6);
+await p.click('.empty3 [data-act=qa]');await w(400);T('CTA opens quick-add',await p.locator('#sheetRoot [data-i]').count()===6);
 await p.evaluate(()=>{const r=document.querySelector('#sheetRoot');r.innerHTML='';r.classList.remove('open')});
 // haptic off
 await p.goto(base+'#/settings');await w(500);if(!await p.locator('[data-act=pf][data-k=haptic]').count()){await p.click('[data-act=sg][data-g=look]');await w(300)}

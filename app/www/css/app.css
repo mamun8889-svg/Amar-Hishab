@@ -741,3 +741,24 @@ main.pgin{animation:pgIn .28s ease-out both}
 .donut svg{animation:dnIn .75s cubic-bezier(.2,.8,.2,1) both}
 .bar i,.bar u,.lprog i,.smbar i,.smbar u{transform-origin:left center;animation:barIn .7s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.donut svg,.bar i,.bar u,.lprog i,.smbar i,.smbar u{animation:none}}
+
+/* v6.4b — ＋ শিট (ছোট আইকন, কম্প্যাক্ট) ও স্মার্ট কার্ডের মিনি চার্ট */
+.qhd{margin:0 0 10px}.qhd h3{font:800 18px var(--sans)}
+.qtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.qp{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:0;border-radius:14px;color:#fff;cursor:pointer;font:800 15px var(--sans);transition:transform .12s}
+.qp svg{width:18px;height:18px;padding:3px;border-radius:50%;background:rgba(255,255,255,.25)}
+.qp.inc{background:linear-gradient(135deg,#10b981,#047857)}.qp.exp{background:linear-gradient(135deg,#fb7185,#be123c)}.qp:active{transform:scale(.97)}
+.qlist{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.qr{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
+.qr:last-child{border-bottom:0}.qr:active{background:var(--chip)}
+.qr .qe{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:var(--chip)}
+.qr.l4 .qe{background:linear-gradient(135deg,#8b5cf6,#2f5bea)}
+.qr .qt{flex:1;min-width:0}.qr .qt b{display:block;font:700 14px/1.3 var(--sans)}.qr .qt small{display:block;color:var(--mut);font:500 11.5px/1.3 var(--sans)}
+.qr .qc{color:var(--mut);font-size:20px}
+.ins-ch{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;position:relative;z-index:1}
+.ins-ch .icb{display:flex;align-items:flex-end;justify-content:space-between;gap:3px;width:100%;height:52px}
+.ins-ch .icb span{flex:1;height:var(--h);border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--c,var(--acc)) 45%,transparent);transform-origin:bottom;animation:barUp .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.ins-ch .icb span.now{background:var(--c,var(--acc))}
+.ins-ch small{margin:0!important;font-size:10px!important;color:var(--mut);white-space:nowrap}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ins-ch .icb span{animation:none}}

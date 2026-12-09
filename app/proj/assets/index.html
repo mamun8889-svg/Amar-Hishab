@@ -752,6 +752,27 @@ main.pgin{animation:pgIn .28s ease-out both}
 .donut svg{animation:dnIn .75s cubic-bezier(.2,.8,.2,1) both}
 .bar i,.bar u,.lprog i,.smbar i,.smbar u{transform-origin:left center;animation:barIn .7s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.donut svg,.bar i,.bar u,.lprog i,.smbar i,.smbar u{animation:none}}
+
+/* v6.4b — ＋ শিট (ছোট আইকন, কম্প্যাক্ট) ও স্মার্ট কার্ডের মিনি চার্ট */
+.qhd{margin:0 0 10px}.qhd h3{font:800 18px var(--sans)}
+.qtop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.qp{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:0;border-radius:14px;color:#fff;cursor:pointer;font:800 15px var(--sans);transition:transform .12s}
+.qp svg{width:18px;height:18px;padding:3px;border-radius:50%;background:rgba(255,255,255,.25)}
+.qp.inc{background:linear-gradient(135deg,#10b981,#047857)}.qp.exp{background:linear-gradient(135deg,#fb7185,#be123c)}.qp:active{transform:scale(.97)}
+.qlist{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.qr{display:flex;align-items:center;gap:11px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
+.qr:last-child{border-bottom:0}.qr:active{background:var(--chip)}
+.qr .qe{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;background:var(--chip)}
+.qr.l4 .qe{background:linear-gradient(135deg,#8b5cf6,#2f5bea)}
+.qr .qt{flex:1;min-width:0}.qr .qt b{display:block;font:700 14px/1.3 var(--sans)}.qr .qt small{display:block;color:var(--mut);font:500 11.5px/1.3 var(--sans)}
+.qr .qc{color:var(--mut);font-size:20px}
+.ins-ch{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;position:relative;z-index:1}
+.ins-ch .icb{display:flex;align-items:flex-end;justify-content:space-between;gap:3px;width:100%;height:52px}
+.ins-ch .icb span{flex:1;height:var(--h);border-radius:4px 4px 2px 2px;background:color-mix(in srgb,var(--c,var(--acc)) 45%,transparent);transform-origin:bottom;animation:barUp .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.ins-ch .icb span.now{background:var(--c,var(--acc))}
+.ins-ch small{margin:0!important;font-size:10px!important;color:var(--mut);white-space:nowrap}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.ins-ch .icb span{animation:none}}
 </style>
 </head>
 <body>
@@ -7118,10 +7139,10 @@ ${xr}
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-\u098F\u09B0 \u0996\u09BE\u09A4\u09BE \u09A6\u09C7\u0996\u099B\u09C7\u09A8 \u2014 \u0986\u09AA\u09A8\u09BF \u09B8\u09C1\u09AA\u09BE\u09B0 \u098F\u09A1\u09AE\u09BF\u09A8</span><button data-act="back-self">\u09A8\u09BF\u099C\u09C7\u09B0 \u0996\u09BE\u09A4\u09BE\u09AF\u09BC \u09AB\u09BF\u09B0\u09C1\u09A8</button></div>` : ""}
   <main>${body}</main>
   ${bar2 ? `<div class="actbar${NAVR.has(n) ? " hasnav" : ""}">${bar2}</div>` : ""}
-  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home", "h1")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book", "h2")}${bnt("#/accounts", I.wallet, "\u099F\u09BE\u0995\u09BE", n === "accounts", "h3")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/loans", I.loan, "\u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan", "h4")}${bnt("#/reports", I.rep, "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports", "h5")}${bnt("#/smart", '<span class="bem">\u2728</span>', "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart", "h6")}</nav>` : ""}
+  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home", "h1")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book", "h2")}${bnt("#/accounts", I.wallet, "\u099F\u09BE\u0995\u09BE", n === "accounts", "h3")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/notes", I.note, "\u09A8\u09CB\u099F", n === "notes" || n === "note", "h4")}${bnt("#/reports", I.rep, "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports", "h5")}${bnt("#/smart", '<span class="bem">\u2728</span>', "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart", "h6")}</nav>` : ""}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="\u09AE\u09C7\u09A8\u09C1"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
-  ${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/notes", I.note, "\u{1F4DD} \u0986\u09AE\u09BE\u09B0 \u09A8\u09CB\u099F", n === "notes" || n === "note")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
+  ${dm("#/budget", I.rep, "\u{1F3AF} \u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/loans", I.loan, "\u{1F91D} \u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/search", I.book, "\u{1F50D} \u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
   <div class="dsep"></div>${fm.KS.map((k) => {
       const c = fm.cfg(k);
       return dm("#/fm/" + k, c.logo ? `<img class="lg" src="${esc(c.logo)}" width="22" height="22" alt="">` : `<span class="fmi">${esc(c.e)}</span>`, esc(c.name), n === "fm" && r.a === k);
@@ -8102,7 +8123,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "6.4";
+  var VER = "6.5";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8679,18 +8700,18 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return fab();
         case "qa": {
           buzz();
-          const go2 = (f) => () => f();
-          const it = [["inc", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', "\u0986\u09AF\u09BC", "\u099F\u09BE\u0995\u09BE \u098F\u09B2\u09CB", () => txForm(null, "income")], ["exp", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>', "\u09AC\u09CD\u09AF\u09AF\u09BC", "\u0996\u09B0\u099A \u0995\u09B0\u09B2\u09BE\u09AE", () => txForm(null, "expense")], ["loan", "\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u0995\u09C7 \u09A6\u09BF\u09B2\u09BE\u09AE", () => qLoan("lend")], ["loan2", "\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A5\u09C7\u0995\u09C7 \u09A8\u09BF\u09B2\u09BE\u09AE", () => qLoan("borrow")], ["sav", "\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A5\u09C7\u0995\u09C7 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7", () => xfForm()], ["ai", "\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "\u09B2\u09BF\u0996\u09C7 \u09AC\u09BE \u09AC\u09B2\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09BF\u09A8", () => {
+          const sv = (d2, w = 2.4) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d2}</svg>`;
+          const it = [["inc", sv('<path d="M12 5v14M5 12h14"/>', 3), "\u0986\u09AF\u09BC", () => txForm(null, "income")], ["exp", sv('<path d="M5 12h14"/>', 3), "\u09AC\u09CD\u09AF\u09AF\u09BC", () => txForm(null, "expense")], ["l1", "\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u0995\u09C7 \u099F\u09BE\u0995\u09BE \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF", () => qLoan("lend")], ["l2", "\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A5\u09C7\u0995\u09C7 \u09A8\u09BF\u09AF\u09BC\u09C7\u099B\u09BF", () => qLoan("borrow")], ["l3", "\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A5\u09C7\u0995\u09C7 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7", () => xfForm()], ["l4", "\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "\u09B2\u09BF\u0996\u09C7 \u09AC\u09BE \u09AC\u09B2\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09BF\u09A8", () => {
             go("#/smart");
             setTimeout(() => {
               const q = document.getElementById("sm_txt");
               q && q.focus();
             }, 350);
           }]];
-          const t = (x2, i) => `<button class="qa ${x2[0]}" data-i="${i}"><span class="qi">${x2[1]}</span><b>${x2[2]}</b><small>${x2[3]}</small></button>`;
-          return openSheet(`<div class="qhd"><h3>\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</h3><p>\u0995\u09C0 \u09AF\u09CB\u0997 \u0995\u09B0\u09A4\u09C7 \u099A\u09BE\u09A8?</p></div><div class="qbig">${t(it[0], 0)}${t(it[1], 1)}</div><div class="qrow">${t(it[2], 2)}${t(it[3], 3)}</div>${t(it[4], 4).replace('class="qa', 'class="qa wide')}${t(it[5], 5).replace('class="qa', 'class="qa wide')}`, (sh) => sh.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
+          const row = (x2, i) => `<button class="qr ${x2[0]}" data-i="${i}"><span class="qe">${x2[1]}</span><span class="qt"><b>${x2[2]}</b><small>${x2[3]}</small></span><span class="qc">\u203A</span></button>`;
+          return openSheet(`<div class="qhd"><h3>\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</h3></div><div class="qtop"><button class="qp inc" data-i="0">${it[0][1]}<b>\u0986\u09AF\u09BC</b></button><button class="qp exp" data-i="1">${it[1][1]}<b>\u09AC\u09CD\u09AF\u09AF\u09BC</b></button></div><div class="qlist">${[2, 3, 4, 5].map((i) => row(it[i], i)).join("")}</div>`, (sh) => sh.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
             closeSheet();
-            it[b.dataset.i][4]();
+            it[b.dataset.i][b.dataset.i < 2 ? 3 : 4]();
           }));
         }
         case "menu":
@@ -9422,13 +9443,32 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   }, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
   var rp = install5({ S, DB, tk, toBn, monthLabel, shiftMonth, monthTx, accName, saveBin, toast, pl, todayStr });
   var INS = { list: [], state: "few", i: 0, pause: 0, swiped: 0, last: Date.now() };
+  var miniBars = () => {
+    const f = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const v = [];
+    const now = /* @__PURE__ */ new Date();
+    for (let k = 6; k >= 0; k--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k);
+      let e = 0;
+      try {
+        monthTx(f(d).slice(0, 7)).forEach((x2) => {
+          if (x2.date === f(d) && x2.type === "expense") e += +x2.amt || 0;
+        });
+      } catch (x2) {
+      }
+      v.push(e);
+    }
+    const mx = Math.max(...v);
+    if (!mx) return "";
+    return `<span class="ins-ch" aria-hidden="true"><span class="icb">${v.map((e, k) => `<span class="${k === 6 ? "now" : ""}" style="--h:${Math.max(8, Math.round(e / mx * 100))}%;--d:${k * 70}ms"></span>`).join("")}</span><small>\u09ED \u09A6\u09BF\u09A8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC</small></span>`;
+  };
   var insInner = () => {
     const K = '<span class="ins-k">\u{1F9E0} \u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u0986\u09B0\u09CD\u09A5\u09BF\u0995 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3</span>';
-    if (INS.state === "few") return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09CD\u09AF\u09BE\u099F\u09BE\u09B0\u09CD\u09A8 \u09A4\u09C8\u09B0\u09BF \u09B9\u099A\u09CD\u099B\u09C7</b><small class="ins-s">\u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u09B9\u09B2\u09C7 \u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964</small></div><span class="ins-ic">\u{1F4CA}</span></div>`;
+    if (INS.state === "few") return `<div class="insb tone-info"><div class="ins-t">${K}<b class="ins-h">\u0986\u09AA\u09A8\u09BE\u09B0 \u09AE\u09BE\u09B8\u09BF\u0995 \u09AA\u09CD\u09AF\u09BE\u099F\u09BE\u09B0\u09CD\u09A8 \u09A4\u09C8\u09B0\u09BF \u09B9\u099A\u09CD\u099B\u09C7</b><small class="ins-s">\u0986\u09B0\u0993 \u0995\u09BF\u099B\u09C1 \u09B9\u09BF\u09B8\u09BE\u09AC \u09AF\u09CB\u0997 \u09B9\u09B2\u09C7 \u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09AC\u09BF\u09B6\u09CD\u09B2\u09C7\u09B7\u09A3 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7\u0964</small></div>${miniBars() || '<span class="ins-ic">\u{1F4CA}</span>'}</div>`;
     const x2 = INS.list[INS.i];
     if (!x2) return "";
     const tag = x2.d.k !== "none" ? "button" : "div";
-    return `<${tag} class="insb tone-${x2.tone}"${tag === "button" ? ` data-act="ins-open" aria-label="\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8: ${esc(x2.title)}"` : ""}><div class="ins-t">${K}<b class="ins-h">${esc(x2.title)}</b>${x2.big ? `<strong class="ins-big">${esc(x2.big)}</strong>` : ""}<small class="ins-s">${esc(x2.cs || x2.sub)}</small>${tag === "button" ? '<span class="ins-a">\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8 \u2192</span>' : ""}</div><span class="ins-ic">${x2.ic}</span></${tag}>`;
+    return `<${tag} class="insb tone-${x2.tone}"${tag === "button" ? ` data-act="ins-open" aria-label="\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8: ${esc(x2.title)}"` : ""}><div class="ins-t">${K}<b class="ins-h">${esc(x2.title)}</b>${x2.big ? `<strong class="ins-big">${esc(x2.big)}</strong>` : ""}<small class="ins-s">${esc(x2.cs || x2.sub)}</small>${tag === "button" ? '<span class="ins-a">\u09AC\u09BF\u09B8\u09CD\u09A4\u09BE\u09B0\u09BF\u09A4 \u09A6\u09C7\u0996\u09C1\u09A8 \u2192</span>' : ""}</div>${miniBars() || `<span class="ins-ic">${x2.ic}</span>`}</${tag}>`;
   };
   function fitIns() {
     document.querySelectorAll(".insb .ins-h,.insb .ins-s").forEach((el2) => {
