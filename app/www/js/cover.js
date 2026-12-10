@@ -18,7 +18,11 @@ const idbSet = (k, v) => idb().then(d => new Promise(ok => { const t = d.transac
 
 const LANGS = [['off', 'বন্ধ'], ['ar', 'আরবি'], ['en', 'ইংরেজি'], ['fa', 'ফারসি'], ['ur', 'উর্দু']];
 const TOPICS = [...new Set(QUOTES.map(q => q.topic))];
+let REMOTE = [];
+try { const j = JSON.parse(localStorage.getItem('ah_quotes_c') || 'null'); if (j && Array.isArray(j.items)) REMOTE = j.items; } catch (e) {}
+const ymd = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
 function todayQ() {
+  if (CFG.lang !== 'off') { const r = REMOTE.find(x => x && x.date === ymd() && x.lang === CFG.lang && x.text && x.bn); if (r) return { text: String(r.text), bn: String(r.bn), source: String(r.source || ''), topic: String(r.topic || ''), lang: r.lang, long: String(r.text).length > 70 }; }
   if (CFG.lang === 'off' || !LANGS.some(l => l[0] === CFG.lang)) return null;
   let L = QUOTES.filter(q => !(CFG.topics || []).length || CFG.topics.includes(q.topic)); if (!L.length) L = QUOTES;
   const n = new Date(), doy = Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(n.getFullYear(), 0, 0)) / 864e5);
@@ -30,7 +34,10 @@ const star = sz => `<svg viewBox="0 0 44 44" width="${sz}" height="${sz}" aria-h
 const tile = (flip) => { const id = 'cvp' + (++uid); return `<svg class="cvt${flip ? ' fl' : ''}" width="100%" height="100%" aria-hidden="true"><defs><pattern id="${id}" width="44" height="44" patternUnits="userSpaceOnUse">${sq('cvs')}${sq('cvs', 1)}<circle cx="0" cy="0" r="2.2" class="cvg"/><circle cx="44" cy="0" r="2.2" class="cvg"/><circle cx="0" cy="44" r="2.2" class="cvg"/><circle cx="44" cy="44" r="2.2" class="cvg"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`; };
 const FP = '<svg viewBox="0 0 24 24" class="cvfp" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v3M19 10v6a7 7 0 0 1-3 5.7M8 20.5A8 8 0 0 1 8 12a4 4 0 0 1 8 0v4.5M12 12v6M8.5 12v4.5"/></svg>';
 
-export function install({ getName, repaint }) {
+export function install({ getName, repaint, fetchQuotes }) {
+  // দিনে একবার অনলাইন বাণী নামিয়ে ক্যাশ; ব্যর্থ হলে ভেতরের ৩০টিই চলে
+  const syncQ = async () => { try { const d = localStorage.getItem('ah_quotes_d'); if (d === ymd() || !fetchQuotes) return; const l = await Promise.race([fetchQuotes(), new Promise((_, no) => setTimeout(no, 8000))]); if (!Array.isArray(l)) return; REMOTE = l.filter(x => x && typeof x.text === 'string' && ['ar', 'en', 'fa', 'ur'].includes(x.lang)).map(x => ({ lang: x.lang, text: x.text, bn: x.bn || '', source: x.source || '', topic: x.topic || '', date: x.date || '' })); localStorage.setItem('ah_quotes_c', JSON.stringify({ items: REMOTE })); localStorage.setItem('ah_quotes_d', ymd()); repaint(); } catch (e) {} };
+  setTimeout(syncQ, 4000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncQ(); });
   const logoImg = sz => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * .72))}</span>`;
   const quote = () => { const q = todayQ(); return q ? `<div class="cvqb l-${q.lang}${q.long ? ' lg' : ''}"><span dir="auto" class="cvmt">${esc(q.text)}</span><span class="cvbn">${esc(q.bn)}</span><small class="cvsr">${esc(q.source)}</small></div>` : ''; };
   const phrase = () => quote() || '<span dir="auto" class="cvar">بِسْمِ اللَّهِ</span>';
@@ -154,5 +161,5 @@ export function install({ getName, repaint }) {
   const mid = () => { const n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5) - n; setTimeout(() => { repaint(); mid(); }, ms); }; mid();
   idbGet('bg').then(v => { if (v) { BG = v; repaint(); } });
   idbGet('logo').then(v => { if (v) { LOGO = v; repaint(); } });
-  return { wrap, settingsHtml, onAct, isAct, openAll, closeAll };
+  return { wrap, settingsHtml, onAct, isAct, openAll, closeAll, resync: () => { try { localStorage.removeItem('ah_quotes_d'); } catch (e) {} return syncQ(); } };
 }

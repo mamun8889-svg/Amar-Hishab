@@ -39,6 +39,7 @@ function bind() {
   subs.main.push(D.watch(`users/${S.target}/ln`, l => { DB.ln = l.filter(x => x.date && x.pid); bump(); }));
   subs.main.push(D.watch(`users/${S.target}/meta`, l => { DB.settings = l.find(x => x.id === 'settings') || null; const pf = l.find(x => x.id === 'prefs'); if (pf) { const { id, ...o } = pf; setPrefs(o); saveLocal(); applyPrefs(); } bump(); }));
   subs.main.push(D.watch('funds', l => { DB.funds = l.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); S.loaded.funds = 1; syncFundSubs(); bump(); }, isSuper() ? {} : { where: ['memberIds', 'array-contains', me] }));
+  if (isSuper()) subs.main.push(D.watch('quotes', l => { DB.quotes = l.sort((x, y) => String(y.date || '').localeCompare(String(x.date || ''))); bump(); }));
   if (isSuper()) subs.main.push(D.watch('users', l => { DB.users = l.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); bump(); }));
 }
 function syncFundSubs() {
@@ -788,13 +789,14 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.7";
+const VER = "7.8";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
   return `<a class="lnk back" href="#/me">‹ আমি</a><h1 class="pg">অ্যাডমিন প্যানেল</h1>
   <section class="card"><div class="h-row"><h2>ব্যবহারকারী (${toBn(DB.users.length)})</h2></div>${rows || '<p class="sub">লোড হচ্ছে…</p>'}<button class="btn pri" data-act="new-user">নতুন ব্যবহারকারী তৈরি করুন</button></section>
-  <section class="card"><h2>নিবন্ধন</h2><p class="sub">চালু থাকলে লগইন পাতা থেকে যে কেউ নিজের আইডি খুলতে পারবে।</p><div class="seg"><button data-act="signup" data-v="1" class="${S.appCfg.signup !== false ? 'on' : ''}">চালু</button><button data-act="signup" data-v="0" class="${S.appCfg.signup === false ? 'on' : ''}">বন্ধ</button></div></section>`;
+  <section class="card"><h2>নিবন্ধন</h2><p class="sub">চালু থাকলে লগইন পাতা থেকে যে কেউ নিজের আইডি খুলতে পারবে।</p><div class="seg"><button data-act="signup" data-v="1" class="${S.appCfg.signup !== false ? 'on' : ''}">চালু</button><button data-act="signup" data-v="0" class="${S.appCfg.signup === false ? 'on' : ''}">বন্ধ</button></div></section>
+  <section class="card"><div class="h-row"><h2>অনলাইন বাণী (${toBn((DB.quotes || []).length)})</h2></div><p class="sub">সবাই পড়তে পারে, শুধু সুপার এডমিন যোগ/সম্পাদনা করতে পারে। আজকের তারিখের বাণী থাকলে সেটি ব্যালেন্স কার্ডে আগে দেখায়; ইন্টারনেট না থাকলে ভেতরের ৩০টি চলে।</p>${(DB.quotes || []).map(q => `<div class="mem"><span class="rm"><b dir="auto">${esc(String(q.text || '').slice(0, 60))}</b><small>${esc(q.lang || '')} · ${esc(q.date || 'তারিখ ছাড়া')} · ${esc(q.topic || '')}</small></span><button class="mini" data-act="q-edit" data-id="${esc(q.id)}" aria-label="সম্পাদনা">✎</button></div>`).join('')}<button class="btn pri" data-act="q-new">বাণী যোগ করুন</button></section>`;
 }
 
 // ---------- লগইন / সেটআপ / নিবন্ধন ----------
@@ -909,6 +911,13 @@ function changeEm() {
 function forgot() {
   formSheet({ title: 'পাসওয়ার্ড রিসেট', values: {}, saveLabel: 'রিসেট লিংক পাঠান', fields: () => [{ k: 'e', label: 'আপনার ইমেইল', type: 'text', req: true, hint: 'শুধু ইমেইল দিয়ে খোলা অ্যাকাউন্টে লিংক যাবে। সাধারণ আইডির পাসওয়ার্ড হারালে সুপার এডমিনকে জানান।' }],
     onSave: async o => { await D.resetEmail(o.e.toLowerCase()); toast('ইমেইলে লিংক পাঠানো হয়েছে'); } });
+}
+function quoteForm(q) {
+  if (!isSuper()) return;
+  formSheet({ title: q ? 'বাণী সম্পাদনা' : 'নতুন বাণী', values: q ? { lang: q.lang || 'ar', text: q.text || '', bn: q.bn || '', source: q.source || '', topic: q.topic || '', date: q.date || '' } : { lang: 'ar' }, saveLabel: 'সংরক্ষণ করুন',
+    fields: () => [{ k: 'lang', label: 'ভাষা', type: 'select', options: [{ v: 'ar', l: 'আরবি' }, { v: 'en', l: 'ইংরেজি' }, { v: 'fa', l: 'ফারসি' }, { v: 'ur', l: 'উর্দু' }] }, { k: 'text', label: 'মূল লেখা', type: 'textarea', rows: 3, req: true }, { k: 'bn', label: 'বাংলা অনুবাদ', type: 'textarea', rows: 3, req: true }, { k: 'source', label: 'সূত্র (যেমন: সূরা বাকারা ২:১৫৩)', type: 'text', req: true }, { k: 'topic', label: 'বিষয়', type: 'text' }, { k: 'date', label: 'কোন তারিখে দেখাবে (ঐচ্ছিক, YYYY-MM-DD)', type: 'text', ph: '২০২৬-১২-২৫' }],
+    onSave: async o => { const dt = String(o.date || '').trim().replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)); if (dt && !/^\d{4}-\d{2}-\d{2}$/.test(dt)) throw new Error('তারিখ YYYY-MM-DD আকারে দিন'); await D.set('quotes', q ? q.id : newId(), { lang: o.lang, text: o.text.trim(), bn: o.bn.trim(), source: o.source.trim(), topic: (o.topic || '').trim(), date: dt }); toast('বাণী সংরক্ষণ হয়েছে'); cv.resync(); },
+    onDelete: q ? async () => { await D.del('quotes', q.id); toast('বাণী মুছে ফেলা হয়েছে'); cv.resync(); } : null });
 }
 function newUser() {
   formSheet({ title: 'নতুন ব্যবহারকারী', values: { role: 'user' }, saveLabel: 'তৈরি করুন', fields: () => [{ k: 'n', label: 'নাম', type: 'text', req: true }, { k: 'u', label: 'আইডি (ইংরেজি অক্ষর/সংখ্যা)', type: 'text', req: true }, { k: 'p', label: 'পাসওয়ার্ড (৬+ অক্ষর)', type: 'password', req: true }, { k: 'role', label: 'ভূমিকা', type: 'select', options: [{ v: 'user', l: 'সাধারণ ব্যবহারকারী' }, { v: 'super', l: 'সুপার এডমিন' }] }],
@@ -1134,6 +1143,8 @@ $app.addEventListener('click', async e => {
       case 'snaps': return showSnaps();
       case 'back-self': S.target = S.me.uid; bind(); return go('#/home');
       case 'new-user': return newUser();
+      case 'q-new': return quoteForm(null);
+      case 'q-edit': return quoteForm((DB.quotes || []).find(x => x.id === d.id));
       case 'signup': await D.setAppConfig({ signup: d.v === '1' }); S.appCfg.signup = d.v === '1'; return paint();
       case 'seed': if (await confirmSheet('শিটের এন্ট্রিগুলো আবার যোগ হবে; আপনি যেসব এন্ট্রি বদলেছেন তা আগের অবস্থায় ফিরে যাবে।', 'ইমপোর্ট করুন')) await importSeed(S.me.uid); return;
       case 'user-menu': { const u = DB.users.find(x => x.id === d.id); const self = u.id === S.me.uid; const it = [{ l: 'এই ব্যবহারকারীর খাতা দেখুন', f: () => { S.target = u.id; bind(); go('#/home'); } }, { l: u.role === 'super' ? 'সাধারণ ব্যবহারকারী করুন' : 'সুপার এডমিন করুন', f: () => D.update('users', u.id, { role: u.role === 'super' ? 'user' : 'super' }) }, { l: u.active === false ? 'অ্যাকাউন্ট চালু করুন' : 'অ্যাকাউন্ট বন্ধ করুন', f: () => D.update('users', u.id, { active: u.active === false }) }]; return menuSheet(u.name, self ? [it[0]] : it); }
@@ -1203,7 +1214,7 @@ async function onUser(u) {
   if (u) { const first = !S.me || S.me.uid !== u.uid; S.me = u; try { if (u.name) localStorage.setItem('ah_lastname', u.name); } catch (e) {} if (first) { navReset(); S.target = u.uid; S.authErr = ''; try { if (!cloud && localStorage.getItem('ah_zero_v19') !== '1') { await wipeEverything(); localStorage.setItem('ah_zero_v19', '1'); } } catch (e) { console.error(e); } bind(); D.getAppConfig().then(c => { S.appCfg = c; paint(); }).catch(() => {}); location.hash = S.pgo || '#/home'; S.pgo = ''; } paint(); }
   else { S.me = null; S.target = null; unbind(); S.authMode = S.authMode === 'signup' ? 'signup' : await authMode(); renderAuth(); }
 }
-const cv = installCv({ getName: appName, repaint: paint });
+const cv = installCv({ getName: appName, repaint: paint, fetchQuotes: async () => D.list('quotes') });
 const nt = installNt({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === 'home', txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
 const pl = installPl({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
 const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, paint, memo: (k, f) => MEMO[k] ||= f(), memoDrop: p => Object.keys(MEMO).forEach(k => { if (k.startsWith(p)) delete MEMO[k]; }), dayInfo: d => { let inc = 0, exp = 0, net = 0; monthTx(d.slice(0, 7)).forEach(x => { if (x.date !== d) return; const v = +x.amt || 0; if (x.type === 'income') { inc += v; net += v; } else if (x.type === 'expense') { exp += v; net -= v; } else if (x.type === 'loan' || x.type === 'saving') net -= v; }); DB.ln.forEach(x => { if (x.date === d) net += lnCash(x); }); fm.FM.ftx.forEach(x => { if (x.date === d) net += ftCash(x); }); return { inc, exp, net }; }, debts: () => { let get = 0, give = 0; DB.people.forEach(p => { const n = pStats(p).net; if (n > 0) get += n; else give -= n; }); return { get, give }; }, menuSheet, fundForm: (fid, type, pre) => { if (String(fid).startsWith('fm_')) return fm.txFormFor(fid.slice(3), type, pre ? { type, ...pre } : null); const f = DB.funds.find(x => x.id === fid); if (f) return ftxForm(f, type); }, ftForm: (pre, fid) => { const k = fid && String(fid).startsWith('fm_') ? fid.slice(3) : null, acc = k && fm.accVisFirst ? fm.accVisFirst(k) : null; return fm.ftForm(null, acc ? { ...pre, to: k + ':' + acc } : pre); }, loanQuick: kind => { if (!DB.people.length) { toast('আগে একজন ব্যক্তি যোগ করুন'); return personForm(); } menuSheet(kind === 'lend' ? 'কাকে ধার দিলেন?' : 'কার কাছ থেকে ধার নিলেন?', [...DB.people.map(p => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: '＋ নতুন ব্যক্তি', f: () => personForm() }]); }, funds: () => allFunds(), fundTx: id => id.startsWith('fm_') ? (fm.FM[id.slice(3)] ? fm.FM[id.slice(3)].tx : []) : (DB.ftx[id] || []), debtRows: () => { const out = []; DB.people.forEach(p => { const es = DB.ln.filter(x => x.pid === p.id).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)), q = { get: [], give: [] }; es.forEach(x => { const v = +x.amt || 0; if (x.kind === 'lend') q.get.push({ d: x.date, a: v }); else if (x.kind === 'borrow') q.give.push({ d: x.date, a: v }); else { const L = x.kind === 'repay_in' ? q.get : q.give; let r = v; while (r > 0 && L.length) { const t = L[0], u = Math.min(t.a, r); t.a -= u; r -= u; if (t.a <= 0) L.shift(); } } }); ['get', 'give'].forEach(sd => { const rem = q[sd].reduce((z, t) => z + t.a, 0); if (rem > 0) out.push({ name: p.name, side: sd, amt: rem, since: q[sd][0].d, pid: p.id }); }); }); return out; }, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });

@@ -3724,7 +3724,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     };
     const newItems = (txt) => String(txt || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean).map((t) => ({ id: newId2(), t, done: false }));
     const pad22 = (n) => String(n).padStart(2, "0");
-    const ymd = (d) => `${d.getFullYear()}-${pad22(d.getMonth() + 1)}-${pad22(d.getDate())}`;
+    const ymd2 = (d) => `${d.getFullYear()}-${pad22(d.getMonth() + 1)}-${pad22(d.getDate())}`;
     const REP = { once: "\u098F\u0995\u09AC\u09BE\u09B0", day: "\u09AA\u09CD\u09B0\u09A4\u09BF\u09A6\u09BF\u09A8", week: "\u09AA\u09CD\u09B0\u09A4\u09BF \u09B8\u09AA\u09CD\u09A4\u09BE\u09B9\u09C7", month: "\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8\u09C7" };
     const REPN = { once: 0, day: 1, week: 7, month: 30 };
     const remOn = (n) => !!(n && n.rem && n.rem.d && n.rem.t);
@@ -3765,7 +3765,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       const tm2 = /* @__PURE__ */ new Date();
       tm2.setDate(tm2.getDate() + 1);
       const h = d.getHours();
-      const day = ymd(d) === ymd(t) ? "\u0986\u099C" : ymd(d) === ymd(tm2) ? "\u0986\u0997\u09BE\u09AE\u09C0\u0995\u09BE\u09B2" : toBn2(d.getDate()) + " " + MONTHS2[d.getMonth()];
+      const day = ymd2(d) === ymd2(t) ? "\u0986\u099C" : ymd2(d) === ymd2(tm2) ? "\u0986\u0997\u09BE\u09AE\u09C0\u0995\u09BE\u09B2" : toBn2(d.getDate()) + " " + MONTHS2[d.getMonth()];
       return `${day} \u2022 ${toBn2(pad22(h % 12 || 12))}:${toBn2(pad22(d.getMinutes()))} ${h < 12 ? "AM" : "PM"}`;
     }
     function remLine(n) {
@@ -3895,7 +3895,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       d.setMinutes(0, 0, 0);
       d.setHours(d.getHours() + 1);
       if (d.getHours() < 1) d.setHours(9);
-      return { rd: ymd(d), rt: `${pad22(d.getHours())}:00` };
+      return { rd: ymd2(d), rt: `${pad22(d.getHours())}:00` };
     };
     const remFields = (v) => [
       { k: "rem", type: "seg", options: [{ v: "off", l: "\u{1F515} \u09B0\u09BF\u09AE\u09BE\u0987\u09A8\u09CD\u09A1\u09BE\u09B0 \u09A8\u09C7\u0987" }, { v: "on", l: "\u{1F514} \u09AE\u09A8\u09C7 \u0995\u09B0\u09BF\u09AF\u09BC\u09C7 \u09A6\u09BF\u09A8" }] },
@@ -4820,10 +4820,10 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     const perText = () => ({ m: "\u098F\u0987 \u09AE\u09BE\u09B8", pm: "\u0997\u09A4 \u09AE\u09BE\u09B8", "3": "\u0997\u09A4 \u09E9 \u09AE\u09BE\u09B8 (\u099A\u09B2\u09A4\u09BF \u09AE\u09BE\u09B8 \u09B8\u09B9)", "6": "\u0997\u09A4 \u09EC \u09AE\u09BE\u09B8 (\u099A\u09B2\u09A4\u09BF \u09AE\u09BE\u09B8 \u09B8\u09B9)", "12": "\u0997\u09A4 \u09E7 \u09AC\u099B\u09B0 (\u099A\u09B2\u09A4\u09BF \u09AE\u09BE\u09B8 \u09B8\u09B9)" })[UI.per] || "\u098F\u0987 \u09AE\u09BE\u09B8";
     const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v)), pct = (v) => toBn2(Math.round(v * 100));
     const toneOf = (sc) => sc >= 70 ? "pos" : sc >= 45 ? "warn" : "risk";
-    const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const ymd2 = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     const stamp = (t) => {
       const d = new Date(t), h = d.getHours(), m = d.getMinutes(), tm = `${toBn2(h % 12 || 12)}:${toBn2(String(m).padStart(2, "0"))} ${h < 12 ? "AM" : "PM"}`;
-      return ymd(d) === todayStr2() ? `\u0986\u099C, ${tm}` : `${toBn2(d.getDate())}/${toBn2(d.getMonth() + 1)}, ${tm}`;
+      return ymd2(d) === todayStr2() ? `\u0986\u099C, ${tm}` : `${toBn2(d.getDate())}/${toBn2(d.getMonth() + 1)}, ${tm}`;
     };
     function health() {
       const H = hist(), n = H.length, rows = H.map((m) => {
@@ -7168,7 +7168,21 @@ ${xr}
   })).catch(() => false);
   var LANGS = [["off", "\u09AC\u09A8\u09CD\u09A7"], ["ar", "\u0986\u09B0\u09AC\u09BF"], ["en", "\u0987\u0982\u09B0\u09C7\u099C\u09BF"], ["fa", "\u09AB\u09BE\u09B0\u09B8\u09BF"], ["ur", "\u0989\u09B0\u09CD\u09A6\u09C1"]];
   var TOPICS = [...new Set(QUOTES.map((q) => q.topic))];
+  var REMOTE = [];
+  try {
+    const j = JSON.parse(localStorage.getItem("ah_quotes_c") || "null");
+    if (j && Array.isArray(j.items)) REMOTE = j.items;
+  } catch (e) {
+  }
+  var ymd = () => {
+    const n = /* @__PURE__ */ new Date();
+    return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+  };
   function todayQ() {
+    if (CFG.lang !== "off") {
+      const r = REMOTE.find((x2) => x2 && x2.date === ymd() && x2.lang === CFG.lang && x2.text && x2.bn);
+      if (r) return { text: String(r.text), bn: String(r.bn), source: String(r.source || ""), topic: String(r.topic || ""), lang: r.lang, long: String(r.text).length > 70 };
+    }
     if (CFG.lang === "off" || !LANGS.some((l) => l[0] === CFG.lang)) return null;
     let L = QUOTES.filter((q2) => !(CFG.topics || []).length || CFG.topics.includes(q2.topic));
     if (!L.length) L = QUOTES;
@@ -7184,7 +7198,24 @@ ${xr}
     return `<svg class="cvt${flip ? " fl" : ""}" width="100%" height="100%" aria-hidden="true"><defs><pattern id="${id}" width="44" height="44" patternUnits="userSpaceOnUse">${sq("cvs")}${sq("cvs", 1)}<circle cx="0" cy="0" r="2.2" class="cvg"/><circle cx="44" cy="0" r="2.2" class="cvg"/><circle cx="0" cy="44" r="2.2" class="cvg"/><circle cx="44" cy="44" r="2.2" class="cvg"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
   };
   var FP = '<svg viewBox="0 0 24 24" class="cvfp" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v3M19 10v6a7 7 0 0 1-3 5.7M8 20.5A8 8 0 0 1 8 12a4 4 0 0 1 8 0v4.5M12 12v6M8.5 12v4.5"/></svg>';
-  function install6({ getName, repaint }) {
+  function install6({ getName, repaint, fetchQuotes }) {
+    const syncQ = async () => {
+      try {
+        const d = localStorage.getItem("ah_quotes_d");
+        if (d === ymd() || !fetchQuotes) return;
+        const l = await Promise.race([fetchQuotes(), new Promise((_, no) => setTimeout(no, 8e3))]);
+        if (!Array.isArray(l)) return;
+        REMOTE = l.filter((x2) => x2 && typeof x2.text === "string" && ["ar", "en", "fa", "ur"].includes(x2.lang)).map((x2) => ({ lang: x2.lang, text: x2.text, bn: x2.bn || "", source: x2.source || "", topic: x2.topic || "", date: x2.date || "" }));
+        localStorage.setItem("ah_quotes_c", JSON.stringify({ items: REMOTE }));
+        localStorage.setItem("ah_quotes_d", ymd());
+        repaint();
+      } catch (e) {
+      }
+    };
+    setTimeout(syncQ, 4e3);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncQ();
+    });
     const logoImg = (sz) => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * 0.72))}</span>`;
     const quote = () => {
       const q = todayQ();
@@ -7455,7 +7486,13 @@ ${xr}
         repaint();
       }
     });
-    return { wrap, settingsHtml, onAct, isAct, openAll, closeAll };
+    return { wrap, settingsHtml, onAct, isAct, openAll, closeAll, resync: () => {
+      try {
+        localStorage.removeItem("ah_quotes_d");
+      } catch (e) {
+      }
+      return syncQ();
+    } };
   }
 
   // www/js/prefs.js
@@ -7625,6 +7662,10 @@ ${xr}
       syncFundSubs();
       bump();
     }, isSuper() ? {} : { where: ["memberIds", "array-contains", me] }));
+    if (isSuper()) subs.main.push(D.watch("quotes", (l) => {
+      DB.quotes = l.sort((x2, y) => String(y.date || "").localeCompare(String(x2.date || "")));
+      bump();
+    }));
     if (isSuper()) subs.main.push(D.watch("users", (l) => {
       DB.users = l.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       bump();
@@ -9110,12 +9151,13 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.7";
+  var VER = "7.8";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
   <section class="card"><div class="h-row"><h2>\u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u0995\u09BE\u09B0\u09C0 (${toBn(DB.users.length)})</h2></div>${rows || '<p class="sub">\u09B2\u09CB\u09A1 \u09B9\u099A\u09CD\u099B\u09C7\u2026</p>'}<button class="btn pri" data-act="new-user">\u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u0995\u09BE\u09B0\u09C0 \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09C1\u09A8</button></section>
-  <section class="card"><h2>\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8</h2><p class="sub">\u099A\u09BE\u09B2\u09C1 \u09A5\u09BE\u0995\u09B2\u09C7 \u09B2\u0997\u0987\u09A8 \u09AA\u09BE\u09A4\u09BE \u09A5\u09C7\u0995\u09C7 \u09AF\u09C7 \u0995\u09C7\u0989 \u09A8\u09BF\u099C\u09C7\u09B0 \u0986\u0987\u09A1\u09BF \u0996\u09C1\u09B2\u09A4\u09C7 \u09AA\u09BE\u09B0\u09AC\u09C7\u0964</p><div class="seg"><button data-act="signup" data-v="1" class="${S.appCfg.signup !== false ? "on" : ""}">\u099A\u09BE\u09B2\u09C1</button><button data-act="signup" data-v="0" class="${S.appCfg.signup === false ? "on" : ""}">\u09AC\u09A8\u09CD\u09A7</button></div></section>`;
+  <section class="card"><h2>\u09A8\u09BF\u09AC\u09A8\u09CD\u09A7\u09A8</h2><p class="sub">\u099A\u09BE\u09B2\u09C1 \u09A5\u09BE\u0995\u09B2\u09C7 \u09B2\u0997\u0987\u09A8 \u09AA\u09BE\u09A4\u09BE \u09A5\u09C7\u0995\u09C7 \u09AF\u09C7 \u0995\u09C7\u0989 \u09A8\u09BF\u099C\u09C7\u09B0 \u0986\u0987\u09A1\u09BF \u0996\u09C1\u09B2\u09A4\u09C7 \u09AA\u09BE\u09B0\u09AC\u09C7\u0964</p><div class="seg"><button data-act="signup" data-v="1" class="${S.appCfg.signup !== false ? "on" : ""}">\u099A\u09BE\u09B2\u09C1</button><button data-act="signup" data-v="0" class="${S.appCfg.signup === false ? "on" : ""}">\u09AC\u09A8\u09CD\u09A7</button></div></section>
+  <section class="card"><div class="h-row"><h2>\u0985\u09A8\u09B2\u09BE\u0987\u09A8 \u09AC\u09BE\u09A3\u09C0 (${toBn((DB.quotes || []).length)})</h2></div><p class="sub">\u09B8\u09AC\u09BE\u0987 \u09AA\u09A1\u09BC\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7, \u09B6\u09C1\u09A7\u09C1 \u09B8\u09C1\u09AA\u09BE\u09B0 \u098F\u09A1\u09AE\u09BF\u09A8 \u09AF\u09CB\u0997/\u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE \u0995\u09B0\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7\u0964 \u0986\u099C\u0995\u09C7\u09B0 \u09A4\u09BE\u09B0\u09BF\u0996\u09C7\u09B0 \u09AC\u09BE\u09A3\u09C0 \u09A5\u09BE\u0995\u09B2\u09C7 \u09B8\u09C7\u099F\u09BF \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u0995\u09BE\u09B0\u09CD\u09A1\u09C7 \u0986\u0997\u09C7 \u09A6\u09C7\u0996\u09BE\u09AF\u09BC; \u0987\u09A8\u09CD\u099F\u09BE\u09B0\u09A8\u09C7\u099F \u09A8\u09BE \u09A5\u09BE\u0995\u09B2\u09C7 \u09AD\u09C7\u09A4\u09B0\u09C7\u09B0 \u09E9\u09E6\u099F\u09BF \u099A\u09B2\u09C7\u0964</p>${(DB.quotes || []).map((q) => `<div class="mem"><span class="rm"><b dir="auto">${esc(String(q.text || "").slice(0, 60))}</b><small>${esc(q.lang || "")} \xB7 ${esc(q.date || "\u09A4\u09BE\u09B0\u09BF\u0996 \u099B\u09BE\u09A1\u09BC\u09BE")} \xB7 ${esc(q.topic || "")}</small></span><button class="mini" data-act="q-edit" data-id="${esc(q.id)}" aria-label="\u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE">\u270E</button></div>`).join("")}<button class="btn pri" data-act="q-new">\u09AC\u09BE\u09A3\u09C0 \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8</button></section>`;
   }
   async function authMode() {
     try {
@@ -9382,6 +9424,27 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         await D.resetEmail(o.e.toLowerCase());
         toast("\u0987\u09AE\u09C7\u0987\u09B2\u09C7 \u09B2\u09BF\u0982\u0995 \u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
       }
+    });
+  }
+  function quoteForm(q) {
+    if (!isSuper()) return;
+    formSheet({
+      title: q ? "\u09AC\u09BE\u09A3\u09C0 \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09A8\u09A4\u09C1\u09A8 \u09AC\u09BE\u09A3\u09C0",
+      values: q ? { lang: q.lang || "ar", text: q.text || "", bn: q.bn || "", source: q.source || "", topic: q.topic || "", date: q.date || "" } : { lang: "ar" },
+      saveLabel: "\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09C1\u09A8",
+      fields: () => [{ k: "lang", label: "\u09AD\u09BE\u09B7\u09BE", type: "select", options: [{ v: "ar", l: "\u0986\u09B0\u09AC\u09BF" }, { v: "en", l: "\u0987\u0982\u09B0\u09C7\u099C\u09BF" }, { v: "fa", l: "\u09AB\u09BE\u09B0\u09B8\u09BF" }, { v: "ur", l: "\u0989\u09B0\u09CD\u09A6\u09C1" }] }, { k: "text", label: "\u09AE\u09C2\u09B2 \u09B2\u09C7\u0996\u09BE", type: "textarea", rows: 3, req: true }, { k: "bn", label: "\u09AC\u09BE\u0982\u09B2\u09BE \u0985\u09A8\u09C1\u09AC\u09BE\u09A6", type: "textarea", rows: 3, req: true }, { k: "source", label: "\u09B8\u09C2\u09A4\u09CD\u09B0 (\u09AF\u09C7\u09AE\u09A8: \u09B8\u09C2\u09B0\u09BE \u09AC\u09BE\u0995\u09BE\u09B0\u09BE \u09E8:\u09E7\u09EB\u09E9)", type: "text", req: true }, { k: "topic", label: "\u09AC\u09BF\u09B7\u09AF\u09BC", type: "text" }, { k: "date", label: "\u0995\u09CB\u09A8 \u09A4\u09BE\u09B0\u09BF\u0996\u09C7 \u09A6\u09C7\u0996\u09BE\u09AC\u09C7 (\u0990\u099A\u09CD\u099B\u09BF\u0995, YYYY-MM-DD)", type: "text", ph: "\u09E8\u09E6\u09E8\u09EC-\u09E7\u09E8-\u09E8\u09EB" }],
+      onSave: async (o) => {
+        const dt = String(o.date || "").trim().replace(/[০-৯]/g, (c) => "\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF".indexOf(c));
+        if (dt && !/^\d{4}-\d{2}-\d{2}$/.test(dt)) throw new Error("\u09A4\u09BE\u09B0\u09BF\u0996 YYYY-MM-DD \u0986\u0995\u09BE\u09B0\u09C7 \u09A6\u09BF\u09A8");
+        await D.set("quotes", q ? q.id : newId(), { lang: o.lang, text: o.text.trim(), bn: o.bn.trim(), source: o.source.trim(), topic: (o.topic || "").trim(), date: dt });
+        toast("\u09AC\u09BE\u09A3\u09C0 \u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+        cv.resync();
+      },
+      onDelete: q ? async () => {
+        await D.del("quotes", q.id);
+        toast("\u09AC\u09BE\u09A3\u09C0 \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09BE \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+        cv.resync();
+      } : null
     });
   }
   function newUser() {
@@ -10117,6 +10180,10 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return go("#/home");
         case "new-user":
           return newUser();
+        case "q-new":
+          return quoteForm(null);
+        case "q-edit":
+          return quoteForm((DB.quotes || []).find((x2) => x2.id === d.id));
         case "signup":
           await D.setAppConfig({ signup: d.v === "1" });
           S.appCfg.signup = d.v === "1";
@@ -10358,7 +10425,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       renderAuth();
     }
   }
-  var cv = install6({ getName: appName, repaint: paint });
+  var cv = install6({ getName: appName, repaint: paint, fetchQuotes: async () => D.list("quotes") });
   var nt = install2({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === "home", txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
   var pl = install3({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
   var sm = install4({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, paint, memo: (k, f) => MEMO[k] ||= f(), memoDrop: (p) => Object.keys(MEMO).forEach((k) => {

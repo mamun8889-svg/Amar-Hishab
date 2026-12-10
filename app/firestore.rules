@@ -25,6 +25,11 @@ service cloud.firestore {
       allow create: if signed() && !superExists() && request.resource.data.uid == request.auth.uid;
       allow update, delete: if isOwner();
     }
+    // অনলাইন বাণী: সবাই পড়তে পারবে, শুধু সুপার এডমিন লিখতে পারবে
+    match /quotes/{q} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
     match /{other=**} {
       allow read, write: if false;
     }
