@@ -1012,6 +1012,14 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .cvlogo .cvlg{flex:none}.cvlogo .btn{width:auto;flex:1 1 120px;min-width:0}
 @media(max-width:380px){.cvar{font-size:24px}.cvq{padding:8px 18px}}
 @media(prefers-reduced-motion:reduce){.cvl,.cvr,.cvk,.cvh,.cvseam,.cvhint{transition:none}.cvbox.opened .cvcd{animation-delay:0s}}
+
+/* ===== v7.5 ধাপ ৫: নিজের ছবি ও ক্রপ ===== */
+.cvk.cvim{background-repeat:no-repeat}.cvh.cvim{background-repeat:no-repeat}
+.cvcrop{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto}
+.cvcrop h3{margin:0;font:700 18px var(--sans)}.cvcrop canvas{width:100%;aspect-ratio:704/316;border-radius:16px;touch-action:none;background:#000;display:block}
+.cvz{display:flex;align-items:center;gap:10px}.cvz input{flex:1;accent-color:var(--acc)}
+.cvz svg{width:22px;height:22px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;flex:none}
+.cvbt{display:flex;gap:10px}.cvbt .btn{flex:1}
 </style>
 </head>
 <body>
@@ -6765,6 +6773,7 @@ ${xr}
   var HEX = /^#[0-9a-f]{6}$/i;
   var CFG = { ...DEF };
   var LOGO = "";
+  var BG = "";
   var uid2 = 0;
   try {
     const j = JSON.parse(localStorage.getItem(KEY2) || "null");
@@ -6810,12 +6819,16 @@ ${xr}
   function install6({ getName, repaint }) {
     const logoImg = (sz) => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * 0.72))}</span>`;
     const phrase = () => '<span dir="auto" class="cvar">\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u064E\u0651\u0647\u0650</span>';
+    const useImg = () => CFG.bg === "img" && BG;
+    const ov = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))";
+    const full = () => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,cover;background-position:center"` : "";
+    const half = (side) => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,200% 100%;background-position:center,${side} center"` : "";
     const cover = () => {
       const m = CFG.m;
-      if (m === "kh") return `<div class="cvc cvk" role="button" tabindex="0" aria-label="\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${logoImg(38)}<b>${esc2(CFG.title || getName())}</b><small>\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09A4\u09C7 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C1\u09A8</small></div></div>`;
-      if (m === "hold") return `<div class="cvc cvh" role="button" tabindex="0" aria-label="\u09A7\u09B0\u09C7 \u09B0\u09C7\u0996\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8">${FP}<b>\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09B2\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7</b></div>`;
+      if (m === "kh") return `<div class="cvc cvk${useImg() ? " cvim" : ""}" role="button" tabindex="0" aria-label="\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"${full()}><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${logoImg(38)}<b>${esc2(CFG.title || getName())}</b><small>\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09A4\u09C7 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C1\u09A8</small></div></div>`;
+      if (m === "hold") return `<div class="cvc cvh${useImg() ? " cvim" : ""}" role="button" tabindex="0" aria-label="\u09A7\u09B0\u09C7 \u09B0\u09C7\u0996\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8"${full()}>${FP}<b>\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09B2\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7</b></div>`;
       const pl2 = '<div class="cvq">' + phrase() + "</div>";
-      return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="\u09AA\u09B0\u09CD\u09A6\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"><div class="cvl">${tile(1)}<div class="cvw L">${pl2}</div></div><div class="cvr">${tile(0)}<div class="cvw R">${pl2}</div></div><i class="cvseam"></i><small class="cvhint">\u099F\u09C7\u09A8\u09C7 \u09AC\u09BE \u099F\u09CD\u09AF\u09BE\u09AA\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8</small></div>`;
+      return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="\u09AA\u09B0\u09CD\u09A6\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"><div class="cvl"${half("left")}>${useImg() ? "" : tile(1)}<div class="cvw L">${pl2}</div></div><div class="cvr"${half("right")}>${useImg() ? "" : tile(0)}<div class="cvw R">${pl2}</div></div><i class="cvseam"></i><small class="cvhint">\u099F\u09C7\u09A8\u09C7 \u09AC\u09BE \u099F\u09CD\u09AF\u09BE\u09AA\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8</small></div>`;
     };
     const wrap = (inner) => !CFG.on ? inner : `<div class="cvbox cv-${CFG.m}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
     const T2 = /* @__PURE__ */ new WeakMap(), rm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -6898,6 +6911,7 @@ ${xr}
     <div class="cvrow"><span>\u0995\u09AD\u09BE\u09B0 \u099A\u09BE\u09B2\u09C1</span><button data-act="cv-on" class="vis ${CFG.on ? "on" : ""}" role="switch" aria-checked="${CFG.on}">${CFG.on ? "\u099A\u09BE\u09B2\u09C1" : "\u09AC\u09A8\u09CD\u09A7"}</button></div>
     ${off ? "" : `<label>\u09A7\u09B0\u09A8</label>${seg2("cv-m", CFG.m, TYPES)}
     <label>\u09B0\u0982</label><div class="cvcols">${PRE.map(([c, n]) => `<button data-act="cv-col" data-v="${c}" class="${CFG.color.toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="${n}"></button>`).join("")}<label class="cvpick"><input type="color" id="cv_color" value="${CFG.color}" aria-label="\u09A8\u09BF\u099C\u09C7\u09B0 \u09B0\u0982"><span>\u0995\u09BE\u09B8\u09CD\u099F\u09AE</span></label></div>
+    <label>\u09AA\u099F\u09AD\u09C2\u09AE\u09BF</label>${seg2("cv-bg", CFG.bg, [["d", "\u09A8\u0995\u09B6\u09BE \u0993 \u09B0\u0982"], ["img", "\u09A8\u09BF\u099C\u09C7\u09B0 \u099B\u09AC\u09BF"]])}${CFG.bg === "img" ? `<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? "\u099B\u09AC\u09BF \u09AC\u09A6\u09B2\u09BE\u09A8" : "\u099B\u09AC\u09BF \u09AC\u09BE\u099B\u09C1\u09A8"}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? "" : " disabled"}>\u099B\u09AC\u09BF \u09AE\u09C1\u099B\u09C1\u09A8</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">\u099B\u09AC\u09BF \u09B6\u09C1\u09A7\u09C1 \u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u09A5\u09BE\u0995\u09C7, \u09B8\u09BF\u0999\u09CD\u0995\u09C7 \u09AF\u09BE\u09AF\u09BC \u09A8\u09BE\u0964</p>` : ""}
     <label>\u0996\u09C7\u09B0\u09CB\u09B0 \u0996\u09BE\u09A4\u09BE\u09B0 \u09A8\u09BE\u09AE (\u09B8\u09B0\u09CD\u09AC\u09CB\u099A\u09CD\u099A \u09E8\u09E6 \u0985\u0995\u09CD\u09B7\u09B0)</label><input id="cv_title" type="text" maxlength="20" value="${esc2(CFG.title)}" placeholder="${esc2(getName())}">
     <label>\u0996\u09BE\u09A4\u09BE\u09B0 \u09B2\u09CB\u0997\u09CB</label><div class="cvlogo" style="--cc:${CFG.color}">${logoImg(44)}<button class="btn ghost" data-act="cv-logo">\u09B2\u09CB\u0997\u09CB \u09AC\u09A6\u09B2\u09BE\u09A8</button><button class="btn ghost" data-act="cv-logo-x"${LOGO ? "" : " disabled"}>\u09B0\u09BF\u09B8\u09C7\u099F</button></div><input id="cv_lf" type="file" accept="image/*" hidden>`}`;
     };
@@ -6905,7 +6919,26 @@ ${xr}
       if (a === "cv-on") CFG.on = !CFG.on;
       else if (a === "cv-m") CFG.m = d.v;
       else if (a === "cv-col") CFG.color = d.v;
-      else if (a === "cv-logo") {
+      else if (a === "cv-bg") {
+        CFG.bg = d.v;
+        if (d.v === "img" && !BG) {
+          save();
+          repaint();
+          setTimeout(() => {
+            const f = document.getElementById("cv_bf");
+            if (f) f.click();
+          }, 120);
+          return;
+        }
+      } else if (a === "cv-bgpick") {
+        const f = document.getElementById("cv_bf");
+        if (f) f.click();
+        return;
+      } else if (a === "cv-bg-x") {
+        BG = "";
+        CFG.bg = "d";
+        await idbSet("bg", "");
+      } else if (a === "cv-logo") {
         const f = document.getElementById("cv_lf");
         if (f) f.click();
         return;
@@ -6951,6 +6984,82 @@ ${xr}
         };
         fr.readAsDataURL(t.files[0]);
         t.value = "";
+      }
+    });
+    function crop(img) {
+      const W = 704, H = 316, iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(W / iw, H / ih);
+      let z = 1, ox = (W - iw * base) / 2, oy = (H - ih * base) / 2;
+      const ov2 = document.createElement("div");
+      ov2.className = "cvcrop";
+      ov2.setAttribute("role", "dialog");
+      ov2.setAttribute("aria-label", "\u099B\u09AC\u09BF \u0995\u09BE\u099F\u09C1\u09A8");
+      ov2.innerHTML = '<h3>\u099B\u09AC\u09BF \u09A0\u09BF\u0995 \u0995\u09B0\u09C1\u09A8</h3><p class="sub">\u0986\u0999\u09C1\u09B2 \u099F\u09C7\u09A8\u09C7 \u09B8\u09B0\u09BE\u09A8, \u09B8\u09CD\u09B2\u09BE\u0987\u09A1\u09BE\u09B0\u09C7 \u099C\u09C1\u09AE \u0995\u09B0\u09C1\u09A8\u0964</p><canvas width="704" height="316"></canvas><div class="cvz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5"/></svg><input type="range" min="1" max="3" step="0.01" value="1" aria-label="\u099C\u09C1\u09AE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></div><div class="cvbt"><button class="btn ghost" data-x>\u09AC\u09BE\u09A4\u09BF\u09B2</button><button class="btn pri" data-ok>\u09A0\u09BF\u0995 \u0986\u099B\u09C7</button></div>';
+      document.body.appendChild(ov2);
+      const cv2 = ov2.querySelector("canvas"), cx = cv2.getContext("2d"), rg = ov2.querySelector("input");
+      const cl = () => {
+        const sc = base * z;
+        ox = Math.min(0, Math.max(W - iw * sc, ox));
+        oy = Math.min(0, Math.max(H - ih * sc, oy));
+      };
+      const draw = () => {
+        cl();
+        cx.fillStyle = "#000";
+        cx.fillRect(0, 0, W, H);
+        cx.drawImage(img, ox, oy, iw * base * z, ih * base * z);
+      };
+      draw();
+      rg.oninput = () => {
+        const o = base * z, c = [(W / 2 - ox) / o, (H / 2 - oy) / o];
+        z = +rg.value;
+        const n = base * z;
+        ox = W / 2 - c[0] * n;
+        oy = H / 2 - c[1] * n;
+        draw();
+      };
+      let g = null;
+      cv2.onpointerdown = (e) => {
+        g = { x: e.clientX, y: e.clientY, ox, oy };
+        try {
+          cv2.setPointerCapture(e.pointerId);
+        } catch (x2) {
+        }
+      };
+      cv2.onpointermove = (e) => {
+        if (!g) return;
+        const k = W / cv2.getBoundingClientRect().width;
+        ox = g.ox + (e.clientX - g.x) * k;
+        oy = g.oy + (e.clientY - g.y) * k;
+        draw();
+      };
+      cv2.onpointerup = cv2.onpointercancel = () => {
+        g = null;
+      };
+      ov2.querySelector("[data-x]").onclick = () => ov2.remove();
+      ov2.querySelector("[data-ok]").onclick = async () => {
+        draw();
+        BG = cv2.toDataURL("image/jpeg", 0.85);
+        await idbSet("bg", BG);
+        CFG.bg = "img";
+        save();
+        ov2.remove();
+        repaint();
+      };
+    }
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (!t || t.id !== "cv_bf" || !t.files || !t.files[0]) return;
+      const u = URL.createObjectURL(t.files[0]), im = new Image();
+      im.onload = () => {
+        crop(im);
+        URL.revokeObjectURL(u);
+      };
+      im.src = u;
+      t.value = "";
+    });
+    idbGet("bg").then((v) => {
+      if (v) {
+        BG = v;
+        repaint();
       }
     });
     idbGet("logo").then((v) => {
@@ -8623,7 +8732,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.5";
+  var VER = "7.6";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>

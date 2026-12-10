@@ -5,7 +5,7 @@ const DEF = { on: true, m: 'lat', color: '#14452f', bg: 'd', lang: 'off', topics
 const PRE = [['#14452f', 'গাঢ় সবুজ'], ['#12304a', 'নীল'], ['#2d1b4e', 'বেগুনি'], ['#4a2a14', 'বাদামি'], ['#8e1b1b', 'খেরো লাল']];
 const TYPES = [['lat', 'জালি পর্দা'], ['kh', 'খেরোর খাতা'], ['hold', 'ধরে রাখুন']];
 const HEX = /^#[0-9a-f]{6}$/i;
-let CFG = { ...DEF }, LOGO = '', uid = 0;
+let CFG = { ...DEF }, LOGO = '', BG = '', uid = 0;
 try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') CFG = { ...DEF, ...j }; } catch (e) {}
 if (!HEX.test(CFG.color)) CFG.color = DEF.color;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(CFG)); } catch (e) {} };
@@ -24,12 +24,16 @@ const FP = '<svg viewBox="0 0 24 24" class="cvfp" aria-hidden="true"><path d="M1
 export function install({ getName, repaint }) {
   const logoImg = sz => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * .72))}</span>`;
   const phrase = () => '<span dir="auto" class="cvar">بِسْمِ اللَّهِ</span>';
+  const useImg = () => CFG.bg === 'img' && BG;
+  const ov = 'linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))';
+  const full = () => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,cover;background-position:center"` : '';
+  const half = side => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,200% 100%;background-position:center,${side} center"` : '';
   const cover = () => {
     const m = CFG.m;
-    if (m === 'kh') return `<div class="cvc cvk" role="button" tabindex="0" aria-label="খাতা খুলুন"><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${logoImg(38)}<b>${esc(CFG.title || getName())}</b><small>খাতা খুলতে ট্যাপ করুন</small></div></div>`;
-    if (m === 'hold') return `<div class="cvc cvh" role="button" tabindex="0" aria-label="ধরে রেখে দেখুন">${FP}<b>ধরে রাখলে দেখা যাবে</b></div>`;
+    if (m === 'kh') return `<div class="cvc cvk${useImg() ? ' cvim' : ''}" role="button" tabindex="0" aria-label="খাতা খুলুন"${full()}><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${logoImg(38)}<b>${esc(CFG.title || getName())}</b><small>খাতা খুলতে ট্যাপ করুন</small></div></div>`;
+    if (m === 'hold') return `<div class="cvc cvh${useImg() ? ' cvim' : ''}" role="button" tabindex="0" aria-label="ধরে রেখে দেখুন"${full()}>${FP}<b>ধরে রাখলে দেখা যাবে</b></div>`;
     const pl = '<div class="cvq">' + phrase() + '</div>';
-    return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="পর্দা খুলুন"><div class="cvl">${tile(1)}<div class="cvw L">${pl}</div></div><div class="cvr">${tile(0)}<div class="cvw R">${pl}</div></div><i class="cvseam"></i><small class="cvhint">টেনে বা ট্যাপে খুলুন</small></div>`;
+    return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="পর্দা খুলুন"><div class="cvl"${half('left')}>${useImg() ? '' : tile(1)}<div class="cvw L">${pl}</div></div><div class="cvr"${half('right')}>${useImg() ? '' : tile(0)}<div class="cvw R">${pl}</div></div><i class="cvseam"></i><small class="cvhint">টেনে বা ট্যাপে খুলুন</small></div>`;
   };
   const wrap = inner => !CFG.on ? inner : `<div class="cvbox cv-${CFG.m}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
 
@@ -81,6 +85,7 @@ export function install({ getName, repaint }) {
     <div class="cvrow"><span>কভার চালু</span><button data-act="cv-on" class="vis ${CFG.on ? 'on' : ''}" role="switch" aria-checked="${CFG.on}">${CFG.on ? 'চালু' : 'বন্ধ'}</button></div>
     ${off ? '' : `<label>ধরন</label>${seg('cv-m', CFG.m, TYPES)}
     <label>রং</label><div class="cvcols">${PRE.map(([c, n]) => `<button data-act="cv-col" data-v="${c}" class="${CFG.color.toLowerCase() === c ? 'on' : ''}" style="background:${c}" aria-label="${n}"></button>`).join('')}<label class="cvpick"><input type="color" id="cv_color" value="${CFG.color}" aria-label="নিজের রং"><span>কাস্টম</span></label></div>
+    <label>পটভূমি</label>${seg('cv-bg', CFG.bg, [['d', 'নকশা ও রং'], ['img', 'নিজের ছবি']])}${CFG.bg === 'img' ? `<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? 'ছবি বদলান' : 'ছবি বাছুন'}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? '' : ' disabled'}>ছবি মুছুন</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">ছবি শুধু এই ফোনে থাকে, সিঙ্কে যায় না।</p>` : ''}
     <label>খেরোর খাতার নাম (সর্বোচ্চ ২০ অক্ষর)</label><input id="cv_title" type="text" maxlength="20" value="${esc(CFG.title)}" placeholder="${esc(getName())}">
     <label>খাতার লোগো</label><div class="cvlogo" style="--cc:${CFG.color}">${logoImg(44)}<button class="btn ghost" data-act="cv-logo">লোগো বদলান</button><button class="btn ghost" data-act="cv-logo-x"${LOGO ? '' : ' disabled'}>রিসেট</button></div><input id="cv_lf" type="file" accept="image/*" hidden>`}`;
   };
@@ -89,6 +94,9 @@ export function install({ getName, repaint }) {
     if (a === 'cv-on') CFG.on = !CFG.on;
     else if (a === 'cv-m') CFG.m = d.v;
     else if (a === 'cv-col') CFG.color = d.v;
+    else if (a === 'cv-bg') { CFG.bg = d.v; if (d.v === 'img' && !BG) { save(); repaint(); setTimeout(() => { const f = document.getElementById('cv_bf'); if (f) f.click(); }, 120); return; } }
+    else if (a === 'cv-bgpick') { const f = document.getElementById('cv_bf'); if (f) f.click(); return; }
+    else if (a === 'cv-bg-x') { BG = ''; CFG.bg = 'd'; await idbSet('bg', ''); }
     else if (a === 'cv-logo') { const f = document.getElementById('cv_lf'); if (f) f.click(); return; }
     else if (a === 'cv-logo-x') { LOGO = ''; await idbSet('logo', ''); }
     else return;
@@ -107,6 +115,29 @@ export function install({ getName, repaint }) {
       const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const s = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 128, 128); LOGO = c.toDataURL('image/jpeg', .85); idbSet('logo', LOGO); repaint(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); t.value = '';
     }
   });
+  function crop(img) {
+    const W = 704, H = 316, iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(W / iw, H / ih);
+    let z = 1, ox = (W - iw * base) / 2, oy = (H - ih * base) / 2;
+    const ov = document.createElement('div'); ov.className = 'cvcrop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'ছবি কাটুন');
+    ov.innerHTML = '<h3>ছবি ঠিক করুন</h3><p class="sub">আঙুল টেনে সরান, স্লাইডারে জুম করুন।</p><canvas width="704" height="316"></canvas><div class="cvz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5"/></svg><input type="range" min="1" max="3" step="0.01" value="1" aria-label="জুম"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></div><div class="cvbt"><button class="btn ghost" data-x>বাতিল</button><button class="btn pri" data-ok>ঠিক আছে</button></div>';
+    document.body.appendChild(ov);
+    const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), rg = ov.querySelector('input');
+    const cl = () => { const sc = base * z; ox = Math.min(0, Math.max(W - iw * sc, ox)); oy = Math.min(0, Math.max(H - ih * sc, oy)); };
+    const draw = () => { cl(); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.drawImage(img, ox, oy, iw * base * z, ih * base * z); };
+    draw();
+    rg.oninput = () => { const o = base * z, c = [(W / 2 - ox) / o, (H / 2 - oy) / o]; z = +rg.value; const n = base * z; ox = W / 2 - c[0] * n; oy = H / 2 - c[1] * n; draw(); };
+    let g = null;
+    cv.onpointerdown = e => { g = { x: e.clientX, y: e.clientY, ox, oy }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+    cv.onpointermove = e => { if (!g) return; const k = W / cv.getBoundingClientRect().width; ox = g.ox + (e.clientX - g.x) * k; oy = g.oy + (e.clientY - g.y) * k; draw(); };
+    cv.onpointerup = cv.onpointercancel = () => { g = null; };
+    ov.querySelector('[data-x]').onclick = () => ov.remove();
+    ov.querySelector('[data-ok]').onclick = async () => { draw(); BG = cv.toDataURL('image/jpeg', .85); await idbSet('bg', BG); CFG.bg = 'img'; save(); ov.remove(); repaint(); };
+  }
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t || t.id !== 'cv_bf' || !t.files || !t.files[0]) return;
+    const u = URL.createObjectURL(t.files[0]), im = new Image(); im.onload = () => { crop(im); URL.revokeObjectURL(u); }; im.src = u; t.value = '';
+  });
+  idbGet('bg').then(v => { if (v) { BG = v; repaint(); } });
   idbGet('logo').then(v => { if (v) { LOGO = v; repaint(); } });
   return { wrap, settingsHtml, onAct, isAct, openAll, closeAll };
 }
