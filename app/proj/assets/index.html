@@ -935,6 +935,25 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .drawer .dm.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 .drawer .dm.on>svg{background:var(--acc);stroke:#fff}
 .drawer .dsep{margin:12px 14px}
+
+/* ===== v7.4 হিরো কার্ড: প্রোগ্রেস রিং + চোখ বাটন; ডোনাট কার্ড মাঝে ===== */
+.ov3 .h{min-height:132px}
+.ov3 .h b{max-width:calc(100% - 92px)}
+.heye{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer}
+.heye:active{background:rgba(255,255,255,.16)}
+.heye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hring{position:absolute;right:14px;bottom:12px;z-index:1;width:68px;color:rgba(255,255,255,.9);text-align:center}
+.hring svg{display:block;width:68px;height:68px;transform:rotate(-90deg)}
+.hring circle{fill:none;stroke-width:6}
+.hring .t{stroke:rgba(255,255,255,.2)}
+.hring .f{stroke:currentColor;stroke-linecap:round;stroke-dasharray:var(--rc);stroke-dashoffset:var(--ro);animation:hrIn .6s ease-out both}
+.hring.y{color:#facc15}.hring.r{color:#f87171}
+.hring em{position:absolute;left:0;right:0;top:0;height:68px;display:grid;place-items:center;font:800 14px var(--sans);font-style:normal;color:#fff}
+.hring small{display:block;margin-top:2px;font-size:10.5px;line-height:1.2;color:rgba(255,255,255,.85);white-space:nowrap}
+@keyframes hrIn{from{stroke-dashoffset:var(--rc)}}
+.cht{align-items:center}.cht .donut{align-self:center}.cht .lgd{align-self:center;flex:1;min-width:0}
+.chsec .tabs3{margin-bottom:var(--sp2)}
+@media(prefers-reduced-motion:reduce){.hring .f{animation:none}}
 </style>
 </head>
 <body>
@@ -7436,6 +7455,7 @@ ${xr}
     return `<section class="hcard sec chsec"><div class="tabs3" role="tablist">${[["expense", "\u09AC\u09CD\u09AF\u09AF\u09BC"], ["income", "\u0986\u09AF\u09BC"]].map(([k, l]) => `<button role="tab" data-act="htab" data-v="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
   ${total ? `<div class="cht">${donut(ch, total, "", tk(total), tab)}<div class="lgd">${rows}</div></div>` : `<div class="empty2"><b>\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987</b></div>`}</section>`;
   }
+  var HE = { on: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6a9.6 9.6 0 0 1 1.4-.1c6.4 0 10 6.5 10 6.5a17 17 0 0 1-3.2 4M6.5 7.6A17 17 0 0 0 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>' };
   var FDEF = { fm_mosque: ["\u{1F54C}", "mosque"], fm_madrasa: ["\u{1F4DA}", "books"], fm_wifi: ["\u{1F4F6}", "wifi"] };
   var fIco = (id, e) => {
     const d = FDEF[id];
@@ -7741,9 +7761,19 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     };
     const cur = m === td.slice(0, 7), fit = (t) => t.length > 9 ? " sm" : "";
     const hsub = !mm ? "\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : monthLabel(m) + "-\u098F\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8";
+    const MASK = "\u09F3\u2022\u2022\u2022\u2022\u2022", hb = (() => {
+      try {
+        return localStorage.getItem("ah_hide_bal") === "1";
+      } catch (e) {
+        return false;
+      }
+    })();
+    const pctV = s.income > 0 ? Math.round(s.expense / s.income * 100) : -1, pcT = toBn(Math.max(0, pctV)) + "%", RC = 2 * Math.PI * 26;
+    const hRing = pctV < 0 ? "" : `<div class="hring ${pctV > 90 ? "r" : pctV > 70 ? "y" : ""}" style="--rc:${RC.toFixed(1)};--ro:${(RC * (1 - Math.min(100, pctV) / 100)).toFixed(1)}" role="img" aria-label="\u0986\u09AF\u09BC\u09C7\u09B0 ${pcT} \u09AC\u09CD\u09AF\u09AF\u09BC"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="f" cx="32" cy="32" r="26"/></svg><em data-v="${pcT}">${hb ? "\u2022\u2022\u2022" : pcT}</em><small>\u0986\u09AF\u09BC\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC\u09C7</small></div>`;
+    const hbEye = `<button type="button" class="heye" data-act="hidebal" aria-label="\u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09B2\u09C1\u0995\u09BE\u09A8/\u09A6\u09C7\u0996\u09BE\u09A8" aria-pressed="${hb}">${hb ? HE.off : HE.on}</button>`;
     return `${monthbar(m, "month", "mb-s")}
   ${P.insOn === false ? "" : insCard()}
-  <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6"><div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}">${tk(bal)}</b></div><div class="i"><span><i class="ic">${AR.up}</i>\u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>\u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
+  <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6"><div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}" data-v="${tk(bal)}">${hb ? MASK : tk(bal)}</b>${hbEye}${hRing}</div><div class="i"><span><i class="ic">${AR.up}</i>\u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>\u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
   ${P.dash.filter((d) => d.on).map((d) => sec[d.id] ? sec[d.id]() : "").join("")}`;
   }
   var BT = [["all", "\u09B8\u09AC"], ["income", "\u0986\u09AF\u09BC"], ["expense", "\u09AC\u09CD\u09AF\u09AF\u09BC"], ["transfer", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0"], ["loan", "\u098B\u09A3"]];
@@ -8329,7 +8359,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.3";
+  var VER = "7.4";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -8919,6 +8949,24 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
             closeSheet();
             it[b.dataset.i][b.dataset.i < 2 ? 3 : 4]();
           }));
+        }
+        case "hidebal": {
+          let h = false;
+          try {
+            h = localStorage.getItem("ah_hide_bal") !== "1";
+            localStorage.setItem("ah_hide_bal", h ? "1" : "0");
+          } catch (e2) {
+            h = !el2.getAttribute("aria-pressed") || el2.getAttribute("aria-pressed") === "false";
+          }
+          const root2 = el2.closest(".ov3");
+          if (root2) {
+            const b = root2.querySelector(".h b"), em = root2.querySelector(".hring em");
+            if (b) b.textContent = h ? "\u09F3\u2022\u2022\u2022\u2022\u2022" : b.dataset.v;
+            if (em) em.textContent = h ? "\u2022\u2022\u2022" : em.dataset.v;
+          }
+          el2.setAttribute("aria-pressed", h);
+          el2.innerHTML = h ? HE.off : HE.on;
+          return;
         }
         case "menu":
           return toggleDrawer();

@@ -924,3 +924,22 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .drawer .dm.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 .drawer .dm.on>svg{background:var(--acc);stroke:#fff}
 .drawer .dsep{margin:12px 14px}
+
+/* ===== v7.4 হিরো কার্ড: প্রোগ্রেস রিং + চোখ বাটন; ডোনাট কার্ড মাঝে ===== */
+.ov3 .h{min-height:132px}
+.ov3 .h b{max-width:calc(100% - 92px)}
+.heye{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.9);display:grid;place-items:center;cursor:pointer}
+.heye:active{background:rgba(255,255,255,.16)}
+.heye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hring{position:absolute;right:14px;bottom:12px;z-index:1;width:68px;color:rgba(255,255,255,.9);text-align:center}
+.hring svg{display:block;width:68px;height:68px;transform:rotate(-90deg)}
+.hring circle{fill:none;stroke-width:6}
+.hring .t{stroke:rgba(255,255,255,.2)}
+.hring .f{stroke:currentColor;stroke-linecap:round;stroke-dasharray:var(--rc);stroke-dashoffset:var(--ro);animation:hrIn .6s ease-out both}
+.hring.y{color:#facc15}.hring.r{color:#f87171}
+.hring em{position:absolute;left:0;right:0;top:0;height:68px;display:grid;place-items:center;font:800 14px var(--sans);font-style:normal;color:#fff}
+.hring small{display:block;margin-top:2px;font-size:10.5px;line-height:1.2;color:rgba(255,255,255,.85);white-space:nowrap}
+@keyframes hrIn{from{stroke-dashoffset:var(--rc)}}
+.cht{align-items:center}.cht .donut{align-self:center}.cht .lgd{align-self:center;flex:1;min-width:0}
+.chsec .tabs3{margin-bottom:var(--sp2)}
+@media(prefers-reduced-motion:reduce){.hring .f{animation:none}}
