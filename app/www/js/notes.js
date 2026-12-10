@@ -148,7 +148,9 @@ export function install(c) {
   function homeSec() {
     const l = DB.notes.filter(n => !n.arc).sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? dueInfo(a.rem).next - dueInfo(b.rem).next : 0) || (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 2);
     const plus = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    return `<section class="sec ntsec"><div class="h-row"><h2>📝 আমার নোট</h2><a class="lnk" href="#/notes">সব নোট দেখুন →</a></div>${l.length ? l.map(preview).join('') : `<div class="ntc ntempty"><b>কোনো নোট নেই</b><small>এক ট্যাপে একটি তালিকা শুরু করুন</small><div class="ntq">${Object.entries(NT).map(([k, v]) => `<button data-act="nt-new" data-t="${k}">${v.e} ${v.l}</button>`).join('')}</div></div>`}<div class="ntfoot"><button class="btn pri ntnew" data-act="nt-new">${plus}<span>নতুন নোট</span></button></div></section>`;
+    const hd = '<div class="h-row"><h2>আমার নোট</h2><a class="lnk" href="#/notes">সব নোট দেখুন →</a></div>', ico = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>';
+    if (!l.length) return `<section class="sec ntsec">${hd}<div class="ntc ntcompact"><span class="nic">${ico}</span><span class="ntt"><b>কোনো নোট নেই</b><small>এক ট্যাপে তালিকা শুরু করুন</small></span><button class="btn pri ntnew" data-act="nt-new">${plus}<span>নতুন নোট</span></button></div><div class="ntq scroll">${Object.entries(NT).map(([k, v]) => `<button data-act="nt-new" data-t="${k}">${v.e} ${v.l}</button>`).join('')}</div></section>`;
+    return `<section class="sec ntsec">${hd}${l.map(preview).join('')}<div class="ntfoot"><button class="btn pri ntnew" data-act="nt-new">${plus}<span>নতুন নোট</span></button></div></section>`;
   }
   // ---------- সব নোট পেজ ----------
   const hay = n => [n.title, n.body, ...items(n).map(i => i.t)].join(' ').toLowerCase();

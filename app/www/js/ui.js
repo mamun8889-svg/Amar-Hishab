@@ -1,5 +1,6 @@
 import { esc, num, toBn, MONTHS, pad, todayStr } from './util.js';
 const root = () => document.getElementById('sheetRoot');
+export function tickFx() { try { const d = document.createElement('div'); d.className = 'tickfx'; d.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 15-17"/></svg>'; document.body.appendChild(d); setTimeout(() => d.remove(), 900); } catch (e) {} }
 export function toast(msg, ms = 2800) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms); }
 export function closeSheet() { const r = root(); r.classList.remove('open'); setTimeout(() => { if (!r.classList.contains('open')) r.innerHTML = ''; }, 220); }
 export function openSheet(html, mount) {
@@ -21,7 +22,7 @@ function fieldHtml(f, v) {
   if (f.type === 'photo') return `<div class="phf">${lab || '<label>বিলের ছবি</label>'}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
   if (f.type === 'fill') return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map(e => `<button type="button"${/[\p{L}\p{N}]/u.test(String(Array.isArray(e) ? e[1] : e)) ? ' class="tx"' : ''} data-e="${esc(Array.isArray(e) ? e[0] : e)}">${esc(Array.isArray(e) ? e[1] : e)}</button>`).join('')}</div>`;
   if (f.type === 'swatch') return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map(c => `<button type="button" data-c="${c}" class="${c === val ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc" title="নিজের পছন্দের রং">🎨<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : '#ff5a1f'}"></label></div>`;
-  if (f.type === 'money' && f.big) return `<div class="amtf"><span>৳</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || '০')}" value="${esc(val)}" aria-label="${esc(f.label || '')}"></div>`;
+  if (f.type === 'money' && f.big) return `<div class="amtf"><span>৳</span><input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(f.ph || '০')}" value="${esc(val)}" aria-label="${esc(f.label || '')}"></div><div class="qamt" data-qamt="${id}">${[100, 500, 1000, 5000].map(n => `<button type="button" data-n="${n}">+${n.toLocaleString('bn-BD')}</button>`).join('')}</div>`;
   if (f.type === 'seg') return `${lab}<div class="seg" data-seg="${f.k}">${f.options.map(o => `<button type="button" data-v="${esc(o.v)}" class="${o.v === val ? 'on' : ''}">${esc(o.l)}</button>`).join('')}</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}`;
   if (f.type === 'select') return `${lab}<select id="${id}"${f.redraw ? ' data-rd' : ''}>${f.options.map(o => opt(o, val)).join('')}</select>`;
   if (f.type === 'textarea') return `${lab}<textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || '')}">${esc(val)}</textarea>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}`;
@@ -44,6 +45,7 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
     sh.querySelectorAll('[data-cats]').forEach(g => g.onclick = e => { const b = e.target.closest('.cg'); if (!b) return; const inp = g.previousElementSibling; const was = b.classList.contains('on'); g.querySelectorAll('.cg').forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); inp.value = was ? '' : b.dataset.cv; });
     sh.querySelectorAll('[data-datep]').forEach(b => b.onclick = () => { const inp = sh.querySelector('#' + b.dataset.datep); pickDate(inp.value || todayStr(), v => { inp.value = v; b.querySelector('b').textContent = dateText(v); }); });
     sh.querySelectorAll('[data-photo]').forEach(box => initPhoto(box, sh.querySelector('#' + box.dataset.photo), fs.find(x => 'f_' + x.k === box.dataset.photo)));
+    sh.querySelectorAll('[data-qamt]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = sh.querySelector('#' + g.dataset.qamt); if (!t) return; const cur = parseFloat(String(t.value).replace(/[^\d.]/g, '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))) || 0; t.value = String(cur + +b.dataset.n); t.dispatchEvent(new Event('input')); });
     sh.querySelectorAll('[data-fill]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = sh.querySelector('#f_' + g.dataset.fill); if (t) { t.value = b.dataset.e; t.dispatchEvent(new Event('input')); } });
     sh.querySelectorAll('[data-sw]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); g.previousElementSibling.value = b.dataset.c; });
     sh.querySelectorAll('[data-sw] .swc input').forEach(i => i.oninput = () => { const g = i.closest('[data-sw]'); g.querySelectorAll('button').forEach(x => x.classList.remove('on')); g.previousElementSibling.value = i.value; });
@@ -58,7 +60,7 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
         else { o[f.k] = raw; if (f.req && !raw) { err.textContent = `${f.label} দিন`; return; } }
       }
       const b = sh.querySelector('.btn.pri'); b.disabled = true; b.textContent = 'সংরক্ষণ হচ্ছে…';
-      try { await onSave(o); closeSheet(); } catch (e) { err.textContent = e.message || 'সংরক্ষণ হয়নি'; b.disabled = false; b.textContent = saveLabel; }
+      try { await onSave(o); closeSheet(); tickFx(); } catch (e) { err.textContent = e.message || 'সংরক্ষণ হয়নি'; b.disabled = false; b.textContent = saveLabel; }
     };
     const first = sh.querySelector('input:not([type=date]):not([type=hidden]),textarea'); if (first && !cur._noFocus && !values.id) first.focus({ preventScroll: true });
   };
@@ -71,7 +73,7 @@ function initPhoto(box, inp, f) {
   const pick = cap => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cap) i.setAttribute('capture', 'environment'); i.onchange = async () => { const fl = i.files && i.files[0]; if (!fl) return; box.innerHTML = '<div class="phl">ছবি প্রস্তুত হচ্ছে…</div>'; try { inp.value = await compressImage(fl); } catch (e) { toast(e.message); } render(); }; i.click(); };
   const render = async () => { const v = inp.value; let src = '';
     if (v.startsWith('data:')) src = v; else if (v === '' && box.dataset.has === '1' && f && f.load) { box.innerHTML = '<div class="phl">ছবি লোড হচ্ছে…</div>'; try { src = await f.load(); } catch (e) {} if (!src) box.dataset.has = '0'; }
-    box.innerHTML = src ? `<img class="phi" src="${src}" alt=""><div class="phb"><button type="button" data-ph="gal">🖼 বদলান</button><button type="button" data-ph="del">🗑 সরান</button></div>` : `<div class="phb"><button type="button" data-ph="cam">📷 ছবি তুলুন</button><button type="button" data-ph="gal">🖼 গ্যালারি থেকে</button></div>`;
+    box.innerHTML = src ? `<img class="phi" src="${src}" alt=""><div class="phb"><button type="button" data-ph="gal">🖼 বদলান</button><button type="button" data-ph="del">🗑 সরান</button></div>` : `<div class="phb"><button type="button" data-ph="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2z"/></svg>ছবি তুলুন</button><button type="button" data-ph="gal"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01"/></svg>গ্যালারি থেকে</button></div>`;
     const im = box.querySelector('img'); if (im) im.onclick = () => viewPhoto(src);
     box.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const a = b.dataset.ph; if (a === 'del') { inp.value = '__del'; box.dataset.has = '0'; render(); } else pick(a === 'cam'); }); };
   render(); }

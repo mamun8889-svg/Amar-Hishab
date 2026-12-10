@@ -17,7 +17,7 @@ export function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(P))
 const mix = c => `color-mix(in srgb,${c} 86%,#000)`;
 export function applyPrefs() {
   const r = document.documentElement, s = r.style, set = (k, v) => v ? s.setProperty(k, v) : s.removeProperty(k);
-  set('--acc', P.accent); set('--acc2', P.accent && mix(P.accent)); set('--gold', P.accent);
+  set('--acc', P.accent); set('--pri', P.accent); set('--acc2', P.accent && mix(P.accent)); set('--gold', P.accent);
   set('--inc', P.cInc); set('--exp', P.cExp); set('--loan', P.cLoan); set('--sav', P.cSav);
   set('--zoom', P.fs !== 1 ? String(P.fs) : ''); r.dataset.card = P.card; r.dataset.bg = P.bg;
   document.title = P.name || DEF.name;
