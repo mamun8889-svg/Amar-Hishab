@@ -1009,3 +1009,27 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .cvz{display:flex;align-items:center;gap:10px}.cvz input{flex:1;accent-color:var(--acc)}
 .cvz svg{width:22px;height:22px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;flex:none}
 .cvbt{display:flex;gap:10px}.cvbt .btn{flex:1}
+
+/* ===== v7.5b কভার শুধু ব্যালেন্স কার্ডে + বাণী ===== */
+.cvbox{--cr:24px;border-radius:var(--cr)}.cvc,.cvbox .cvin,.cvdemo{border-radius:var(--cr)}
+.ov3>.cvbox{grid-column:1/-1;margin:0;padding:0;border:0;box-shadow:none;background:none;--cr:calc(var(--radius) + 2px)}
+.cvbox.cvqt .ov3 .h,.cvbox.cvqt .cvin>.h{min-height:192px}
+.cvbox.cvqt.cvprev{height:192px}.cvbox.cvqt.cvprev .cvdemo{height:192px}
+.cvqb{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:100%}
+.cvmt{font:700 25px/1.7 'Amiri','Noto Naskh Arabic',serif;color:#f3e2b3}
+.cvqb.l-ur .cvmt{font:700 19px/2.1 'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}
+.cvqb.l-en .cvmt{font:600 18px/1.4 Georgia,'Times New Roman',serif}
+.cvqb.lg .cvmt{font-size:19px;line-height:1.6}.cvqb.l-ur.lg .cvmt{font-size:15px}.cvqb.l-en.lg .cvmt{font-size:15px}
+.cvbn{font-size:13px;line-height:1.4;color:#fff}.cvsr{font-size:11px;color:#d7c59a}
+.cvqb.lg .cvbn{font-size:12px}
+.cvq:has(.cvqb){max-width:calc(100% - 32px);padding:8px 14px}
+.cvkm .cvqb{padding:0 14px}.cvh .cvqb{padding:0 18px}
+.cvtp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.cvtp button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:600 12.5px var(--sans);cursor:pointer}
+.cvtp button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cvbox .cvmt{color:#f3e2b3;font-weight:700;min-height:0}.cvbox .cvbn{color:#fff;font-size:13px;font-weight:400}.cvbox .cvsr{display:block;margin:0;color:#d7c59a;font-size:11px;white-space:normal}
+.cvbox .cvqb.lg .cvbn{font-size:12px}.cvbox .cvqb.lg .cvmt{font-size:19px}.cvbox .cvqb.l-ur.lg .cvmt,.cvbox .cvqb.l-en.lg .cvmt{font-size:15px}
+.cvbox .cvmt{font-size:25px}.cvbox .cvqb.l-ur .cvmt{font-size:19px}.cvbox .cvqb.l-en .cvmt{font-size:18px}
+.cvbox .cvh b,.cvbox .cvkm b{margin:0;color:#f3e2b3;font:600 14px var(--sans)}.cvbox .cvkm b{font-size:19px;font-weight:700}
+.cvbox .cvkm small,.cvbox .cvhint{color:rgba(243,226,179,.85);font-size:11.5px;margin:0;white-space:normal}
+.cvbox .cvar{color:#f3e2b3;font-size:28px;font-weight:700}
