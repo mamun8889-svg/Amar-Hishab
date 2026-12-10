@@ -1,0 +1,112 @@
+// ব্যালেন্স কার্ড "কভার" — শুধু UI; আয়-ব্যয়/সিঙ্ক/লক লজিক ছোঁয়া হয়নি।
+// সংরক্ষণ: localStorage "ah_cover" (JSON); লোগো: IndexedDB (শুধু ফোনে)।
+const KEY = 'ah_cover', AUTO = 8000;
+const DEF = { on: true, m: 'lat', color: '#14452f', bg: 'd', lang: 'off', topics: [], title: '' };
+const PRE = [['#14452f', 'গাঢ় সবুজ'], ['#12304a', 'নীল'], ['#2d1b4e', 'বেগুনি'], ['#4a2a14', 'বাদামি'], ['#8e1b1b', 'খেরো লাল']];
+const TYPES = [['lat', 'জালি পর্দা'], ['kh', 'খেরোর খাতা'], ['hold', 'ধরে রাখুন']];
+const HEX = /^#[0-9a-f]{6}$/i;
+let CFG = { ...DEF }, LOGO = '', uid = 0;
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') CFG = { ...DEF, ...j }; } catch (e) {}
+if (!HEX.test(CFG.color)) CFG.color = DEF.color;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(CFG)); } catch (e) {} };
+
+// ---- IndexedDB (লোগো/ছবি) ----
+const idb = () => new Promise((ok, no) => { try { const r = indexedDB.open('ah_cover', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } });
+const idbGet = k => idb().then(d => new Promise(ok => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result || ''); q.onerror = () => ok(''); })).catch(() => '');
+const idbSet = (k, v) => idb().then(d => new Promise(ok => { const t = d.transaction('kv', 'readwrite'); v ? t.objectStore('kv').put(v, k) : t.objectStore('kv').delete(k); t.oncomplete = () => ok(true); t.onerror = () => ok(false); })).catch(() => false);
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sq = (c, r) => `<rect x="9" y="9" width="26" height="26" class="${c}"${r ? ' transform="rotate(45 22 22)"' : ''}/>`;
+const star = sz => `<svg viewBox="0 0 44 44" width="${sz}" height="${sz}" aria-hidden="true" class="cvst">${sq('cvs')}${sq('cvs', 1)}</svg>`;
+const tile = (flip) => { const id = 'cvp' + (++uid); return `<svg class="cvt${flip ? ' fl' : ''}" width="100%" height="100%" aria-hidden="true"><defs><pattern id="${id}" width="44" height="44" patternUnits="userSpaceOnUse">${sq('cvs')}${sq('cvs', 1)}<circle cx="0" cy="0" r="2.2" class="cvg"/><circle cx="44" cy="0" r="2.2" class="cvg"/><circle cx="0" cy="44" r="2.2" class="cvg"/><circle cx="44" cy="44" r="2.2" class="cvg"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`; };
+const FP = '<svg viewBox="0 0 24 24" class="cvfp" aria-hidden="true"><path d="M12 3a7 7 0 0 0-7 7v3M19 10v6a7 7 0 0 1-3 5.7M8 20.5A8 8 0 0 1 8 12a4 4 0 0 1 8 0v4.5M12 12v6M8.5 12v4.5"/></svg>';
+
+export function install({ getName, repaint }) {
+  const logoImg = sz => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * .72))}</span>`;
+  const phrase = () => '<span dir="auto" class="cvar">بِسْمِ اللَّهِ</span>';
+  const cover = () => {
+    const m = CFG.m;
+    if (m === 'kh') return `<div class="cvc cvk" role="button" tabindex="0" aria-label="খাতা খুলুন"><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${logoImg(38)}<b>${esc(CFG.title || getName())}</b><small>খাতা খুলতে ট্যাপ করুন</small></div></div>`;
+    if (m === 'hold') return `<div class="cvc cvh" role="button" tabindex="0" aria-label="ধরে রেখে দেখুন">${FP}<b>ধরে রাখলে দেখা যাবে</b></div>`;
+    const pl = '<div class="cvq">' + phrase() + '</div>';
+    return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="পর্দা খুলুন"><div class="cvl">${tile(1)}<div class="cvw L">${pl}</div></div><div class="cvr">${tile(0)}<div class="cvw R">${pl}</div></div><i class="cvseam"></i><small class="cvhint">টেনে বা ট্যাপে খুলুন</small></div>`;
+  };
+  const wrap = inner => !CFG.on ? inner : `<div class="cvbox cv-${CFG.m}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
+
+  // ---- খোলা/বন্ধ ----
+  const T = new WeakMap(), rm = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function setOpen(box, on, auto = true) {
+    clearTimeout(T.get(box)); box.classList.remove('drag');
+    if (rm()) box.classList.add('rm');
+    box.style.setProperty('--p', on ? 1 : 0); box.classList.toggle('opened', on);
+    const inn = box.querySelector('.cvin'); if (inn) inn.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on && auto && box.dataset.cv !== 'hold') T.set(box, setTimeout(() => setOpen(box, false), AUTO + (rm() ? 0 : 1300)));
+  }
+  const closeAll = () => document.querySelectorAll('.cvbox.opened').forEach(b => { b.classList.add('rm'); setOpen(b, false); setTimeout(() => b.classList.remove('rm'), 60); });
+  const openAll = () => document.querySelectorAll('.cvbox[data-cv]:not([data-cv=hold]):not(.cvprev)').forEach(b => setOpen(b, true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') closeAll(); });
+
+  let st = null;
+  document.addEventListener('pointerdown', e => {
+    const box = e.target.closest && e.target.closest('.cvbox[data-cv]'); if (!box || e.target.closest('.heye,a,button:not(.cvc)')) return;
+    st = { box, x: e.clientX, y: e.clientY, drag: false, was: box.classList.contains('opened'), w: box.offsetWidth || 300 };
+    if (box.dataset.cv === 'hold') { setOpen(box, true, false); }
+    else if (box.dataset.cv === 'lat') { try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st || st.box.dataset.cv !== 'lat' || st.was) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { st.drag = true; st.box.classList.add('drag'); clearTimeout(T.get(st.box)); }
+    if (st.drag) st.box.style.setProperty('--p', Math.min(1, Math.abs(dx) / (st.w / 2)).toFixed(3));
+  });
+  const end = (e, cancel) => {
+    if (!st) return; const { box, drag, was } = st, k = box.dataset.cv; st = null;
+    if (k === 'hold') return setOpen(box, false);
+    if (k === 'lat' && drag) { const p = parseFloat(box.style.getPropertyValue('--p')) || 0; return setOpen(box, !cancel && p > .45); }
+    if (cancel) return;
+    setOpen(box, !was);
+  };
+  document.addEventListener('pointerup', e => end(e, false));
+  document.addEventListener('pointercancel', e => end(e, true));
+  document.addEventListener('pointerleave', e => { if (st && st.box.dataset.cv === 'hold') end(e, true); }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cvbox[data-cv=hold]')) e.preventDefault(); });
+  document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.cvc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const b = c.closest('.cvbox'); setOpen(b, !b.classList.contains('opened')); } });
+
+  // ---- সেটিংস ----
+  const seg = (act, cur, l) => `<div class="seg wrap">${l.map(([v, t]) => `<button data-act="${act}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const settingsHtml = () => {
+    const prev = `<div class="cvbox cvprev cv-${CFG.m}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true"><div class="cvdemo"><span>এই মাসের ব্যালেন্স</span><b>৳১২,৩৪৫</b></div></div>${cover()}<i class="cvcd"></i></div>`;
+    const off = !CFG.on;
+    return `<h4 class="cvh4">ব্যালেন্স কার্ড কভার</h4>${prev}<p class="sub">${CFG.on ? (CFG.m === 'hold' ? 'প্রিভিউতে ধরে রেখে দেখুন।' : 'প্রিভিউতে টেনে বা ট্যাপ করে দেখুন।') : 'কভার বন্ধ — হোমে কার্ড সবসময় খোলা।'}</p>
+    <div class="cvrow"><span>কভার চালু</span><button data-act="cv-on" class="vis ${CFG.on ? 'on' : ''}" role="switch" aria-checked="${CFG.on}">${CFG.on ? 'চালু' : 'বন্ধ'}</button></div>
+    ${off ? '' : `<label>ধরন</label>${seg('cv-m', CFG.m, TYPES)}
+    <label>রং</label><div class="cvcols">${PRE.map(([c, n]) => `<button data-act="cv-col" data-v="${c}" class="${CFG.color.toLowerCase() === c ? 'on' : ''}" style="background:${c}" aria-label="${n}"></button>`).join('')}<label class="cvpick"><input type="color" id="cv_color" value="${CFG.color}" aria-label="নিজের রং"><span>কাস্টম</span></label></div>
+    <label>খেরোর খাতার নাম (সর্বোচ্চ ২০ অক্ষর)</label><input id="cv_title" type="text" maxlength="20" value="${esc(CFG.title)}" placeholder="${esc(getName())}">
+    <label>খাতার লোগো</label><div class="cvlogo" style="--cc:${CFG.color}">${logoImg(44)}<button class="btn ghost" data-act="cv-logo">লোগো বদলান</button><button class="btn ghost" data-act="cv-logo-x"${LOGO ? '' : ' disabled'}>রিসেট</button></div><input id="cv_lf" type="file" accept="image/*" hidden>`}`;
+  };
+
+  async function onAct(a, d) {
+    if (a === 'cv-on') CFG.on = !CFG.on;
+    else if (a === 'cv-m') CFG.m = d.v;
+    else if (a === 'cv-col') CFG.color = d.v;
+    else if (a === 'cv-logo') { const f = document.getElementById('cv_lf'); if (f) f.click(); return; }
+    else if (a === 'cv-logo-x') { LOGO = ''; await idbSet('logo', ''); }
+    else return;
+    save(); repaint();
+  }
+  const isAct = a => a.startsWith('cv-');
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t || !t.id) return;
+    if (t.id === 'cv_color' && HEX.test(t.value)) { CFG.color = t.value; save(); document.querySelectorAll('.cvbox').forEach(b => b.style.setProperty('--cc', CFG.color)); }
+    else if (t.id === 'cv_title') { CFG.title = t.value.slice(0, 20); save(); document.querySelectorAll('.cvk b').forEach(b => b.textContent = CFG.title || getName()); }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.id) return;
+    if (t.id === 'cv_color') repaint();
+    if (t.id === 'cv_lf' && t.files && t.files[0]) {
+      const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const s = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 128, 128); LOGO = c.toDataURL('image/jpeg', .85); idbSet('logo', LOGO); repaint(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); t.value = '';
+    }
+  });
+  idbGet('logo').then(v => { if (v) { LOGO = v; repaint(); } });
+  return { wrap, settingsHtml, onAct, isAct, openAll, closeAll };
+}

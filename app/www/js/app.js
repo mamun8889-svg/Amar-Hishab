@@ -10,6 +10,7 @@ import { install as installNt } from './notes.js';
 import { install as installPl } from './plan.js';
 import { install as installSm } from './smart.js';
 import { install as installRp } from './report.js';
+import { install as installCv } from './cover.js';
 import { buildInsights, detailHtml } from './insight.js';
 import { P, DASH, ACCENTS, DEF, setPrefs, loadLocal, saveLocal, applyPrefs, appName, logo, brandHtml, normalize } from './prefs.js';
 
@@ -419,7 +420,7 @@ function viewHome() {
 
   return `${monthbar(m, 'month', 'mb-s')}
   ${P.insOn === false ? '' : insCard()}
-  <div class="ov3" role="group" aria-label="এই মাসের সারাংশ"><div class="h${bal < 0 ? ' neg' : ''}"${mm ? ' title="প্রতি মাস আলাদা হিসাব — আগের মাসের জের যোগ হয় না"' : ''}><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}" data-v="${tk(bal)}">${hb ? MASK : tk(bal)}</b>${hbEye}${hRing}</div><div class="i"><span><i class="ic">${AR.up}</i>আয়</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? 'এই মাসের আয়' : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>ব্যয়</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? 'এই মাসের ব্যয়' : esc(monthLabel(m))}</small></div></div>
+  ${cv.wrap(`<div class="ov3" role="group" aria-label="এই মাসের সারাংশ"><div class="h${bal < 0 ? ' neg' : ''}"${mm ? ' title="প্রতি মাস আলাদা হিসাব — আগের মাসের জের যোগ হয় না"' : ''}><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}" data-v="${tk(bal)}">${hb ? MASK : tk(bal)}</b>${hbEye}${hRing}</div><div class="i"><span><i class="ic">${AR.up}</i>আয়</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? 'এই মাসের আয়' : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>ব্যয়</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? 'এই মাসের ব্যয়' : esc(monthLabel(m))}</small></div></div>`)}
   ${P.dash.filter(d => d.on).map(d => sec[d.id] ? sec[d.id]() : '').join('')}`;
 }
 
@@ -752,7 +753,7 @@ function viewSettings() {
   ${ssub('লেখার ফন্ট')}${opt('🔤', hasFont ? 'নিজের ফন্ট ব্যবহার হচ্ছে' : 'নিজের ফন্ট বসান', 'ফাইল বাছুন: .ttf / .otf / .woff — পুরো অ্যাপের বাংলা লেখা বদলাবে', 'font-pick')}${hasFont ? opt('↩️', 'ডিফল্ট ফন্টে ফিরুন', 'অ্যাপের নিজস্ব ফন্ট', 'font-clear') : ''}
   ${ssub('অ্যাকাউন্ট')}${opt('🔑', 'পাসওয়ার্ড বদলান', 'নতুন পাসওয়ার্ড সেট করুন', 'chpw')}${opt('📧', 'ইমেইল দিয়ে লগইন করুন', (() => { const em = D.currentEmail ? D.currentEmail() : ''; return em && !em.endsWith('.invalid') ? 'এখনকার লগইন ইমেইল: ' + em : 'এখন আইডি (@' + (u.username || '') + ') দিয়ে ঢোকেন — আসল ইমেইল সেট করুন'; })(), 'chem')}
   <input id="pf_logo" type="file" accept="image/*" hidden><input id="pf_font" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>`;
-  const look = `${ssub('থিম ও রং')}<label>দিন/রাত</label><div class="seg wrap" data-theme>${THEMES.map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${th === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  const look = `${cv.settingsHtml()}${ssub('থিম ও রং')}<label>দিন/রাত</label><div class="seg wrap" data-theme>${THEMES.map(([k, l]) => `<button data-act="theme" data-v="${k}" class="${th === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   <label>মূল রং (অ্যাকসেন্ট)</label><div class="swrow" data-sw2>${ACCENTS.map(c => `<button type="button" data-act="pf-accent" data-v="${c}" class="${(P.accent || ACCENTS[0]) === c ? 'on' : ''}" style="background:${c}" aria-label="রং"></button>`).join('')}<label class="swc">🎨<input id="pf_accent" type="color" value="${P.accent || '#ff5a1f'}"></label></div>
   ${ssub('আকার ও ধরন')}<label>লেখার আকার</label>${seg('pf', 'fs', P.fs, FS)}
   <label>কার্ড স্টাইল</label>${seg('pf', 'card', P.card, [['soft', 'নরম'], ['flat', 'সমতল'], ['round', 'গোল'], ['sharp', 'কোণা']])}
@@ -790,7 +791,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.4";
+const VER = "7.5";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1034,6 +1035,7 @@ $app.addEventListener('click', async e => {
   try {
     if (a === 'intr-owner') return relock();
     if (S.intr) return;
+    if (cv.isAct(a)) return await cv.onAct(a, d);
     if (a.startsWith('fm-')) return await fm.onAct(a, d);
     if (a.startsWith('nt-')) return await nt.onAct(a, d);
     if (a.startsWith('pl-') || a.startsWith('rc-')) return await pl.onAct(a, d);
@@ -1206,6 +1208,7 @@ async function onUser(u) {
   if (u) { const first = !S.me || S.me.uid !== u.uid; S.me = u; try { if (u.name) localStorage.setItem('ah_lastname', u.name); } catch (e) {} if (first) { navReset(); S.target = u.uid; S.authErr = ''; try { if (!cloud && localStorage.getItem('ah_zero_v19') !== '1') { await wipeEverything(); localStorage.setItem('ah_zero_v19', '1'); } } catch (e) { console.error(e); } bind(); D.getAppConfig().then(c => { S.appCfg = c; paint(); }).catch(() => {}); location.hash = S.pgo || '#/home'; S.pgo = ''; } paint(); }
   else { S.me = null; S.target = null; unbind(); S.authMode = S.authMode === 'signup' ? 'signup' : await authMode(); renderAuth(); }
 }
+const cv = installCv({ getName: appName, repaint: paint });
 const nt = installNt({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, SWATCH, MONTHS, txForm: (...a) => txForm(...a), todayStr, stayHome: () => route().name === 'home', txPath: () => txPath(), catOpts: (...a) => catOpts(...a), defAcc: () => defAcc(), tk });
 const pl = installPl({ D: new Proxy({}, { get: (_, k) => (...a) => D[k](...a) }), S, DB, esc, toBn, tk, num, formSheet, confirmSheet, menuSheet, toast, newId, go, paint, monthLabel, todayStr, catList, txForm: (...a) => txForm(...a) });
 const sm = installSm({ DB, esc, tk, toBn, todayStr, shiftMonth, monthLabel, sums, monthTx, monthNet, totalBal, paint, memo: (k, f) => MEMO[k] ||= f(), memoDrop: p => Object.keys(MEMO).forEach(k => { if (k.startsWith(p)) delete MEMO[k]; }), dayInfo: d => { let inc = 0, exp = 0, net = 0; monthTx(d.slice(0, 7)).forEach(x => { if (x.date !== d) return; const v = +x.amt || 0; if (x.type === 'income') { inc += v; net += v; } else if (x.type === 'expense') { exp += v; net -= v; } else if (x.type === 'loan' || x.type === 'saving') net -= v; }); DB.ln.forEach(x => { if (x.date === d) net += lnCash(x); }); fm.FM.ftx.forEach(x => { if (x.date === d) net += ftCash(x); }); return { inc, exp, net }; }, debts: () => { let get = 0, give = 0; DB.people.forEach(p => { const n = pStats(p).net; if (n > 0) get += n; else give -= n; }); return { get, give }; }, menuSheet, fundForm: (fid, type, pre) => { if (String(fid).startsWith('fm_')) return fm.txFormFor(fid.slice(3), type, pre ? { type, ...pre } : null); const f = DB.funds.find(x => x.id === fid); if (f) return ftxForm(f, type); }, ftForm: (pre, fid) => { const k = fid && String(fid).startsWith('fm_') ? fid.slice(3) : null, acc = k && fm.accVisFirst ? fm.accVisFirst(k) : null; return fm.ftForm(null, acc ? { ...pre, to: k + ':' + acc } : pre); }, loanQuick: kind => { if (!DB.people.length) { toast('আগে একজন ব্যক্তি যোগ করুন'); return personForm(); } menuSheet(kind === 'lend' ? 'কাকে ধার দিলেন?' : 'কার কাছ থেকে ধার নিলেন?', [...DB.people.map(p => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: '＋ নতুন ব্যক্তি', f: () => personForm() }]); }, funds: () => allFunds(), fundTx: id => id.startsWith('fm_') ? (fm.FM[id.slice(3)] ? fm.FM[id.slice(3)].tx : []) : (DB.ftx[id] || []), debtRows: () => { const out = []; DB.people.forEach(p => { const es = DB.ln.filter(x => x.pid === p.id).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.ts || 0) - (b.ts || 0)), q = { get: [], give: [] }; es.forEach(x => { const v = +x.amt || 0; if (x.kind === 'lend') q.get.push({ d: x.date, a: v }); else if (x.kind === 'borrow') q.give.push({ d: x.date, a: v }); else { const L = x.kind === 'repay_in' ? q.get : q.give; let r = v; while (r > 0 && L.length) { const t = L[0], u = Math.min(t.a, r); t.a -= u; r -= u; if (t.a <= 0) L.shift(); } } }); ['get', 'give'].forEach(sd => { const rem = q[sd].reduce((z, t) => z + t.a, 0); if (rem > 0) out.push({ name: p.name, side: sd, amt: rem, since: q[sd][0].d, pid: p.id }); }); }); return out; }, pl, catList: () => catList(), txForm: (...a) => txForm(...a), toast });
@@ -1378,7 +1381,7 @@ function autoMonthSum() {
 (async function boot() {
   try { const g = window.Android && window.Android.pendingGo && window.Android.pendingGo(); if (g === '#/msum') S.pms = 1; else if (g && /^#\/note\/[\w-]+$/.test(g)) S.pgo = g; else if (g === 'add:income' || g === 'add:expense') S.padd = g.slice(4); } catch (e) {}
   loadLocal(); applyPrefs(); applyTheme(curTheme()); applyUserFont();
-  initLock({ intruder: v => { S.intr = !!v; try { document.querySelectorAll('.sheet,.sheetbg,.modal,.toast').forEach(e => e.remove()); } catch (e) {} render(); }, photo: () => P.logo || DEFAULT_LOGO, name: () => { const bnOnly = n => (/[\u0980-\u09FF]/.test(n || '') ? n : ''); try { return P.uname || bnOnly(S.me && S.me.name) || bnOnly(localStorage.getItem('ah_lastname')) || bnOnly(((JSON.parse(localStorage.getItem('ah_session_v1')) || {}).prof || {}).name); } catch (e) { return ''; } }, verify: pw => D.verify(pw) });
+  initLock({ intruder: v => { S.intr = !!v; try { document.querySelectorAll('.sheet,.sheetbg,.modal,.toast').forEach(e => e.remove()); } catch (e) {} render(); if (!v) setTimeout(() => cv.openAll(), 80); }, photo: () => P.logo || DEFAULT_LOGO, name: () => { const bnOnly = n => (/[\u0980-\u09FF]/.test(n || '') ? n : ''); try { return P.uname || bnOnly(S.me && S.me.name) || bnOnly(localStorage.getItem('ah_lastname')) || bnOnly(((JSON.parse(localStorage.getItem('ah_session_v1')) || {}).prof || {}).name); } catch (e) { return ''; } }, verify: pw => D.verify(pw) });
   const lat = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><polygon points='${starPoints(32, 32, 30, 19)}' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1'/></svg>`);
   document.documentElement.style.setProperty('--lattice', `url("data:image/svg+xml,${lat}")`);
   try { D = await loadData(); await D.init(); if (D.onSync) D.onSync(() => { if (/^#\/settings/.test(location.hash) && !document.querySelector('#sheetRoot .sheet')) { const b = document.getElementById('syncbox'); if (b) paint(); } }); D.onAuth(onUser); }
