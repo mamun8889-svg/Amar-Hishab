@@ -36,7 +36,7 @@ export function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg
   let cur = { ...values };
   const collect = (sh, fs) => { const o = { ...cur }; fs.forEach(f => { if (f.type === 'seg' || f.type === 'fill' || f.type === 'note') return; const el = sh.querySelector('#f_' + f.k); if (el) o[f.k] = el.value; }); return o; };
   const draw = sh => {
-    const fs = fields(cur);
+    let fs = fields(cur); fs = [...fs.filter(f => !f.adv), ...fs.filter(f => f.adv)];
     sh.innerHTML = `<i class="grab"></i><h3>${esc(title)}</h3><form novalidate>${(() => { let o = '', open = false; fs.forEach(f => { if (f.adv && !open) { o += `<details class="adv"${advOpen ? ' open' : ''}><summary>${esc(advLabel)}</summary>`; open = true; } if (!f.adv && open) { o += '</details>'; open = false; } o += fieldHtml(f, cur); }); return o + (open ? '</details>' : ''); })()}<p class="err" role="alert"></p><button class="btn pri" type="submit">${esc(saveLabel)}</button>${onDelete ? '<button class="btn ghost danger" type="button" data-del>মুছে ফেলুন</button>' : ''}<button class="btn ghost" type="button" data-close2>বাতিল</button></form>`;
     sh.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = collect(sh, fs); cur[g.dataset.seg] = b.dataset.v; draw(sh); });
     sh.querySelectorAll('[data-mg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = collect(sh, fs); cur._noFocus = true; if (b.dataset.yd) cur['_y' + g.dataset.mg] = +g.dataset.yr + +b.dataset.yd; else if (b.dataset.mv) cur[g.dataset.mg] = b.dataset.mv; draw(sh); });

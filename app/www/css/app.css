@@ -304,7 +304,7 @@ table.rt td{padding:9px 4px;text-align:right;border-top:1px solid var(--line);fo
 .fmtile span{display:block;color:var(--mut);font-size:13px}.fmtile b{display:block;font:800 19px var(--sans)}
 a.card.cc{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.cc>span:nth-child(2){flex:1}.cc small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}.ccE{font-size:34px;display:grid;place-items:center;width:48px}
 .fmroot .btn.ghost{margin-top:8px}
-.drawer .dm svg{display:none}.drawer .dm{gap:10px}
+
 
 .recbtn{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--surface);border:0;border-radius:var(--radius);padding:15px 18px;font:inherit;font-weight:700;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .recbtn i{font-style:normal;font-size:22px;transition:transform .2s;transform:rotate(90deg)}.recbtn i.up{transform:rotate(-90deg)}
@@ -910,3 +910,17 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .chips button:active,.btn:active,.ab:active,.hb:active,.cg:active,.ftile:active{transform:scale(.97)}
 .hb,.bn2,.dm,.ftile,.cg,.seg button,.tabs3 button{min-height:44px}.hb{min-width:44px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== v7.2 সাইড মেনু ===== */
+.drawer{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 9%,var(--bg)),var(--bg) 38%);box-shadow:-18px 0 40px -18px rgba(0,0,0,.35)}
+.drawer .dhead{display:flex;align-items:center;gap:12px;padding:6px 10px 16px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.drawer .dhead .bn{font:800 20px var(--sans)}
+.drawer .dm{gap:14px;padding:10px 12px;border-radius:18px;font:600 16px var(--sans);min-height:52px;transition:background .15s,transform .1s}
+.drawer .dm:active{transform:scale(.98)}
+.drawer .dm>svg,.drawer .dm .fmi,.drawer .dm .lg{flex:none;width:38px;height:38px;border-radius:12px;padding:8px;box-sizing:border-box;background:color-mix(in srgb,var(--acc) 12%,var(--surface));stroke:var(--acc)}
+.drawer .dm .fmi{display:grid;place-items:center;padding:0;font-size:20px}
+.drawer .dm .fmi.ib{color:var(--acc)}
+.drawer .dm .fmi.ib svg{width:20px;height:20px;stroke:currentColor}
+.drawer .dm.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.drawer .dm.on>svg{background:var(--acc);stroke:#fff}
+.drawer .dsep{margin:12px 14px}

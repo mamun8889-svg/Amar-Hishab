@@ -6,7 +6,7 @@ await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local
 await p.reload();await w(1800);
 const a=await p.evaluate(()=>window.__w);console.log(JSON.stringify(a));
 T('7 args',Array.isArray(a)&&a.length===7);
-T('income chip text',a&&a[2].startsWith('↗ আয় ')&&a[2].includes('২০,০০০'));T('expense chip text',a&&a[3].startsWith('↘ ব্যয় ')&&a[3].includes('৩,৫০০'));
+T('income chip text',a&&a[2].startsWith('▲ আয় ')&&a[2].includes('২০,০০০'));T('expense chip text',a&&a[3].startsWith('▼ ব্যয় ')&&a[3].includes('৩,৫০০'));
 T('lines: today expense + avg',a&&a[5].includes('আজ ৳৫০০')&&a[5].includes('দিনে গড় ৳১৭৫'));
 T('lines: receivable',a&&a[5].includes('পাব ৳১,৫০০'));
 T('max 3 lines',a&&a[5].split('\n').length<=3);
