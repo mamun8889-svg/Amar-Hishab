@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:360,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});await p.route(/fonts\.g/,r=>r.abort());
+let tokenCalls=0;await p.route(/googleapis\.com/,r=>{const u=r.request().url();const h={'access-control-allow-origin':'*','access-control-allow-headers':'*'};if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:h});
+ if(u.includes('/token')){tokenCalls++;return r.fulfill({status:400,headers:{...h,'content-type':'application/json'},body:JSON.stringify({error:'invalid_grant'})})}return r.fulfill({status:200,headers:h,body:'{}'})});
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('T');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+const ym=new Date().toISOString().slice(0,8);
+await p.evaluate(ym=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));L.docs['users/'+L.session+'/tx']={a:{type:'income',amt:900,date:ym+'02',cat:'বেতন',note:'',acc:'cash',ts:1}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L));localStorage.setItem('ah_gd',JSON.stringify({rt:'RT',fid:'F1',last:Date.now()-9*864e5}))},ym);
+await p.reload();await w(13000);
+T('token refresh tried',tokenCalls>=1);
+T('connection marked expired, fid kept',await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('ah_gd'));return s.expired===1&&!s.rt&&s.fid==='F1'}));
+await p.goto(p.url().split('#')[0]+'#/home');await w(800);
+T('renew card on home',await p.locator('.bkc.gdr').count()===1);
+await p.locator('.bkc.gdr button').click();await w(800);
+T('code sheet opens from card',(await p.locator('#sheetRoot').innerText()).includes('Google Drive'));
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close()})();

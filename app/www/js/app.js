@@ -11,7 +11,7 @@ import { install as installPl } from './plan.js';
 import { install as installSm } from './smart.js';
 import { install as installRp } from './report.js';
 import { install as installCv } from './cover.js';
-import { gdReady, gdOn, gdInfo, gdConnect, gdOff, gdUpload } from './gdrive.js';
+import { gdReady, gdOn, gdExpired, gdInfo, gdConnect, gdOff, gdUpload } from './gdrive.js';
 import { buildInsights, detailHtml } from './insight.js';
 import { P, DASH, ACCENTS, DEF, setPrefs, loadLocal, saveLocal, applyPrefs, appName, logo, brandHtml, normalize } from './prefs.js';
 
@@ -408,7 +408,12 @@ function pushWidget(m, bal, s) {
     const a = ['আমার হিসাব', sg + tk(Math.abs(bal)), '▲ আয় ' + tk(s.income), '▼ ব্যয় ' + tk(s.expense), monthLabel(m), L.slice(0, 3).join('\n'), String(pc)], k = a.join('|'); if (k === WD) return; WD = k; window.Android.widgetSet(...a); } catch (e) {}
 }
 const AR = { up: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>', dn: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></svg>' };
+function gdRenewCard() {
+  if (!gdReady() || !gdExpired()) return '';
+  return `<section class="bkc gdr" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.7 1.5A3.8 3.8 0 0 0 6.5 19z"/><path d="M12 12v4M12 16l-2-2M12 16l2-2" opacity="0"/><path d="M9 14l3-3 3 3"/></svg><div><b>Drive-এর অনুমতি নবায়ন দরকার</b><small>স্বয়ংক্রিয় ব্যাকআপ থেমে আছে</small></div><button data-act="gd-conn">নবায়ন করুন</button></section>`;
+}
 function bkCard() {
+  const rn = gdRenewCard(); if (rn) return rn;
   try {
     const lf = +localStorage.getItem('ah_lastfile') || 0, dis = +localStorage.getItem('ah_bkdis') || 0, now = Date.now();
     if (DB.tx.length + allFunds().length < 3 || now - lf < 7 * 864e5 || now - dis < 864e5) return '';
@@ -756,7 +761,7 @@ function viewSettings() {
   const u = S.me; const th = curTheme(); const og = S.sg || '';
   const cp = (k, l, def) => `<div class="fsrow"><label for="pf_${k}">${l}</label><input id="pf_${k}" type="color" value="${P[k] || getComputedStyle(document.documentElement).getPropertyValue(def).trim() || '#888888'}"><button class="minibtn" data-act="pf-clear" data-k="${k}">ডিফল্ট</button></div>`;
   const lnk = (ic, t, d, h) => `<a class="slink" href="${h}"><span class="sic">${ic}</span><span><b>${t}</b><small>${d}</small></span><i>${SI.chev}</i></a>`;
-  const grp = (id, ic, t, d, body, cls = '') => `<section class="sgrp ${cls}${og === id ? ' open' : ''}"><button class="sgh" data-act="sg" data-g="${id}" aria-expanded="${og === id}"><span class="sic">${ic}</span><span class="sgt"><b>${t}</b><small>${d}</small></span><i class="chev">${SI.chev}</i></button>${og === id ? `<div class="sgb">${body}</div>` : ''}</section>`;
+  const grp = (id, ic, t, d, body, cls = '') => `<section class="sgrp g-${id} ${cls}${og === id ? ' open' : ''}"><button class="sgh" data-act="sg" data-g="${id}" aria-expanded="${og === id}"><span class="sic">${ic}</span><span class="sgt"><b>${t}</b><small>${d}</small></span><i class="chev">${SI.chev}</i></button>${og === id ? `<div class="sgb">${body}</div>` : ''}</section>`;
   const ssub = t => `<div class="ssub">${t}</div>`, hint = t => `<p class="shint">${t}</p>`;
   const opt = (ic, t, d, act, tone = '') => `<button class="slink opt ${tone}" data-act="${act}"><span class="sic">${ic}</span><span><b>${t}</b><small>${d}</small></span><i>${SI.chev}</i></button>`;
   const tgl = (ic, t, d, on, act) => `<button class="slink opt" data-act="${act}" role="switch" aria-checked="${on}"><span class="sic">${ic}</span><span><b>${t}</b><small>${d}</small></span><span class="sw ${on ? 'on' : ''}"></span></button>`;
@@ -782,19 +787,23 @@ function viewSettings() {
   ${ssub('ব্যবস্থাপনা')}` + lnk('🗂️', 'আয়/ব্যয়ের খাত', 'ইমোজি, রং, সাজানো', '#/cats') + lnk('💰', 'টাকা/অ্যাকাউন্ট', 'ক্যাশ, ব্যাংক, মোবাইল ব্যাংকিং', '#/accounts') + lnk('🕌', 'ফান্ড ও ম্যানেজমেন্ট', 'মসজিদ/মাদ্রাসা ফান্ড ও অন্যান্য', '#/funds') + lnk('🎨', 'কাস্টমাইজেশন সেন্টার', 'ব্যক্তিগত · মসজিদ · মাদ্রাসা আলাদা সাজ', '#/custom');
   const lastBk = (() => { const n = +localStorage.getItem('ah_lastfile') || 0; return n ? new Date(n).toLocaleDateString('bn-BD') : 'এখনও নেওয়া হয়নি'; })();
   const dat = `${cloud ? syncBox() : hint('তথ্য শুধু এই ফোনে আছে — ফোন হারালে তথ্য হারাবে। নিয়মিত ব্যাকআপ রাখুন।')}
-  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${gdReady() ? (gdOn() ? opt('☁️', 'এখনই Google Drive-এ আপলোড', gdInfo().last ? 'সর্বশেষ: ' + new Date(gdInfo().last).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : 'এখনও আপলোড হয়নি', 'gd-up') + opt('🔁', 'স্বয়ংক্রিয় ব্যাকআপ', gdAutoDays() ? (gdAutoDays() === 1 ? 'প্রতিদিন' : 'প্রতি ' + toBn(gdAutoDays()) + ' দিনে') + ' · অ্যাপ খোলার সময়' : 'বন্ধ', 'gd-auto') + opt('🔌', 'Drive-এর সংযোগ বিচ্ছিন্ন করুন', 'আবার সংযুক্ত করতে কোড লাগবে', 'gd-off') : opt('☁️', 'Google Drive সংযুক্ত করুন', 'একবার কোড দিয়ে অনুমতি — তারপর এক চাপে আপলোড', 'gd-conn')) : ''}${opt('📤', 'শেয়ার করে Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
+  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${gdReady() ? (gdOn() ? opt('⬆️', 'এখনই Google Drive-এ আপলোড', gdInfo().last ? 'সর্বশেষ: ' + new Date(gdInfo().last).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : 'এখনও আপলোড হয়নি', 'gd-up') + opt('🔁', 'স্বয়ংক্রিয় ব্যাকআপ', gdAutoDays() ? (gdAutoDays() === 1 ? 'প্রতিদিন' : 'প্রতি ' + toBn(gdAutoDays()) + ' দিনে') + ' · অ্যাপ খোলার সময়' : 'বন্ধ', 'gd-auto') + opt('🔌', 'Drive-এর সংযোগ বিচ্ছিন্ন করুন', 'আবার সংযুক্ত করতে কোড লাগবে', 'gd-off') : opt('🔗', gdExpired() ? 'Drive আবার সংযুক্ত করুন' : 'Google Drive সংযুক্ত করুন', gdExpired() ? 'অনুমতির মেয়াদ শেষ — কোড দিয়ে নবায়ন করুন' : 'একবার কোড দিয়ে অনুমতি — তারপর এক চাপে আপলোড', 'gd-conn', gdExpired() ? 'warn' : '')) : ''}${opt('📤', 'শেয়ার করে Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
   ${ssub('Export')}${opt('📄', 'স্প্রেডশিট (CSV)', 'যেকোনো এক্সেল/শিটে খোলা যায়', 'csv-me')}${opt('📗', 'Excel ফাইল (.xlsx)', 'সম্পূর্ণ ফরম্যাটসহ', 'csv-xlsx')}
   ${ssub('যাচাই')}${opt('🔍', 'ভুল খোঁজো', 'ডুপ্লিকেট, ভুল তারিখ, শূন্য টাকা', 'audit')}<input id="file" type="file" accept=".json,application/json" hidden>`;
   const rst = `${hint('সব আয়-ব্যয়, ঋণ, অ্যাকাউন্ট ও ফান্ডের তথ্য স্থায়ীভাবে মুছে ৳০ করা হবে। মোছার আগে ব্যাকআপ ফাইল তৈরি হয় এবং দুবার নিশ্চিত করতে হয়।')}<button class="btn danger-fill" data-act="zero">সব হিসাব শূন্য করুন</button>`;
   const adm = `${isSuper() ? lnk('🛡️', 'অ্যাডমিন প্যানেল', 'ব্যবহারকারী ও নিবন্ধন', '#/admin') : ''}${hint('মোড: ' + (cloud ? 'অনলাইন (Firebase)' : 'লোকাল — Firebase ছাড়া সম্পূর্ণ কাজ করে'))}`;
   return `<h1 class="pg">সেটিংস</h1>
-  <section class="card who"><span class="avatar big">${esc((u.name || '?').trim()[0])}</span><div><b>${esc(u.name)}</b><small>@${esc(u.username || '')}</small></div><span class="chip ${isSuper() ? 'gold' : ''}">${isSuper() ? 'সুপার এডমিন' : 'ব্যবহারকারী'}</span></section>
+  <section class="card who"><span class="avatar big">${esc((u.name || '?').trim()[0])}</span><div class="wn"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}</small><span class="chip ${isSuper() ? 'gold' : ''}">${isSuper() ? 'সুপার এডমিন' : 'ব্যবহারকারী'}</span></div>
+    <div class="wst"><a class="wch ${lockOn() ? 'ok' : ''}" href="javascript:void 0" data-act="sg" data-g="sec">${SI.lock}<span>${lockOn() ? 'লক চালু' : 'লক বন্ধ'}</span></a><a class="wch ${gdOn() ? 'ok' : gdExpired() ? 'bad' : ''}" href="javascript:void 0" data-act="sg" data-g="data">${SI.data}<span>${gdOn() ? 'Drive সংযুক্ত' : gdExpired() ? 'Drive নবায়ন দরকার' : 'Drive নেই'}</span></a></div></section>
+  <div class="scap">অ্যাপ</div>
   ${grp('gen', SI.gen, 'সাধারণ', 'নাম, লোগো, পাসওয়ার্ড', gen)}
   ${grp('look', SI.look, 'অ্যাপের চেহারা', 'থিম, রং, লেখার আকার, হোম স্ক্রিন', look)}
   ${grp('ntf', '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>', 'নোটিফিকেশন ও সারাংশ', 'মাস শেষের সারাংশ', ntf)}
+  <div class="scap">হিসাব ও নিরাপত্তা</div>
   ${grp('acct', SI.acct, 'হিসাব ও ক্যাটাগরি', 'খাত, অ্যাকাউন্ট, ফান্ড', acct)}
   ${grp('sec', SI.lock, 'নিরাপত্তা (অ্যাপ লক)', lockOn() ? 'PIN ও ফিঙ্গারপ্রিন্ট/ফেস — চালু আছে' : 'PIN, ফিঙ্গারপ্রিন্ট, ফেস লক', lockPanel(P.uname))}
   ${grp('data', SI.data, 'ডাটা ও ব্যাকআপ', 'ব্যাকআপ, Restore, Export', dat)}
+  <div class="scap">অন্যান্য</div>
   ${isSuper() ? grp('adm', SI.shield, 'অ্যাডমিন', 'ব্যবহারকারী ব্যবস্থাপনা', adm) : ''}
   ${grp('rst', SI.trash, 'ডাটা রিসেট', 'সব হিসাব শূন্য করুন', rst, 'dang')}
   <button class="btn ghost danger wide" data-act="logout">লগআউট</button><p class="ver">${esc(appName())} · সংস্করণ ${VER}</p>`;
@@ -806,7 +815,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.15";
+const VER = "7.16";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1029,7 +1038,7 @@ async function gdAutoRun() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     gdBusy = true; const b = await buildBackup(); await gdUpload(`amar-hishab-backup-${todayStr()}-auto.json`, JSON.stringify(b));
     try { localStorage.setItem('ah_lastfile', String(Date.now())); } catch (e) {} toast('Drive-এ স্বয়ংক্রিয় ব্যাকআপ হয়েছে ✓');
-  } catch (e) { /* চুপচাপ — পরের বার আবার চেষ্টা */ } finally { gdBusy = false; }
+  } catch (e) { if (gdExpired()) { try { paint(); } catch (x) {} } } finally { gdBusy = false; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(gdAutoRun, 4000); });
 setTimeout(gdAutoRun, 9000);

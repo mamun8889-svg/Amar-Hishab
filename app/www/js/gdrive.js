@@ -7,7 +7,8 @@ const ld = () => { try { return JSON.parse(localStorage.getItem(K) || 'null'); }
 const sv = o => { try { o ? localStorage.setItem(K, JSON.stringify(o)) : localStorage.removeItem(K); } catch (e) {} };
 export const gdReady = () => !!(GCFG.id && GCFG.secret);
 export const gdOn = () => !!ld()?.rt;
-export const gdInfo = () => { const s = ld(); return s ? { last: s.last || 0, email: s.email || '' } : null; };
+export const gdExpired = () => { const s = ld(); return !!(s && !s.rt && s.expired); };
+export const gdInfo = () => { const s = ld(); return s && s.rt ? { last: s.last || 0, email: s.email || '' } : null; };
 const form = o => Object.entries(o).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
 async function post(url, o) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form(o) });
@@ -17,7 +18,7 @@ async function token() {
   const s = ld(); if (!s?.rt) throw new Error('Drive সংযুক্ত নেই');
   if (s.at && s.exp > Date.now() + 60000) return s.at;
   const j = await post('https://oauth2.googleapis.com/token', { client_id: GCFG.id, client_secret: GCFG.secret, refresh_token: s.rt, grant_type: 'refresh_token' });
-  if (!j._ok) { if (j.error === 'invalid_grant') { sv(null); throw new Error('Drive-এর অনুমতি মেয়াদোত্তীর্ণ — আবার সংযুক্ত করুন'); } throw new Error('টোকেন নবায়ন ব্যর্থ: ' + (j.error || '')); }
+  if (!j._ok) { if (j.error === 'invalid_grant') { sv({ expired: 1, last: s.last || 0, fid: s.fid || '' }); throw new Error('Drive-এর অনুমতি মেয়াদোত্তীর্ণ — আবার সংযুক্ত করুন'); } throw new Error('টোকেন নবায়ন ব্যর্থ: ' + (j.error || '')); }
   s.at = j.access_token; s.exp = Date.now() + (j.expires_in || 3000) * 1000; sv(s); return s.at;
 }
 export function gdOff() { sv(null); }
@@ -39,7 +40,7 @@ export function gdConnect(done) {
       while (!stop && Date.now() < end) {
         await new Promise(r => setTimeout(r, iv)); if (stop) return;
         const t = await post('https://oauth2.googleapis.com/token', { client_id: GCFG.id, client_secret: GCFG.secret, device_code: d.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' });
-        if (t._ok && t.refresh_token) { sv({ rt: t.refresh_token, at: t.access_token, exp: Date.now() + (t.expires_in || 3000) * 1000 }); closeSheet(); toast('Google Drive সংযুক্ত হয়েছে ✓'); done && done(); return; }
+        if (t._ok && t.refresh_token) { { const o = ld() || {}; sv({ rt: t.refresh_token, at: t.access_token, exp: Date.now() + (t.expires_in || 3000) * 1000, last: o.last || 0, fid: o.fid || '' }); } closeSheet(); toast('Google Drive সংযুক্ত হয়েছে ✓'); done && done(); return; }
         if (t.error === 'slow_down') iv += 5000; else if (t.error && t.error !== 'authorization_pending') throw new Error(t.error_description || t.error);
       }
       if (!stop) throw new Error('কোডের সময় শেষ — আবার চেষ্টা করুন');
