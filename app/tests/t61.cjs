@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:360,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true;window.__d=[];window.Android={deliver:(n,m,b,s)=>{window.__d.push([n,m,b.length,s]);return true},ready(){},exit(){},pendingGo(){return ''},widgetSet(){}}});await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('T');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.goto(p.url().split('#')[0]+'#/settings');await w(800);
+await p.click('[data-g=data]');await w(500);T('share option exists',await p.locator('[data-act=export-share]').count()>=1);
+await p.locator('[data-act=export-share]').first().click({force:true});await w(1500);
+const d=await p.evaluate(()=>window.__d);console.log(JSON.stringify(d));
+T('deliver called with share=1',d.length===1&&d[0][3]===1&&d[0][0].includes('amar-hishab-backup'));
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close()})();

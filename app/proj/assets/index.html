@@ -1210,11 +1210,11 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     return p.join(" ");
   }
   var starSvg = (size, fill = "currentColor") => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${starPoints(50, 50, 48, 31)}" fill="${fill}"/></svg>`;
-  function download(name, text, mime) {
+  function download(name, text, mime, share) {
     try {
       if (window.Android && window.Android.deliver) {
         const b = btoa(unescape(encodeURIComponent(text)));
-        if (window.Android.deliver(name, mime, b, 0)) return true;
+        if (window.Android.deliver(name, mime, b, share ? 1 : 0)) return true;
       }
     } catch (e) {
     }
@@ -8821,7 +8821,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       const lf = +localStorage.getItem("ah_lastfile") || 0, dis = +localStorage.getItem("ah_bkdis") || 0, now = Date.now();
       if (DB.tx.length + allFunds().length < 3 || now - lf < 7 * 864e5 || now - dis < 864e5) return "";
       const days = lf ? Math.floor((now - lf) / 864e5) : 0;
-      return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA " + toBn(days) + " \u09A6\u09BF\u09A8 \u0986\u0997\u09C7\u09B0" : "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A8\u09C7\u0993\u09AF\u09BC\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF"}</b><small>\u09AB\u09CB\u09A8 \u09B9\u09BE\u09B0\u09BE\u09B2\u09C7 \u09A4\u09A5\u09CD\u09AF \u09AF\u09C7\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7</small></div><button data-act="export">\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A8\u09BF\u09A8</button><button class="x" data-act="bk-dis" aria-label="\u09AA\u09B0\u09C7">\u2715</button></section>`;
+      return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA " + toBn(days) + " \u09A6\u09BF\u09A8 \u0986\u0997\u09C7\u09B0" : "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A8\u09C7\u0993\u09AF\u09BC\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF"}</b><small>\u09AB\u09CB\u09A8 \u09B9\u09BE\u09B0\u09BE\u09B2\u09C7 \u09A4\u09A5\u09CD\u09AF \u09AF\u09C7\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7</small></div><button data-act="export-share">Drive-\u098F \u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA</button><button class="x" data-act="bk-dis" aria-label="\u09AA\u09B0\u09C7">\u2715</button></section>`;
     } catch (e) {
       return "";
     }
@@ -9429,7 +9429,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       return n ? new Date(n).toLocaleDateString("bn-BD") : "\u098F\u0996\u09A8\u0993 \u09A8\u09C7\u0993\u09AF\u09BC\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF";
     })();
     const dat = `${cloud ? syncBox() : hint("\u09A4\u09A5\u09CD\u09AF \u09B6\u09C1\u09A7\u09C1 \u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u0986\u099B\u09C7 \u2014 \u09AB\u09CB\u09A8 \u09B9\u09BE\u09B0\u09BE\u09B2\u09C7 \u09A4\u09A5\u09CD\u09AF \u09B9\u09BE\u09B0\u09BE\u09AC\u09C7\u0964 \u09A8\u09BF\u09AF\u09BC\u09AE\u09BF\u09A4 \u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09B0\u09BE\u0996\u09C1\u09A8\u0964")}
-  ${ssub("\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA")}${opt2("\u{1F4BE}", "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09C1\u09A8 (\u099B\u09AC\u09BF\u09B8\u09B9)", "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7: " + lastBk + " \xB7 \u09B8\u09AA\u09CD\u09A4\u09BE\u09B9\u09C7 \u098F\u0995\u09AC\u09BE\u09B0 \u09B8\u09CD\u09AE\u09B0\u09A3 \u0995\u09B0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC", "export")}${opt2("\u{1F4E5}", "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A5\u09C7\u0995\u09C7 \u09AB\u09BF\u09B0\u09BF\u09AF\u09BC\u09C7 \u0986\u09A8\u09C1\u09A8", "\u0986\u0997\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09AC\u09BE\u099B\u09C1\u09A8", "import")}
+  ${ssub("\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA")}${opt2("\u{1F4BE}", "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09A4\u09C8\u09B0\u09BF \u0995\u09B0\u09C1\u09A8 (\u099B\u09AC\u09BF\u09B8\u09B9)", "\u09B8\u09B0\u09CD\u09AC\u09B6\u09C7\u09B7: " + lastBk + " \xB7 \u09B8\u09AA\u09CD\u09A4\u09BE\u09B9\u09C7 \u098F\u0995\u09AC\u09BE\u09B0 \u09B8\u09CD\u09AE\u09B0\u09A3 \u0995\u09B0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC", "export")}${opt2("\u2601\uFE0F", "Google Drive-\u098F \u09AA\u09BE\u09A0\u09BE\u09A8", '\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC\u09C7 \u09B6\u09C7\u09AF\u09BC\u09BE\u09B0 \u09AE\u09C7\u09A8\u09C1 \u0996\u09C1\u09B2\u09AC\u09C7 \u2014 "Drive" \u09AC\u09C7\u099B\u09C7 \u09A8\u09BF\u09A8', "export-share")}${opt2("\u{1F4E5}", "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A5\u09C7\u0995\u09C7 \u09AB\u09BF\u09B0\u09BF\u09AF\u09BC\u09C7 \u0986\u09A8\u09C1\u09A8", "\u0986\u0997\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09AC\u09BE\u099B\u09C1\u09A8", "import")}
   ${ssub("Export")}${opt2("\u{1F4C4}", "\u09B8\u09CD\u09AA\u09CD\u09B0\u09C7\u09A1\u09B6\u09BF\u099F (CSV)", "\u09AF\u09C7\u0995\u09CB\u09A8\u09CB \u098F\u0995\u09CD\u09B8\u09C7\u09B2/\u09B6\u09BF\u099F\u09C7 \u0996\u09CB\u09B2\u09BE \u09AF\u09BE\u09AF\u09BC", "csv-me")}${opt2("\u{1F4D7}", "Excel \u09AB\u09BE\u0987\u09B2 (.xlsx)", "\u09B8\u09AE\u09CD\u09AA\u09C2\u09B0\u09CD\u09A3 \u09AB\u09B0\u09AE\u09CD\u09AF\u09BE\u099F\u09B8\u09B9", "csv-xlsx")}
   ${ssub("\u09AF\u09BE\u099A\u09BE\u0987")}${opt2("\u{1F50D}", "\u09AD\u09C1\u09B2 \u0996\u09CB\u0981\u099C\u09CB", "\u09A1\u09C1\u09AA\u09CD\u09B2\u09BF\u0995\u09C7\u099F, \u09AD\u09C1\u09B2 \u09A4\u09BE\u09B0\u09BF\u0996, \u09B6\u09C2\u09A8\u09CD\u09AF \u099F\u09BE\u0995\u09BE", "audit")}<input id="file" type="file" accept=".json,application/json" hidden>`;
     const rst = `${hint("\u09B8\u09AC \u0986\u09AF\u09BC-\u09AC\u09CD\u09AF\u09AF\u09BC, \u098B\u09A3, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u0993 \u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u09A4\u09A5\u09CD\u09AF \u09B8\u09CD\u09A5\u09BE\u09AF\u09BC\u09C0\u09AD\u09BE\u09AC\u09C7 \u09AE\u09C1\u099B\u09C7 \u09F3\u09E6 \u0995\u09B0\u09BE \u09B9\u09AC\u09C7\u0964 \u09AE\u09CB\u099B\u09BE\u09B0 \u0986\u0997\u09C7 \u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC \u098F\u09AC\u0982 \u09A6\u09C1\u09AC\u09BE\u09B0 \u09A8\u09BF\u09B6\u09CD\u099A\u09BF\u09A4 \u0995\u09B0\u09A4\u09C7 \u09B9\u09AF\u09BC\u0964")}<button class="btn danger-fill" data-act="zero">\u09B8\u09AC \u09B9\u09BF\u09B8\u09BE\u09AC \u09B6\u09C2\u09A8\u09CD\u09AF \u0995\u09B0\u09C1\u09A8</button>`;
@@ -9456,7 +9456,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.12";
+  var VER = "7.13";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -9853,7 +9853,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     }
     toast(`\u09AB\u09C7\u09B0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7 \u2014 ${toBn(ops.length)}\u099F\u09BF \u09B0\u09C7\u0995\u09B0\u09CD\u09A1${np ? " \u0993 " + toBn(np) + "\u099F\u09BF \u099B\u09AC\u09BF" : ""}`);
   }
-  async function saveFile(name, text, mime) {
+  async function saveFile(name, text, mime, share) {
     const C = window.Capacitor;
     if (C?.isNativePlatform?.() && C.Plugins?.Filesystem && C.Plugins?.Share) {
       try {
@@ -9864,7 +9864,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         if (/cancel/i.test(e.message || "")) return true;
       }
     }
-    if (download(name, text, mime)) return true;
+    if (download(name, text, mime, share)) return true;
     toast("\u09AB\u09BE\u0987\u09B2 \u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF");
     return false;
   }
@@ -9955,15 +9955,15 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       toast(e.message || "\u09B6\u09C2\u09A8\u09CD\u09AF \u0995\u09B0\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF");
     }
   }
-  async function doBackupFile() {
+  async function doBackupFile(share) {
     try {
       const b = await buildBackup();
-      if (await saveFile(`amar-hishab-backup-${todayStr()}.json`, JSON.stringify(b), "application/json")) {
+      if (await saveFile(`amar-hishab-backup-${todayStr()}.json`, JSON.stringify(b), "application/json", share)) {
         try {
           localStorage.setItem("ah_lastfile", String(Date.now()));
         } catch (e) {
         }
-        toast("\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
+        toast(share ? "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A4\u09C8\u09B0\u09BF \u2014 \u098F\u09AC\u09BE\u09B0 Drive \u09AC\u09C7\u099B\u09C7 \u09A8\u09BF\u09A8" : "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09AB\u09BE\u0987\u09B2 \u09A4\u09C8\u09B0\u09BF \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
       }
     } catch (e) {
       toast(e.message);
@@ -10444,6 +10444,8 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return D.logout();
         case "export":
           return doBackupFile().then(() => paint());
+        case "export-share":
+          return doBackupFile(true).then(() => paint());
         case "bk-dis":
           try {
             localStorage.setItem("ah_bkdis", String(Date.now()));

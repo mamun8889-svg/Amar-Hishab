@@ -18,7 +18,7 @@ export function starPoints(cx, cy, R, r, n = 8) {
   const p = []; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n - Math.PI / 2, rr = i % 2 ? r : R; p.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2)); } return p.join(' ');
 }
 export const starSvg = (size, fill = 'currentColor') => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${starPoints(50, 50, 48, 31)}" fill="${fill}"/></svg>`;
-export function download(name, text, mime) {
-  try { if (window.Android && window.Android.deliver) { const b = btoa(unescape(encodeURIComponent(text))); if (window.Android.deliver(name, mime, b, 0)) return true; } } catch (e) {}
+export function download(name, text, mime, share) {
+  try { if (window.Android && window.Android.deliver) { const b = btoa(unescape(encodeURIComponent(text))); if (window.Android.deliver(name, mime, b, share ? 1 : 0)) return true; } } catch (e) {}
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return true; } catch (e) { return false; }
 }

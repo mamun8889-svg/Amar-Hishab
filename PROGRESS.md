@@ -18,3 +18,7 @@
 
 ## v7.12
 - Amiri 700 ও Noto Nastaliq Urdu 700 (woff2, @fontsource) app.css-এ base64 এম্বেড — অফলাইনেও বাণীর আরবি/উর্দু ফন্ট
+
+## v7.13
+- "Google Drive-এ পাঠান" (সেটিংস → ডাটা ও ব্যাকআপ) ও হোমের ব্যাকআপ কার্ডের "Drive-এ ব্যাকআপ": ফাইল তৈরি করে শেয়ার মেনু (Android.deliver share=1); টেস্ট t61
+- সরাসরি এক-চাপ Drive API আপলোড করা হয়নি (OAuth + নেটিভ কোড লাগবে)
