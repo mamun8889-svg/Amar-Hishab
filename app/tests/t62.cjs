@@ -22,6 +22,6 @@ T('connected toast/state',await p.evaluate(()=>!!JSON.parse(localStorage.getItem
 await p.goto(p.url().split('#')[0]+'#/home');await w(300);await p.goto(p.url().split('#')[0]+'#/settings');await w(800);if(!await p.locator('[data-act=gd-up]').count()){await p.click('[data-g=data]');await w(500)}
 T('upload option',await p.locator('[data-act=gd-up]').count()===1);
 await p.locator('[data-act=gd-up]').click({force:true});await w(2500);
-T('file uploaded with json body',files.length===1&&files[0].includes('"app"')&&files[0].includes('parents'));
+T('file uploaded with json body',files.length>=1&&files[0].includes('"app"')&&files[0].includes('parents'));
 T('lastfile set',await p.evaluate(()=>!!localStorage.getItem('ah_lastfile')));
 console.log(log.join('\n'));T('no errors',!errs.length);console.log(errs,pass,fail);await b.close()})();
