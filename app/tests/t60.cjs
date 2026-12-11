@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:360,height:800},colorScheme:'dark'});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('T');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+const ym=new Date().toISOString().slice(0,8);
+await p.evaluate(ym=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u='users/'+L.session+'/';L.docs[u+'tx']={a:{type:'income',amt:900,date:ym+'02',cat:'বেতন',note:'',acc:'cash',ts:1},b:{type:'expense',amt:100,date:ym+'03',cat:'বাজার',note:'',acc:'cash',ts:2},c:{type:'expense',amt:50,date:ym+'03',cat:'বাজার',note:'',acc:'cash',ts:3}};
+const d=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
+L.docs[u+'people']={p1:{name:'রহিম',phone:'',ts:1}};L.docs[u+'ln']={l1:{pid:'p1',kind:'lend',amt:500,date:ym+'01',note:'',acc:'cash',ex:0,due:d,ts:1}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L))},ym);
+await p.reload();await w(1800);
+T('backup card shown',await p.locator('.bkc').count()===1);
+T('loan due line overdue',(await p.locator('.ldr.od').count())===1);
+await p.screenshot({path:'/tmp/claude-0/v710_home.png',fullPage:true});
+await p.click('[data-act=bk-dis]');await w(400);T('dismissed',await p.locator('.bkc').count()===0);
+await p.goto(p.url().split('#')[0]+'#/loan/p1');await w(800);T('timeline shows due',(await p.locator('body').innerText()).includes('ফেরতের তারিখ'));
+await p.locator('[data-act=ln-edit]').first().click();await w(500);const t=await p.locator('#sheetRoot').innerText();T('form has due field',t.includes('ফেরতের তারিখ')&&t.includes('তারিখ মুছুন'));
+await p.click('[data-dclr]');await w(200);await p.click('#sheetRoot button[type=submit]');await w(700);
+const due=await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return Object.values(L.docs['users/'+L.session+'/ln'])[0].due});T('due cleared',due==='');
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close()})();

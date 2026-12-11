@@ -375,8 +375,10 @@ function secLoan() {
   const ps = DB.people.map(p => ({ p, ...pStats(p) })).filter(x => x.net !== 0);
   const get = ps.filter(x => x.net > 0).reduce((a, x) => a + x.net, 0), give = ps.filter(x => x.net < 0).reduce((a, x) => a - x.net, 0);
   const top = ps.sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, 3);
+  const td0 = todayStr(), dues = DB.ln.filter(e => e.due && (e.kind === 'lend' || e.kind === 'borrow')).map(e => ({ e, p: DB.people.find(q => q.id === e.pid) })).filter(o => o.p && pStats(o.p).net !== 0 && (o.e.kind === 'lend' ? pStats(o.p).net > 0 : pStats(o.p).net < 0)).sort((a, b) => a.e.due.localeCompare(b.e.due)).slice(0, 2);
+  const dueH = dues.length ? `<div class="ldue">${dues.map(({ e, p }) => { const dd = Math.round((new Date(e.due) - new Date(td0)) / 864e5); return `<a class="ldr ${dd < 0 ? 'od' : dd <= 3 ? 'soon' : ''}" href="#/loan/${p.id}">⏰ <b>${esc(p.name)}</b> — ${e.kind === 'lend' ? 'ফেরত পাবেন' : 'ফেরত দেবেন'} · ${dd < 0 ? toBn(-dd) + ' দিন পার হয়েছে' : dd === 0 ? 'আজ' : toBn(dd) + ' দিন বাকি'}</a>`; }).join('')}</div>` : '';
   return `<section class="sec"><div class="h-row"><h2>ঋণ ও ধার</h2><a href="#/loans" class="lnk">সব দেখুন</a></div><div class="lsum"><div class="g"><span><i class="dt g"></i>আমার পাওনা</span><b class="inc">${tk(get)}</b></div><div class="r tap" data-act="debt-bd" role="button" tabindex="0"><span><i class="dt r"></i>আমার দেনা</span><b class="exp">${tk(give + fundLiab())}</b>${fundLiab() > 0 ? `<small class="fsub">ফান্ড থেকে: ${tk(fundLiab())}</small>` : ''}</div></div>
-  ${top.length ? `<div class="rows">${top.map(x => `<a class="lrow" href="#/loan/${x.p.id}">${pav(x.p)}<span class="rm"><b>${esc(x.p.name)}</b><small><em class="st ${x.net > 0 ? 'g' : 'r'}">${x.net > 0 ? 'আমি পাব' : 'আমি দেব'}</em></small></span><span class="amt ${x.net > 0 ? 'inc' : 'exp'}">${tk(Math.abs(x.net))}</span></a>`).join('')}</div>` : ''}</section>`;
+  ${top.length ? `<div class="rows">${top.map(x => `<a class="lrow" href="#/loan/${x.p.id}">${pav(x.p)}<span class="rm"><b>${esc(x.p.name)}</b><small><em class="st ${x.net > 0 ? 'g' : 'r'}">${x.net > 0 ? 'আমি পাব' : 'আমি দেব'}</em></small></span><span class="amt ${x.net > 0 ? 'inc' : 'exp'}">${tk(Math.abs(x.net))}</span></a>`).join('')}</div>` : ''}${dueH}</section>`;
 }
 const WI = '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17.2v.1"/></svg>';
 function secFunds() {
@@ -405,6 +407,14 @@ function pushWidget(m, bal, s) {
     const a = ['আমার হিসাব', sg + tk(Math.abs(bal)), '▲ আয় ' + tk(s.income), '▼ ব্যয় ' + tk(s.expense), monthLabel(m), L.slice(0, 3).join('\n'), String(pc)], k = a.join('|'); if (k === WD) return; WD = k; window.Android.widgetSet(...a); } catch (e) {}
 }
 const AR = { up: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>', dn: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></svg>' };
+function bkCard() {
+  try {
+    const lf = +localStorage.getItem('ah_lastfile') || 0, dis = +localStorage.getItem('ah_bkdis') || 0, now = Date.now();
+    if (DB.tx.length + allFunds().length < 3 || now - lf < 7 * 864e5 || now - dis < 864e5) return '';
+    const days = lf ? Math.floor((now - lf) / 864e5) : 0;
+    return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? 'ব্যাকআপ ' + toBn(days) + ' দিন আগের' : 'ব্যাকআপ নেওয়া হয়নি'}</b><small>ফোন হারালে তথ্য যেতে পারে</small></div><button data-act="export">ব্যাকআপ নিন</button><button class="x" data-act="bk-dis" aria-label="পরে">✕</button></section>`;
+  } catch (e) { return ''; }
+}
 function viewHome() {
   const m = S.month, s = sums(m), mm = P.balMode !== 'cum', bal = mm ? monthNet(m) : totalBal(); const all = allItems(); const td = todayStr();
   pushWidget(m, bal, s); armMonthEnd(); if (S.loaded.tx && !S.msDone) { S.msDone = 1; setTimeout(autoMonthSum, 2500); }
@@ -423,7 +433,7 @@ function viewHome() {
   const hChips = `<div class="hch${hDy ? '' : ' big'}">${cur ? `<em>আজ ${tk(hToday)} খরচ</em>` : ''}<em>দিনে গড় ${tk(hAvg)}</em></div>`;
 
   return `${monthbar(m, 'month', 'mb-s')}
-  ${P.insOn === false ? '' : insCard()}
+  ${P.insOn === false ? '' : insCard()}${bkCard()}
   <div class="ov3" role="group" aria-label="এই মাসের সারাংশ">${cv.wrap(`<div class="h${bal < 0 ? ' neg' : ''}"${mm ? ' title="প্রতি মাস আলাদা হিসাব — আগের মাসের জের যোগ হয় না"' : ''}><div class="hl"><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}">${tk(bal)}</b>${hChips}${hSp}</div>${hRing}</div>`)}<div class="i"><span><i class="ic">${AR.up}</i>আয়</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? 'এই মাসের আয়' : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>ব্যয়</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? 'এই মাসের ব্যয়' : esc(monthLabel(m))}</small></div></div>
   ${P.dash.filter(d => d.on).map(d => sec[d.id] ? sec[d.id]() : '').join('')}`;
 }
@@ -498,7 +508,7 @@ function viewLoan(r) {
   if (!p) return `<div class="empty"><b>ব্যক্তিকে পাওয়া যায়নি</b><p>হয়তো মুছে ফেলা হয়েছে।</p><a class="btn pri" href="#/loans">ঋণ ও ধার-এ ফিরুন</a></div>`;
   const st = pStats(p); let run = 0;
   const asc = st.es.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0)).map(x => { run += (LK[x.kind]?.s || 0) * (+x.amt || 0); return { ...x, run: Math.round(run * 100) / 100 }; });
-  const tl = asc.slice().reverse().map(x => `<button class="tlrow k-${x.kind}" data-act="ln-edit" data-id="${esc(x.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x.kind].l}${x.ex ? ' <em class="lbd">📝 শুধু এন্ট্রি</em>' : ''}</b><small>${esc(dateText(x.date).replace(/^আজ · /, 'আজ, '))}${x.note ? ' · ' + esc(x.note) : ''}${x.ex ? '' : ' · ' + esc(accName(accId(x.acc)))}</small><small>${x.run === 0 ? 'এরপর: পরিশোধ সম্পন্ন' : 'এরপর: ' + (x.run > 0 ? 'আমি পাব ' : 'আমি দেব ') + tk(Math.abs(x.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x.amt)}</span></button>`).join('');
+  const tl = asc.slice().reverse().map(x => `<button class="tlrow k-${x.kind}" data-act="ln-edit" data-id="${esc(x.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x.kind].l}${x.ex ? ' <em class="lbd">📝 শুধু এন্ট্রি</em>' : ''}</b><small>${esc(dateText(x.date).replace(/^আজ · /, 'আজ, '))}${x.note ? ' · ' + esc(x.note) : ''}${x.ex ? '' : ' · ' + esc(accName(accId(x.acc)))}</small>${x.due ? `<small class="duel ${x.due < todayStr() ? 'od' : ''}">⏰ ফেরতের তারিখ: ${esc(dateText(x.due))}</small>` : ''}<small>${x.run === 0 ? 'এরপর: পরিশোধ সম্পন্ন' : 'এরপর: ' + (x.run > 0 ? 'আমি পাব ' : 'আমি দেব ') + tk(Math.abs(x.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x.amt)}</span></button>`).join('');
   const base = st.st === 'get' ? st.lend : st.st === 'give' ? st.borrow : 0, paid = st.st === 'get' ? st.rin : st.st === 'give' ? st.rout : 0, pc = base ? Math.min(100, Math.round(paid / base * 100)) : 0;
   const act = (k, ic) => `<button class="lqa k-${k}" data-act="ln-add" data-id="${p.id}" data-kind="${k}"><span>${ic}</span>${LK[k].l}</button>`;
   return `<section class="lhero"><div class="lt">${pav(p, true)}<div><small>${esc(p.name)}</small><b class="${st.st === 'get' ? 'inc' : st.st === 'give' ? 'exp' : 'ldone'}">${st.st === 'done' ? 'পরিশোধ সম্পন্ন' : st.st === 'new' ? '৳০' : tk(Math.abs(st.net))}</b><small>${st.st === 'get' || st.st === 'give' ? ST_L[st.st] + (st.rin + st.rout > 0 ? ' · আংশিক পরিশোধ' : ' · চলমান') : st.st === 'new' ? 'এখনও কোনো লেনদেন নেই' : 'কারো কিছু বাকি নেই'}</small></div></div>
@@ -530,13 +540,13 @@ async function delPerson(p) {
 }
 function lnForm(p, x, kind, pre) {
   let warned = '';
-  formSheet({ title: x ? 'হিসাব সম্পাদনা' : p.name, values: x ? { ...x, acc: accId(x.acc), cnt: x.ex ? '0' : '1' } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: '1' } : { kind: kind || 'lend', date: todayStr(), amt: '', note: '', acc: defAcc(), cnt: '1' }, delMsg: 'এই হিসাবটি মুছে ফেলতে চান?',
-    fields: vals => [{ k: 'kind', type: 'seg', options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'date', label: 'তারিখ', type: 'datep', req: true }, { k: 'cnt', label: 'হিসাব-নিকাশে', type: 'seg', options: [{ v: '1', l: '✅ ব্যালেন্সে ধরুন' }, { v: '0', l: '📝 শুধু এন্ট্রি' }], hint: vals.cnt === '0' ? 'শুধু তালিকায় থাকবে। হাতের টাকা, অ্যাকাউন্ট ও মাসের ব্যালেন্স বদলাবে না।' : 'এই লেনদেনে আপনার হাতের টাকা ও অ্যাকাউন্টের ব্যালেন্স বাড়বে/কমবে।' }, ...(vals.cnt === '0' ? [] : [{ k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(x?.acc) }]), { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
+  formSheet({ title: x ? 'হিসাব সম্পাদনা' : p.name, values: x ? { ...x, acc: accId(x.acc), cnt: x.ex ? '0' : '1', due: x.due || '' } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: '1' } : { kind: kind || 'lend', date: todayStr(), amt: '', note: '', acc: defAcc(), cnt: '1' }, delMsg: 'এই হিসাবটি মুছে ফেলতে চান?',
+    fields: vals => [{ k: 'kind', type: 'seg', options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'date', label: 'তারিখ', type: 'datep', req: true }, ...(vals.kind === 'lend' || vals.kind === 'borrow' ? [{ k: 'due', label: 'ফেরতের তারিখ (ঐচ্ছিক)', type: 'datep', opt: true }] : []), { k: 'cnt', label: 'হিসাব-নিকাশে', type: 'seg', options: [{ v: '1', l: '✅ ব্যালেন্সে ধরুন' }, { v: '0', l: '📝 শুধু এন্ট্রি' }], hint: vals.cnt === '0' ? 'শুধু তালিকায় থাকবে। হাতের টাকা, অ্যাকাউন্ট ও মাসের ব্যালেন্স বদলাবে না।' : 'এই লেনদেনে আপনার হাতের টাকা ও অ্যাকাউন্টের ব্যালেন্স বাড়বে/কমবে।' }, ...(vals.cnt === '0' ? [] : [{ k: 'acc', label: 'অ্যাকাউন্ট', type: 'select', options: accOpts(x?.acc) }]), { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
     onSave: async o => {
       const others = DB.ln.filter(e => e.pid === p.id && e.id !== x?.id); let net = 0; others.forEach(e => net += (LK[e.kind]?.s || 0) * (+e.amt || 0));
       const owed = o.kind === 'repay_in' ? Math.max(net, 0) : o.kind === 'repay_out' ? Math.max(-net, 0) : Infinity; const key = o.kind + o.amt;
       if (o.amt > owed + 0.001 && warned !== key) { warned = key; throw new Error(`বাকি আছে মাত্র ${tk(owed)}, কিন্তু আপনি ${tk(o.amt)} লিখেছেন। ঠিক থাকলে আবার "সংরক্ষণ" চাপুন।`); }
-      await D.set(`users/${S.target}/ln`, x ? x.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === '0' ? 1 : 0, ts: x?.ts || Date.now() }); toast(x ? 'বদলানো হয়েছে' : 'যোগ হয়েছে');
+      await D.set(`users/${S.target}/ln`, x ? x.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === '0' ? 1 : 0, due: (o.kind === 'lend' || o.kind === 'borrow') ? (o.due || '') : '', ts: x?.ts || Date.now() }); toast(x ? 'বদলানো হয়েছে' : 'যোগ হয়েছে');
     },
     onDelete: x ? async () => { await D.del(`users/${S.target}/ln`, x.id); toast('মুছে ফেলা হয়েছে'); } : null });
 }
@@ -795,7 +805,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.10";
+const VER = "7.11";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1136,7 +1146,8 @@ $app.addEventListener('click', async e => {
       case 'chpw': return changePw();
       case 'chem': return changeEm();
       case 'logout': return D.logout();
-      case 'export': return doBackupFile();
+      case 'export': return doBackupFile().then(() => paint());
+      case 'bk-dis': try { localStorage.setItem('ah_bkdis', String(Date.now())); } catch (x) {} return paint();
       case 'zero': return zeroAll();
       case 'sg': S.sg = S.sg === d.g ? '' : d.g; return paint();
       case 'import': return document.getElementById('file').click();

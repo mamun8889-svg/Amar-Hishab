@@ -1134,6 +1134,15 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .lnkb{display:block;text-align:center;margin-top:12px;padding:12px;border:1.5px solid var(--acc);border-radius:14px;color:var(--acc)}
 .bnav .bfab{transition:background .2s ease,box-shadow .2s ease}
 .bnav[style] .bfab{animation:none}
+
+.bkc{display:flex;align-items:center;gap:10px;margin:10px 0;padding:11px 12px;border-radius:16px;background:color-mix(in srgb,var(--warn,#f59e0b) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warn,#f59e0b) 45%,transparent);color:var(--tx)}
+.bkc svg{flex:none;color:var(--warn,#d97706)}.bkc div{flex:1;min-width:0}.bkc b{display:block;font-size:14.5px}.bkc small{font-size:12.5px;opacity:.75}
+.bkc button{border:0;border-radius:10px;padding:8px 11px;font:700 13.5px var(--sans);background:var(--acc);color:#fff;cursor:pointer}
+.bkc button.x{background:none;color:var(--tx);opacity:.6;padding:6px}
+.dclr{display:block;margin-top:6px;border:0;background:none;color:var(--exp,#dc2626);font:600 13.5px var(--sans);cursor:pointer}
+.duel{color:var(--acc)!important}.duel.od{color:var(--exp,#dc2626)!important;font-weight:700}
+.ldue{display:grid;gap:6px;margin-top:10px}.ldr{display:block;padding:9px 12px;border-radius:12px;background:var(--card2,rgba(127,127,127,.1));font-size:14px;color:var(--tx)}
+.ldr.soon{outline:1.5px solid #f59e0b}.ldr.od{outline:1.5px solid var(--exp,#dc2626)}
 </style>
 </head>
 <body>
@@ -1963,7 +1972,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       }).join("")}</div></div>`;
     }
     if (f.type === "cats") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="cgrid" data-cats>${f.options.filter((o) => o.v !== "").map((o) => `<button type="button" class="cg${o.v === val ? " on" : ""}" data-cv="${esc(o.v)}"><span class="cic" style="background:${o.c || hue(o.v)}">${esc(o.e || [...String(o.l).trim()][0] || "\u2022")}</span><span>${esc(o.l)}</span></button>`).join("")}</div>`;
-    if (f.type === "datep") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${esc(dateText(val))}</b><em>\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8</em></button>`;
+    if (f.type === "datep") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><button type="button" class="dline" data-datep="${id}"><b>${val ? esc(dateText(val)) : "\u09A0\u09BF\u0995 \u0995\u09B0\u09BE \u09A8\u09C7\u0987"}</b><em>${val ? "\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8" : "\u09AC\u09BE\u099B\u09C1\u09A8"}</em></button>${f.opt && val ? `<button type="button" class="dclr" data-dclr="${id}">\xD7 \u09A4\u09BE\u09B0\u09BF\u0996 \u09AE\u09C1\u099B\u09C1\u09A8</button>` : ""}`;
     if (f.type === "photo") return `<div class="phf">${lab || "<label>\u09AC\u09BF\u09B2\u09C7\u09B0 \u099B\u09AC\u09BF</label>"}<input type="hidden" id="${id}" value="${esc(val)}"><div class="phw" data-photo="${id}" data-has="${f.has ? 1 : 0}"></div></div>`;
     if (f.type === "fill") return `<div class="fillrow" data-fill="${esc(f.target)}">${f.options.map((e) => `<button type="button"${/[\p{L}\p{N}]/u.test(String(Array.isArray(e) ? e[1] : e)) ? ' class="tx"' : ""} data-e="${esc(Array.isArray(e) ? e[0] : e)}">${esc(Array.isArray(e) ? e[1] : e)}</button>`).join("")}</div>`;
     if (f.type === "swatch") return `${lab}<input type="hidden" id="${id}" value="${esc(val)}"><div class="swrow" data-sw>${f.options.map((c) => `<button type="button" data-c="${c}" class="${c === val ? "on" : ""}" style="background:${c}" aria-label="\u09B0\u0982"></button>`).join("")}<label class="swc" title="\u09A8\u09BF\u099C\u09C7\u09B0 \u09AA\u099B\u09A8\u09CD\u09A6\u09C7\u09B0 \u09B0\u0982">\u{1F3A8}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(val) ? val : "#ff5a1f"}"></label></div>`;
@@ -2054,7 +2063,15 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
         pickDate(inp.value || todayStr(), (v) => {
           inp.value = v;
           b.querySelector("b").textContent = dateText(v);
+          b.querySelector("em").textContent = "\u09AA\u09B0\u09BF\u09AC\u09B0\u09CD\u09A4\u09A8";
         });
+      });
+      sh.querySelectorAll("[data-dclr]").forEach((b) => b.onclick = () => {
+        const id = b.dataset.dclr, inp = sh.querySelector("#" + id), d = sh.querySelector('[data-datep="' + id + '"]');
+        inp.value = "";
+        d.querySelector("b").textContent = "\u09A0\u09BF\u0995 \u0995\u09B0\u09BE \u09A8\u09C7\u0987";
+        d.querySelector("em").textContent = "\u09AC\u09BE\u099B\u09C1\u09A8";
+        b.remove();
       });
       sh.querySelectorAll("[data-photo]").forEach((box) => initPhoto(box, sh.querySelector("#" + box.dataset.photo), fs.find((x2) => "f_" + x2.k === box.dataset.photo)));
       sh.querySelectorAll("[data-qamt]").forEach((g) => g.onclick = (e) => {
@@ -8713,8 +8730,13 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     const ps = DB.people.map((p) => ({ p, ...pStats(p) })).filter((x2) => x2.net !== 0);
     const get = ps.filter((x2) => x2.net > 0).reduce((a, x2) => a + x2.net, 0), give = ps.filter((x2) => x2.net < 0).reduce((a, x2) => a - x2.net, 0);
     const top = ps.sort((a, b) => Math.abs(b.net) - Math.abs(a.net)).slice(0, 3);
+    const td0 = todayStr(), dues = DB.ln.filter((e) => e.due && (e.kind === "lend" || e.kind === "borrow")).map((e) => ({ e, p: DB.people.find((q) => q.id === e.pid) })).filter((o) => o.p && pStats(o.p).net !== 0 && (o.e.kind === "lend" ? pStats(o.p).net > 0 : pStats(o.p).net < 0)).sort((a, b) => a.e.due.localeCompare(b.e.due)).slice(0, 2);
+    const dueH = dues.length ? `<div class="ldue">${dues.map(({ e, p }) => {
+      const dd = Math.round((new Date(e.due) - new Date(td0)) / 864e5);
+      return `<a class="ldr ${dd < 0 ? "od" : dd <= 3 ? "soon" : ""}" href="#/loan/${p.id}">\u23F0 <b>${esc(p.name)}</b> \u2014 ${e.kind === "lend" ? "\u09AB\u09C7\u09B0\u09A4 \u09AA\u09BE\u09AC\u09C7\u09A8" : "\u09AB\u09C7\u09B0\u09A4 \u09A6\u09C7\u09AC\u09C7\u09A8"} \xB7 ${dd < 0 ? toBn(-dd) + " \u09A6\u09BF\u09A8 \u09AA\u09BE\u09B0 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : dd === 0 ? "\u0986\u099C" : toBn(dd) + " \u09A6\u09BF\u09A8 \u09AC\u09BE\u0995\u09BF"}</a>`;
+    }).join("")}</div>` : "";
     return `<section class="sec"><div class="h-row"><h2>\u098B\u09A3 \u0993 \u09A7\u09BE\u09B0</h2><a href="#/loans" class="lnk">\u09B8\u09AC \u09A6\u09C7\u0996\u09C1\u09A8</a></div><div class="lsum"><div class="g"><span><i class="dt g"></i>\u0986\u09AE\u09BE\u09B0 \u09AA\u09BE\u0993\u09A8\u09BE</span><b class="inc">${tk(get)}</b></div><div class="r tap" data-act="debt-bd" role="button" tabindex="0"><span><i class="dt r"></i>\u0986\u09AE\u09BE\u09B0 \u09A6\u09C7\u09A8\u09BE</span><b class="exp">${tk(give + fundLiab())}</b>${fundLiab() > 0 ? `<small class="fsub">\u09AB\u09BE\u09A8\u09CD\u09A1 \u09A5\u09C7\u0995\u09C7: ${tk(fundLiab())}</small>` : ""}</div></div>
-  ${top.length ? `<div class="rows">${top.map((x2) => `<a class="lrow" href="#/loan/${x2.p.id}">${pav(x2.p)}<span class="rm"><b>${esc(x2.p.name)}</b><small><em class="st ${x2.net > 0 ? "g" : "r"}">${x2.net > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC" : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC"}</em></small></span><span class="amt ${x2.net > 0 ? "inc" : "exp"}">${tk(Math.abs(x2.net))}</span></a>`).join("")}</div>` : ""}</section>`;
+  ${top.length ? `<div class="rows">${top.map((x2) => `<a class="lrow" href="#/loan/${x2.p.id}">${pav(x2.p)}<span class="rm"><b>${esc(x2.p.name)}</b><small><em class="st ${x2.net > 0 ? "g" : "r"}">${x2.net > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC" : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC"}</em></small></span><span class="amt ${x2.net > 0 ? "inc" : "exp"}">${tk(Math.abs(x2.net))}</span></a>`).join("")}</div>` : ""}${dueH}</section>`;
   }
   var WI = '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17.2v.1"/></svg>';
   function secFunds() {
@@ -8791,6 +8813,16 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     }
   }
   var AR = { up: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>', dn: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></svg>' };
+  function bkCard() {
+    try {
+      const lf = +localStorage.getItem("ah_lastfile") || 0, dis = +localStorage.getItem("ah_bkdis") || 0, now = Date.now();
+      if (DB.tx.length + allFunds().length < 3 || now - lf < 7 * 864e5 || now - dis < 864e5) return "";
+      const days = lf ? Math.floor((now - lf) / 864e5) : 0;
+      return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA " + toBn(days) + " \u09A6\u09BF\u09A8 \u0986\u0997\u09C7\u09B0" : "\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A8\u09C7\u0993\u09AF\u09BC\u09BE \u09B9\u09AF\u09BC\u09A8\u09BF"}</b><small>\u09AB\u09CB\u09A8 \u09B9\u09BE\u09B0\u09BE\u09B2\u09C7 \u09A4\u09A5\u09CD\u09AF \u09AF\u09C7\u09A4\u09C7 \u09AA\u09BE\u09B0\u09C7</small></div><button data-act="export">\u09AC\u09CD\u09AF\u09BE\u0995\u0986\u09AA \u09A8\u09BF\u09A8</button><button class="x" data-act="bk-dis" aria-label="\u09AA\u09B0\u09C7">\u2715</button></section>`;
+    } catch (e) {
+      return "";
+    }
+  }
   function viewHome() {
     const m = S.month, s = sums(m), mm = P.balMode !== "cum", bal = mm ? monthNet(m) : totalBal();
     const all = allItems();
@@ -8834,7 +8866,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     }
     const hChips = `<div class="hch${hDy ? "" : " big"}">${cur ? `<em>\u0986\u099C ${tk(hToday)} \u0996\u09B0\u099A</em>` : ""}<em>\u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC ${tk(hAvg)}</em></div>`;
     return `${monthbar(m, "month", "mb-s")}
-  ${P.insOn === false ? "" : insCard()}
+  ${P.insOn === false ? "" : insCard()}${bkCard()}
   <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6">${cv.wrap(`<div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><div class="hl"><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}">${tk(bal)}</b>${hChips}${hSp}</div>${hRing}</div>`)}<div class="i"><span><i class="ic">${AR.up}</i>\u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>\u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
   ${P.dash.filter((d) => d.on).map((d) => sec[d.id] ? sec[d.id]() : "").join("")}`;
   }
@@ -8929,7 +8961,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
       run += (LK[x2.kind]?.s || 0) * (+x2.amt || 0);
       return { ...x2, run: Math.round(run * 100) / 100 };
     });
-    const tl = asc.slice().reverse().map((x2) => `<button class="tlrow k-${x2.kind}" data-act="ln-edit" data-id="${esc(x2.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x2.kind].l}${x2.ex ? ' <em class="lbd">\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</em>' : ""}</b><small>${esc(dateText(x2.date).replace(/^আজ · /, "\u0986\u099C, "))}${x2.note ? " \xB7 " + esc(x2.note) : ""}${x2.ex ? "" : " \xB7 " + esc(accName(accId(x2.acc)))}</small><small>${x2.run === 0 ? "\u098F\u09B0\u09AA\u09B0: \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : "\u098F\u09B0\u09AA\u09B0: " + (x2.run > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC " : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC ") + tk(Math.abs(x2.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x2.amt)}</span></button>`).join("");
+    const tl = asc.slice().reverse().map((x2) => `<button class="tlrow k-${x2.kind}" data-act="ln-edit" data-id="${esc(x2.id)}"><i class="tdot"></i><span class="rm"><b>${LK[x2.kind].l}${x2.ex ? ' <em class="lbd">\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF</em>' : ""}</b><small>${esc(dateText(x2.date).replace(/^আজ · /, "\u0986\u099C, "))}${x2.note ? " \xB7 " + esc(x2.note) : ""}${x2.ex ? "" : " \xB7 " + esc(accName(accId(x2.acc)))}</small>${x2.due ? `<small class="duel ${x2.due < todayStr() ? "od" : ""}">\u23F0 \u09AB\u09C7\u09B0\u09A4\u09C7\u09B0 \u09A4\u09BE\u09B0\u09BF\u0996: ${esc(dateText(x2.due))}</small>` : ""}<small>${x2.run === 0 ? "\u098F\u09B0\u09AA\u09B0: \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : "\u098F\u09B0\u09AA\u09B0: " + (x2.run > 0 ? "\u0986\u09AE\u09BF \u09AA\u09BE\u09AC " : "\u0986\u09AE\u09BF \u09A6\u09C7\u09AC ") + tk(Math.abs(x2.run))}</small></span><span class="amt" style="color:var(--c)">${tk(x2.amt)}</span></button>`).join("");
     const base = st.st === "get" ? st.lend : st.st === "give" ? st.borrow : 0, paid = st.st === "get" ? st.rin : st.st === "give" ? st.rout : 0, pc = base ? Math.min(100, Math.round(paid / base * 100)) : 0;
     const act = (k, ic) => `<button class="lqa k-${k}" data-act="ln-add" data-id="${p.id}" data-kind="${k}"><span>${ic}</span>${LK[k].l}</button>`;
     return `<section class="lhero"><div class="lt">${pav(p, true)}<div><small>${esc(p.name)}</small><b class="${st.st === "get" ? "inc" : st.st === "give" ? "exp" : "ldone"}">${st.st === "done" ? "\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \u09B8\u09AE\u09CD\u09AA\u09A8\u09CD\u09A8" : st.st === "new" ? "\u09F3\u09E6" : tk(Math.abs(st.net))}</b><small>${st.st === "get" || st.st === "give" ? ST_L[st.st] + (st.rin + st.rout > 0 ? " \xB7 \u0986\u0982\u09B6\u09BF\u0995 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7" : " \xB7 \u099A\u09B2\u09AE\u09BE\u09A8") : st.st === "new" ? "\u098F\u0996\u09A8\u0993 \u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987" : "\u0995\u09BE\u09B0\u09CB \u0995\u09BF\u099B\u09C1 \u09AC\u09BE\u0995\u09BF \u09A8\u09C7\u0987"}</small></div></div>
@@ -8974,9 +9006,9 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     let warned = "";
     formSheet({
       title: x2 ? "\u09B9\u09BF\u09B8\u09BE\u09AC \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : p.name,
-      values: x2 ? { ...x2, acc: accId(x2.acc), cnt: x2.ex ? "0" : "1" } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: "1" } : { kind: kind || "lend", date: todayStr(), amt: "", note: "", acc: defAcc(), cnt: "1" },
+      values: x2 ? { ...x2, acc: accId(x2.acc), cnt: x2.ex ? "0" : "1", due: x2.due || "" } : pre ? { kind: pre.kind, amt: pre.amt, note: pre.note, date: todayStr(), acc: accId(pre.acc), cnt: "1" } : { kind: kind || "lend", date: todayStr(), amt: "", note: "", acc: defAcc(), cnt: "1" },
       delMsg: "\u098F\u0987 \u09B9\u09BF\u09B8\u09BE\u09AC\u099F\u09BF \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09A4\u09C7 \u099A\u09BE\u09A8?",
-      fields: (vals) => [{ k: "kind", type: "seg", options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "cnt", label: "\u09B9\u09BF\u09B8\u09BE\u09AC-\u09A8\u09BF\u0995\u09BE\u09B6\u09C7", type: "seg", options: [{ v: "1", l: "\u2705 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8\u09C7 \u09A7\u09B0\u09C1\u09A8" }, { v: "0", l: "\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF" }], hint: vals.cnt === "0" ? "\u09B6\u09C1\u09A7\u09C1 \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u09A5\u09BE\u0995\u09AC\u09C7\u0964 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u0993 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09A6\u09B2\u09BE\u09AC\u09C7 \u09A8\u09BE\u0964" : "\u098F\u0987 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8\u09C7 \u0986\u09AA\u09A8\u09BE\u09B0 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE \u0993 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09BE\u09A1\u09BC\u09AC\u09C7/\u0995\u09AE\u09AC\u09C7\u0964" }, ...vals.cnt === "0" ? [] : [{ k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts(x2?.acc) }], { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
+      fields: (vals) => [{ k: "kind", type: "seg", options: Object.entries(LK).map(([k, v]) => ({ v: k, l: v.l })) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, ...vals.kind === "lend" || vals.kind === "borrow" ? [{ k: "due", label: "\u09AB\u09C7\u09B0\u09A4\u09C7\u09B0 \u09A4\u09BE\u09B0\u09BF\u0996 (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "datep", opt: true }] : [], { k: "cnt", label: "\u09B9\u09BF\u09B8\u09BE\u09AC-\u09A8\u09BF\u0995\u09BE\u09B6\u09C7", type: "seg", options: [{ v: "1", l: "\u2705 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8\u09C7 \u09A7\u09B0\u09C1\u09A8" }, { v: "0", l: "\u{1F4DD} \u09B6\u09C1\u09A7\u09C1 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF" }], hint: vals.cnt === "0" ? "\u09B6\u09C1\u09A7\u09C1 \u09A4\u09BE\u09B2\u09BF\u0995\u09BE\u09AF\u09BC \u09A5\u09BE\u0995\u09AC\u09C7\u0964 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u0993 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09A6\u09B2\u09BE\u09AC\u09C7 \u09A8\u09BE\u0964" : "\u098F\u0987 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8\u09C7 \u0986\u09AA\u09A8\u09BE\u09B0 \u09B9\u09BE\u09A4\u09C7\u09B0 \u099F\u09BE\u0995\u09BE \u0993 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u09AC\u09BE\u09A1\u09BC\u09AC\u09C7/\u0995\u09AE\u09AC\u09C7\u0964" }, ...vals.cnt === "0" ? [] : [{ k: "acc", label: "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", type: "select", options: accOpts(x2?.acc) }], { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
       onSave: async (o) => {
         const others = DB.ln.filter((e) => e.pid === p.id && e.id !== x2?.id);
         let net = 0;
@@ -8987,7 +9019,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           warned = key;
           throw new Error(`\u09AC\u09BE\u0995\u09BF \u0986\u099B\u09C7 \u09AE\u09BE\u09A4\u09CD\u09B0 ${tk(owed)}, \u0995\u09BF\u09A8\u09CD\u09A4\u09C1 \u0986\u09AA\u09A8\u09BF ${tk(o.amt)} \u09B2\u09BF\u0996\u09C7\u099B\u09C7\u09A8\u0964 \u09A0\u09BF\u0995 \u09A5\u09BE\u0995\u09B2\u09C7 \u0986\u09AC\u09BE\u09B0 "\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3" \u099A\u09BE\u09AA\u09C1\u09A8\u0964`);
         }
-        await D.set(`users/${S.target}/ln`, x2 ? x2.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === "0" ? 1 : 0, ts: x2?.ts || Date.now() });
+        await D.set(`users/${S.target}/ln`, x2 ? x2.id : newId(), { pid: p.id, kind: o.kind, amt: o.amt, date: o.date, note: o.note, acc: accId(o.acc), ex: o.cnt === "0" ? 1 : 0, due: o.kind === "lend" || o.kind === "borrow" ? o.due || "" : "", ts: x2?.ts || Date.now() });
         toast(x2 ? "\u09AC\u09A6\u09B2\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC\u09C7\u099B\u09C7" : "\u09AF\u09CB\u0997 \u09B9\u09AF\u09BC\u09C7\u099B\u09C7");
       },
       onDelete: x2 ? async () => {
@@ -9421,7 +9453,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.10";
+  var VER = "7.11";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -10408,7 +10440,13 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
         case "logout":
           return D.logout();
         case "export":
-          return doBackupFile();
+          return doBackupFile().then(() => paint());
+        case "bk-dis":
+          try {
+            localStorage.setItem("ah_bkdis", String(Date.now()));
+          } catch (x2) {
+          }
+          return paint();
         case "zero":
           return zeroAll();
         case "sg":
