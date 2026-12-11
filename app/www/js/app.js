@@ -782,7 +782,7 @@ function viewSettings() {
   ${ssub('ব্যবস্থাপনা')}` + lnk('🗂️', 'আয়/ব্যয়ের খাত', 'ইমোজি, রং, সাজানো', '#/cats') + lnk('💰', 'টাকা/অ্যাকাউন্ট', 'ক্যাশ, ব্যাংক, মোবাইল ব্যাংকিং', '#/accounts') + lnk('🕌', 'ফান্ড ও ম্যানেজমেন্ট', 'মসজিদ/মাদ্রাসা ফান্ড ও অন্যান্য', '#/funds') + lnk('🎨', 'কাস্টমাইজেশন সেন্টার', 'ব্যক্তিগত · মসজিদ · মাদ্রাসা আলাদা সাজ', '#/custom');
   const lastBk = (() => { const n = +localStorage.getItem('ah_lastfile') || 0; return n ? new Date(n).toLocaleDateString('bn-BD') : 'এখনও নেওয়া হয়নি'; })();
   const dat = `${cloud ? syncBox() : hint('তথ্য শুধু এই ফোনে আছে — ফোন হারালে তথ্য হারাবে। নিয়মিত ব্যাকআপ রাখুন।')}
-  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${gdReady() ? (gdOn() ? opt('☁️', 'এখনই Google Drive-এ আপলোড', gdInfo().last ? 'সর্বশেষ: ' + new Date(gdInfo().last).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : 'এখনও আপলোড হয়নি', 'gd-up') + opt('🔌', 'Drive-এর সংযোগ বিচ্ছিন্ন করুন', 'আবার সংযুক্ত করতে কোড লাগবে', 'gd-off') : opt('☁️', 'Google Drive সংযুক্ত করুন', 'একবার কোড দিয়ে অনুমতি — তারপর এক চাপে আপলোড', 'gd-conn')) : ''}${opt('📤', 'শেয়ার করে Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
+  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${gdReady() ? (gdOn() ? opt('☁️', 'এখনই Google Drive-এ আপলোড', gdInfo().last ? 'সর্বশেষ: ' + new Date(gdInfo().last).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : 'এখনও আপলোড হয়নি', 'gd-up') + opt('🔁', 'স্বয়ংক্রিয় ব্যাকআপ', gdAutoDays() ? (gdAutoDays() === 1 ? 'প্রতিদিন' : 'প্রতি ' + toBn(gdAutoDays()) + ' দিনে') + ' · অ্যাপ খোলার সময়' : 'বন্ধ', 'gd-auto') + opt('🔌', 'Drive-এর সংযোগ বিচ্ছিন্ন করুন', 'আবার সংযুক্ত করতে কোড লাগবে', 'gd-off') : opt('☁️', 'Google Drive সংযুক্ত করুন', 'একবার কোড দিয়ে অনুমতি — তারপর এক চাপে আপলোড', 'gd-conn')) : ''}${opt('📤', 'শেয়ার করে Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
   ${ssub('Export')}${opt('📄', 'স্প্রেডশিট (CSV)', 'যেকোনো এক্সেল/শিটে খোলা যায়', 'csv-me')}${opt('📗', 'Excel ফাইল (.xlsx)', 'সম্পূর্ণ ফরম্যাটসহ', 'csv-xlsx')}
   ${ssub('যাচাই')}${opt('🔍', 'ভুল খোঁজো', 'ডুপ্লিকেট, ভুল তারিখ, শূন্য টাকা', 'audit')}<input id="file" type="file" accept=".json,application/json" hidden>`;
   const rst = `${hint('সব আয়-ব্যয়, ঋণ, অ্যাকাউন্ট ও ফান্ডের তথ্য স্থায়ীভাবে মুছে ৳০ করা হবে। মোছার আগে ব্যাকআপ ফাইল তৈরি হয় এবং দুবার নিশ্চিত করতে হয়।')}<button class="btn danger-fill" data-act="zero">সব হিসাব শূন্য করুন</button>`;
@@ -806,7 +806,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.14";
+const VER = "7.15";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1020,6 +1020,19 @@ async function zeroAll() {
     await wipeEverything(); toast('সব হিসাব শূন্য হয়েছে'); go('#/home');
   } catch (e) { toast(e.message || 'শূন্য করা যায়নি'); }
 }
+const gdAutoDays = () => { try { const v = localStorage.getItem('ah_gdauto'); return v === null ? 7 : +v; } catch (e) { return 7; } };
+let gdBusy = false;
+async function gdAutoRun() {
+  try {
+    const d = gdAutoDays(); if (!d || !gdOn() || gdBusy || !S.me || (DB.tx.length + allFunds().length) < 1) return;
+    const last = gdInfo().last || 0; if (Date.now() - last < d * 864e5) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    gdBusy = true; const b = await buildBackup(); await gdUpload(`amar-hishab-backup-${todayStr()}-auto.json`, JSON.stringify(b));
+    try { localStorage.setItem('ah_lastfile', String(Date.now())); } catch (e) {} toast('Drive-এ স্বয়ংক্রিয় ব্যাকআপ হয়েছে ✓');
+  } catch (e) { /* চুপচাপ — পরের বার আবার চেষ্টা */ } finally { gdBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(gdAutoRun, 4000); });
+setTimeout(gdAutoRun, 9000);
 async function doBackupDrive() {
   try { toast('Drive-এ আপলোড হচ্ছে…', 6000); const b = await buildBackup(); await gdUpload(`amar-hishab-backup-${todayStr()}-${Date.now().toString(36).slice(-4)}.json`, JSON.stringify(b)); try { localStorage.setItem('ah_lastfile', String(Date.now())); } catch (e) {} toast('Google Drive-এ ব্যাকআপ আপলোড হয়েছে ✓'); }
   catch (e) { toast('Drive ব্যর্থ: ' + (e.message || e), 5000); }
@@ -1153,6 +1166,7 @@ $app.addEventListener('click', async e => {
       case 'logout': return D.logout();
       case 'export': return doBackupFile().then(() => paint());
       case 'gd-conn': return gdConnect(() => paint());
+      case 'gd-auto': return menuSheet('স্বয়ংক্রিয় Drive ব্যাকআপ (অ্যাপ খোলার সময়)', [{ l: 'প্রতি ৭ দিনে', d: 7 }, { l: 'প্রতিদিন', d: 1 }, { l: 'বন্ধ', d: 0 }].map(o => ({ l: (gdAutoDays() === o.d ? '✓ ' : '') + o.l, f: () => { try { localStorage.setItem('ah_gdauto', String(o.d)); } catch (e) {} paint(); } })));
       case 'gd-up': return doBackupDrive().then(() => paint());
       case 'gd-off': if (await confirmSheet('Drive-এর সংযোগ বিচ্ছিন্ন করবেন? (Drive-এ থাকা ব্যাকআপ ফাইল মুছবে না)', 'বিচ্ছিন্ন করুন')) { gdOff(); toast('বিচ্ছিন্ন হয়েছে'); paint(); } return;
       case 'export-share': return doBackupFile(true).then(() => paint());
