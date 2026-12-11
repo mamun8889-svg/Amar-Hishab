@@ -11,6 +11,7 @@ import { install as installPl } from './plan.js';
 import { install as installSm } from './smart.js';
 import { install as installRp } from './report.js';
 import { install as installCv } from './cover.js';
+import { gdReady, gdOn, gdInfo, gdConnect, gdOff, gdUpload } from './gdrive.js';
 import { buildInsights, detailHtml } from './insight.js';
 import { P, DASH, ACCENTS, DEF, setPrefs, loadLocal, saveLocal, applyPrefs, appName, logo, brandHtml, normalize } from './prefs.js';
 
@@ -412,7 +413,7 @@ function bkCard() {
     const lf = +localStorage.getItem('ah_lastfile') || 0, dis = +localStorage.getItem('ah_bkdis') || 0, now = Date.now();
     if (DB.tx.length + allFunds().length < 3 || now - lf < 7 * 864e5 || now - dis < 864e5) return '';
     const days = lf ? Math.floor((now - lf) / 864e5) : 0;
-    return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? 'ব্যাকআপ ' + toBn(days) + ' দিন আগের' : 'ব্যাকআপ নেওয়া হয়নি'}</b><small>ফোন হারালে তথ্য যেতে পারে</small></div><button data-act="export-share">Drive-এ ব্যাকআপ</button><button class="x" data-act="bk-dis" aria-label="পরে">✕</button></section>`;
+    return `<section class="bkc" role="alert"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div><b>${lf ? 'ব্যাকআপ ' + toBn(days) + ' দিন আগের' : 'ব্যাকআপ নেওয়া হয়নি'}</b><small>ফোন হারালে তথ্য যেতে পারে</small></div><button data-act="${gdOn() ? 'gd-up' : 'export-share'}">Drive-এ ব্যাকআপ</button><button class="x" data-act="bk-dis" aria-label="পরে">✕</button></section>`;
   } catch (e) { return ''; }
 }
 function viewHome() {
@@ -781,7 +782,7 @@ function viewSettings() {
   ${ssub('ব্যবস্থাপনা')}` + lnk('🗂️', 'আয়/ব্যয়ের খাত', 'ইমোজি, রং, সাজানো', '#/cats') + lnk('💰', 'টাকা/অ্যাকাউন্ট', 'ক্যাশ, ব্যাংক, মোবাইল ব্যাংকিং', '#/accounts') + lnk('🕌', 'ফান্ড ও ম্যানেজমেন্ট', 'মসজিদ/মাদ্রাসা ফান্ড ও অন্যান্য', '#/funds') + lnk('🎨', 'কাস্টমাইজেশন সেন্টার', 'ব্যক্তিগত · মসজিদ · মাদ্রাসা আলাদা সাজ', '#/custom');
   const lastBk = (() => { const n = +localStorage.getItem('ah_lastfile') || 0; return n ? new Date(n).toLocaleDateString('bn-BD') : 'এখনও নেওয়া হয়নি'; })();
   const dat = `${cloud ? syncBox() : hint('তথ্য শুধু এই ফোনে আছে — ফোন হারালে তথ্য হারাবে। নিয়মিত ব্যাকআপ রাখুন।')}
-  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${opt('☁️', 'Google Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
+  ${ssub('ব্যাকআপ')}${opt('💾', 'ব্যাকআপ ফাইল তৈরি করুন (ছবিসহ)', 'সর্বশেষ: ' + lastBk + ' · সপ্তাহে একবার স্মরণ করানো হয়', 'export')}${gdReady() ? (gdOn() ? opt('☁️', 'এখনই Google Drive-এ আপলোড', gdInfo().last ? 'সর্বশেষ: ' + new Date(gdInfo().last).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : 'এখনও আপলোড হয়নি', 'gd-up') + opt('🔌', 'Drive-এর সংযোগ বিচ্ছিন্ন করুন', 'আবার সংযুক্ত করতে কোড লাগবে', 'gd-off') : opt('☁️', 'Google Drive সংযুক্ত করুন', 'একবার কোড দিয়ে অনুমতি — তারপর এক চাপে আপলোড', 'gd-conn')) : ''}${opt('📤', 'শেয়ার করে Drive-এ পাঠান', 'ব্যাকআপ তৈরি হয়ে শেয়ার মেনু খুলবে — "Drive" বেছে নিন', 'export-share')}${opt('📥', 'ব্যাকআপ থেকে ফিরিয়ে আনুন', 'আগের ব্যাকআপ ফাইল বাছুন', 'import')}
   ${ssub('Export')}${opt('📄', 'স্প্রেডশিট (CSV)', 'যেকোনো এক্সেল/শিটে খোলা যায়', 'csv-me')}${opt('📗', 'Excel ফাইল (.xlsx)', 'সম্পূর্ণ ফরম্যাটসহ', 'csv-xlsx')}
   ${ssub('যাচাই')}${opt('🔍', 'ভুল খোঁজো', 'ডুপ্লিকেট, ভুল তারিখ, শূন্য টাকা', 'audit')}<input id="file" type="file" accept=".json,application/json" hidden>`;
   const rst = `${hint('সব আয়-ব্যয়, ঋণ, অ্যাকাউন্ট ও ফান্ডের তথ্য স্থায়ীভাবে মুছে ৳০ করা হবে। মোছার আগে ব্যাকআপ ফাইল তৈরি হয় এবং দুবার নিশ্চিত করতে হয়।')}<button class="btn danger-fill" data-act="zero">সব হিসাব শূন্য করুন</button>`;
@@ -805,7 +806,7 @@ function viewCustom() {
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, দাতার ঘর, রিপোর্ট', '#/fm/mosque/set', 'mosque')}
   ${card('', '', 'লোগো, নাম, রং, খাত, ইমোজি, উইজেট, অ্যাকাউন্ট, শিক্ষার্থীর ঘর, রিপোর্ট', '#/fm/madrasa/set', 'madrasa')}${card('', '', 'নাম, লোগো, রং, খাত, সদস্য, মাসিক বিল, রিপোর্ট', '#/fm/wifi/set', 'wifi')}`;
 }
-const VER = "7.13";
+const VER = "7.14";
 // ---------- অ্যাডমিন ----------
 function viewAdmin() {
   const rows = DB.users.map(u => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || '')}${u.active === false ? ' · বন্ধ' : ''}</small></span><span class="chip ${u.role === 'super' ? 'gold' : ''}">${u.role === 'super' ? 'সুপার' : 'সাধারণ'}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="আরও">⋯</button></div>`).join('');
@@ -1019,6 +1020,10 @@ async function zeroAll() {
     await wipeEverything(); toast('সব হিসাব শূন্য হয়েছে'); go('#/home');
   } catch (e) { toast(e.message || 'শূন্য করা যায়নি'); }
 }
+async function doBackupDrive() {
+  try { toast('Drive-এ আপলোড হচ্ছে…', 6000); const b = await buildBackup(); await gdUpload(`amar-hishab-backup-${todayStr()}-${Date.now().toString(36).slice(-4)}.json`, JSON.stringify(b)); try { localStorage.setItem('ah_lastfile', String(Date.now())); } catch (e) {} toast('Google Drive-এ ব্যাকআপ আপলোড হয়েছে ✓'); }
+  catch (e) { toast('Drive ব্যর্থ: ' + (e.message || e), 5000); }
+}
 async function doBackupFile(share) { try { const b = await buildBackup(); if (await saveFile(`amar-hishab-backup-${todayStr()}.json`, JSON.stringify(b), 'application/json', share)) { try { localStorage.setItem('ah_lastfile', String(Date.now())); } catch (e) {} toast(share ? 'ব্যাকআপ তৈরি — এবার Drive বেছে নিন' : 'ব্যাকআপ ফাইল তৈরি হয়েছে'); } } catch (e) { toast(e.message); } }
 function syncBox() {
   const i = D.syncInfo ? D.syncInfo() : null; if (!i) return '';
@@ -1147,6 +1152,9 @@ $app.addEventListener('click', async e => {
       case 'chem': return changeEm();
       case 'logout': return D.logout();
       case 'export': return doBackupFile().then(() => paint());
+      case 'gd-conn': return gdConnect(() => paint());
+      case 'gd-up': return doBackupDrive().then(() => paint());
+      case 'gd-off': if (await confirmSheet('Drive-এর সংযোগ বিচ্ছিন্ন করবেন? (Drive-এ থাকা ব্যাকআপ ফাইল মুছবে না)', 'বিচ্ছিন্ন করুন')) { gdOff(); toast('বিচ্ছিন্ন হয়েছে'); paint(); } return;
       case 'export-share': return doBackupFile(true).then(() => paint());
       case 'bk-dis': try { localStorage.setItem('ah_bkdis', String(Date.now())); } catch (x) {} return paint();
       case 'zero': return zeroAll();
