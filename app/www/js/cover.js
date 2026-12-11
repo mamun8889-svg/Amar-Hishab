@@ -1,13 +1,18 @@
 // ব্যালেন্স কার্ড "কভার" — শুধু UI; আয়-ব্যয়/সিঙ্ক/লক লজিক ছোঁয়া হয়নি।
 // সংরক্ষণ: localStorage "ah_cover" (JSON); লোগো: IndexedDB (শুধু ফোনে)।
 import { QUOTES } from './quotes.js';
-const KEY = 'ah_cover', AUTO = 8000;
-const DEF = { on: true, m: 'lat', color: '#14452f', bg: 'd', lang: 'off', topics: [], title: '' };
+const KEY = 'ah_cover';
+const DEF = { on: true, design: 'jali', anim: 'roll', trigger: 'tap', autoclose: 8, color: '#14452f', bg: 'd', lang: 'off', topics: [], title: '' };
 const PRE = [['#14452f', 'গাঢ় সবুজ'], ['#12304a', 'নীল'], ['#2d1b4e', 'বেগুনি'], ['#4a2a14', 'বাদামি'], ['#8e1b1b', 'খেরো লাল']];
-const TYPES = [['lat', 'জালি পর্দা'], ['kh', 'খেরোর খাতা'], ['hold', 'ধরে রাখুন']];
+const DESIGNS = [['jali', 'জালি পর্দা'], ['kheroo', 'খেরোর খাতা'], ['plain', 'সাদামাটা রং'], ['photo', 'নিজের ছবি']];
+const ANIMS = [['roll', 'রোল করে গুটানো'], ['fold', 'মাঝ থেকে দুই পাশে ভাঁজ'], ['slide', 'মাঝ থেকে সরে যাওয়া'], ['fade', 'ধীরে মিলিয়ে যাওয়া']];
 const HEX = /^#[0-9a-f]{6}$/i;
 let CFG = { ...DEF }, LOGO = '', BG = '', uid = 0;
 try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') CFG = { ...DEF, ...j }; } catch (e) {}
+// পুরোনো মান (m: lat/jl, kh, hold/hd) → নতুন ফিল্ডে মাইগ্রেট
+if (CFG.m) { const m = CFG.m; if (m === 'lat' || m === 'jl') { CFG.design = 'jali'; CFG.anim = 'slide'; } else if (m === 'kh') { CFG.design = 'kheroo'; CFG.anim = 'roll'; } else if (m === 'hold' || m === 'hd') { CFG.trigger = 'hold'; } delete CFG.m; }
+if (!DESIGNS.some(x => x[0] === CFG.design)) CFG.design = 'jali'; if (!ANIMS.some(x => x[0] === CFG.anim)) CFG.anim = 'roll'; if (CFG.trigger !== 'hold') CFG.trigger = 'tap';
+CFG.autoclose = [0, 5, 8, 15].includes(+CFG.autoclose) ? +CFG.autoclose : 8;
 if (!HEX.test(CFG.color)) CFG.color = DEF.color;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(CFG)); } catch (e) {} };
 
@@ -41,83 +46,117 @@ export function install({ getName, repaint, fetchQuotes }) {
   const logoImg = sz => LOGO ? `<img class="cvlg" src="${LOGO}" alt="" width="${sz}" height="${sz}">` : `<span class="cvlg df" style="width:${sz}px;height:${sz}px">${star(Math.round(sz * .72))}</span>`;
   const quote = () => { const q = todayQ(); return q ? `<div class="cvqb l-${q.lang}${q.long ? ' lg' : ''}"><span dir="auto" class="cvmt">${esc(q.text)}</span><span class="cvbn">${esc(q.bn)}</span><small class="cvsr">${esc(q.source)}</small></div>` : ''; };
   const phrase = () => quote() || '<span dir="auto" class="cvar">بِسْمِ اللَّهِ</span>';
-  const useImg = () => CFG.bg === 'img' && BG;
-  const ov = 'linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))';
-  const full = () => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,cover;background-position:center"` : '';
-  const half = side => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,200% 100%;background-position:center,${side} center"` : '';
-  const cover = () => {
-    const m = CFG.m;
-    if (m === 'kh') return `<div class="cvc cvk${useImg() ? ' cvim' : ''}" role="button" tabindex="0" aria-label="খাতা খুলুন"${full()}><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${quote() ? logoImg(26) + quote() : logoImg(38) + `<b>${esc(CFG.title || getName())}</b>`}<small>খাতা খুলতে ট্যাপ করুন</small></div></div>`;
-    if (m === 'hold') return `<div class="cvc cvh${useImg() ? ' cvim' : ''}" role="button" tabindex="0" aria-label="ধরে রেখে দেখুন"${full()}>${quote() ? quote() : FP}<b>${quote() ? 'ধরে রাখুন' : 'ধরে রাখলে দেখা যাবে'}</b></div>`;
-    const pl = '<div class="cvq">' + phrase() + '</div>';
-    return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="পর্দা খুলুন"><div class="cvl"${half('left')}>${useImg() ? '' : tile(1)}<div class="cvw L">${pl}</div></div><div class="cvr"${half('right')}>${useImg() ? '' : tile(0)}<div class="cvw R">${pl}</div></div><i class="cvseam"></i><small class="cvhint">টেনে বা ট্যাপে খুলুন</small></div>`;
+  const imgOn = () => BG && (CFG.design === 'photo' || CFG.bg === 'img');
+  const ovl = 'linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))';
+  const hint = () => CFG.trigger === 'hold' ? 'ধরে রাখলে দেখা যাবে' : 'টেনে বা ট্যাপে খুলুন';
+  // ---- কভারের "ফেস": পুরো কার্ডের মাপে একটিই উপাদান; অ্যানিমেশন শুধু p থেকে রূপান্তর করে ----
+  const faceBg = () => {
+    const d = CFG.design, im = imgOn() ? ` style="background-image:${ovl},url(${BG});background-size:100% 100%,cover;background-position:center"` : '';
+    if (d === 'jali' && !im) return `<div class="cvbg"><div class="cvbh L">${tile(1)}</div><div class="cvbh R">${tile(0)}</div><i class="cvseam"></i></div>`;
+    return `<div class="cvbg${d === 'kheroo' ? ' kh' : ''}"${im}>${d === 'kheroo' ? '<i class="cvsp"></i><i class="cvsw"></i>' : ''}${d === 'jali' ? '<i class="cvseam"></i>' : ''}</div>`;
   };
-  const wrap = inner => !CFG.on ? inner : `<div class="cvbox cv-${CFG.m}${todayQ() ? ' cvqt' : ''}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
+  const faceTx = () => {
+    const d = CFG.design;
+    if (d === 'jali') return `<div class="cvtx"><div class="cvq">${phrase()}</div><small class="cvhint">${hint()}</small></div>`;
+    if (d === 'kheroo') return `<div class="cvtx"><div class="cvkm">${quote() ? logoImg(26) + quote() : logoImg(38) + `<b>${esc(CFG.title || getName())}</b>`}<small>${CFG.trigger === 'hold' ? 'ধরে রাখুন' : 'খাতা খুলতে ট্যাপ করুন'}</small></div></div>`;
+    return `<div class="cvtx"><div class="cvpl">${quote() || `${FP}<b>${hint()}</b>`}${quote() ? `<small>${CFG.trigger === 'hold' ? 'ধরে রাখুন' : 'ট্যাপ বা টানুন'}</small>` : ''}</div></div>`;
+  };
+  const face = () => `<div class="cvf">${faceBg()}${faceTx()}</div>`;
+  const cover = () => {
+    const a = CFG.anim, f = face();
+    const inner = a === 'roll' ? `<div class="cvpg">${f}</div><i class="cvrl"></i>` : a === 'fade' ? `<div class="cvfd">${f}</div>` : `<div class="cvhalf L">${f}</div><div class="cvhalf R">${face()}</div>`;
+    return `<div class="cvc" role="button" tabindex="0" aria-label="কভার">${inner}</div>`;
+  };
+  const wrap = inner => !CFG.on ? inner : `<div class="cvbox${todayQ() ? ' cvqt' : ''}" data-cv="${CFG.design}" data-anim="${CFG.anim}" data-trig="${CFG.trigger}" style="--cc:${CFG.color};--ac:${CFG.autoclose}s"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
 
-  // ---- খোলা/বন্ধ ----
-  const T = new WeakMap(), rm = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function setOpen(box, on, auto = true) {
-    clearTimeout(T.get(box)); box.classList.remove('drag');
-    if (rm()) box.classList.add('rm');
-    box.style.setProperty('--p', on ? 1 : 0); box.classList.toggle('opened', on);
-    const inn = box.querySelector('.cvin'); if (inn) inn.setAttribute('aria-hidden', on ? 'false' : 'true');
-    if (on && auto && box.dataset.cv !== 'hold') T.set(box, setTimeout(() => setOpen(box, false), AUTO + (rm() ? 0 : 1300)));
+  // ---- অগ্রগতি p (০=ঢাকা, ১=খোলা) → রূপান্তর; rAF + CSS ভেরিয়েবল ----
+  const rm = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const bez = (x1, y1, x2, y2) => t => { if (t <= 0 || t >= 1) return t; let a = t; for (let i = 0; i < 8; i++) { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, x = ((ax * a + bx) * a + cx) * a - t, d = (3 * ax * a + 2 * bx) * a + cx; if (Math.abs(x) < 1e-5 || !d) break; a -= x / d; } const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by; return ((ay * a + by) * a + cy) * a; };
+  const EASE = bez(.55, 0, .25, 1), EASE2 = bez(.42, 0, .58, 1);
+  function setP(box, p) {
+    p = Math.max(0, Math.min(1, p)); box._p = p; const W = box._W = box.offsetWidth || 300, a = box.dataset.anim, S = (k, v) => box.style.setProperty(k, v);
+    S('--p', p.toFixed(4)); S('--W', W + 'px');
+    if (a === 'roll') { const rw = 22 * Math.sqrt(p); S('--rw', rw.toFixed(1)); S('--pw', Math.max(0, W * (1 - p) - rw).toFixed(1)); }
+    else if (a === 'fold') { const hw = (W / 2) * (1 - p) + 18 * p; S('--hw', hw.toFixed(1)); S('--sx', (hw / (W / 2)).toFixed(4)); S('--sh', Math.sin(p * Math.PI).toFixed(3)); }
+    else if (a === 'fade') { S('--to', Math.max(0, 1 - p / .6).toFixed(3)); S('--bo', Math.max(0, Math.min(1, 1 - (p - .2) / .8)).toFixed(3)); S('--bl', (6 * p).toFixed(2) + 'px'); S('--sc', (1 + .04 * p).toFixed(4)); box.classList.toggle('thru', 1 - (p - .2) / .8 < .05); }
   }
-  const closeAll = () => document.querySelectorAll('.cvbox.opened').forEach(b => { b.classList.add('rm'); setOpen(b, false); setTimeout(() => b.classList.remove('rm'), 60); });
-  const openAll = () => document.querySelectorAll('.cvbox[data-cv]:not([data-cv=hold]):not(.cvprev)').forEach(b => setOpen(b, true));
+  const aria = (box, on) => { const i = box.querySelector('.cvin'); if (i) i.setAttribute('aria-hidden', on ? 'false' : 'true'); };
+  function go(box, to, dur, ease) {
+    cancelAnimationFrame(box._raf); clearTimeout(box._tm); box.classList.remove('cdon');
+    const on = to >= 1; box.classList.toggle('opened', on); aria(box, on);
+    const from = box._p || 0, t0 = performance.now(), fin = () => { if (on && CFG.trigger === 'tap' && CFG.autoclose && !box.classList.contains('cvprev') || on && box.classList.contains('cvprev') && CFG.trigger === 'tap' && CFG.autoclose) { box.classList.add('cdon'); box._tm = setTimeout(() => go(box, 0, dur0(box, 0)), CFG.autoclose * 1000); } };
+    if (rm() || !dur) { setP(box, to); return fin(); }
+    const step = now => { const k = Math.min(1, (now - t0) / dur); setP(box, from + (to - from) * (ease || EASE)(k)); if (k < 1) box._raf = requestAnimationFrame(step); else fin(); };
+    box._raf = requestAnimationFrame(step);
+  }
+  const dur0 = (box, to) => CFG.trigger === 'hold' ? (to ? 600 : 500) : box.dataset.anim === 'fade' ? (to ? 2200 : 1200) : box.dataset.anim === 'roll' ? 1400 : 1300;
+  const open = (box, to) => go(box, to, dur0(box, to), box.dataset.anim === 'fade' ? EASE2 : EASE);
+  const closeAll = () => document.querySelectorAll('.cvbox.opened').forEach(b => { cancelAnimationFrame(b._raf); clearTimeout(b._tm); b.classList.remove('opened', 'cdon'); aria(b, false); setP(b, 0); });
+  const openAll = () => document.querySelectorAll('.cvbox[data-cv]:not(.cvprev)').forEach(b => { if (b.dataset.trig !== 'hold') open(b, 1); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') closeAll(); });
+  new MutationObserver(() => document.querySelectorAll('.cvbox:not([data-init])').forEach(b => { b.dataset.init = 1; setP(b, 0); })).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', () => document.querySelectorAll('.cvbox').forEach(b => setP(b, b._p || 0)));
 
   let st = null;
   document.addEventListener('pointerdown', e => {
-    const box = e.target.closest && e.target.closest('.cvbox[data-cv]'); if (!box || e.target.closest('.heye,a,button:not(.cvc)')) return;
-    st = { box, x: e.clientX, y: e.clientY, drag: false, was: box.classList.contains('opened'), w: box.offsetWidth || 300 };
-    if (box.dataset.cv === 'hold') { setOpen(box, true, false); }
-    else if (box.dataset.cv === 'lat') { try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+    const box = e.target.closest && e.target.closest('.cvbox[data-cv]'); if (!box || e.target.closest('a,button')) return;
+    const hold = box.dataset.trig === 'hold'; cancelAnimationFrame(box._raf); clearTimeout(box._tm); box.classList.remove('cdon');
+    st = { box, x: e.clientX, y: e.clientY, drag: false, was: box.classList.contains('opened'), p0: box._p || 0, w: box.offsetWidth || 300, hold };
+    if (hold) return go(box, 1, dur0(box, 1));
+    try { box.setPointerCapture(e.pointerId); } catch (x) {}
   });
   document.addEventListener('pointermove', e => {
-    if (!st || st.box.dataset.cv !== 'lat' || st.was) return;
-    const dx = e.clientX - st.x, dy = e.clientY - st.y;
-    if (!st.drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { st.drag = true; st.box.classList.add('drag'); clearTimeout(T.get(st.box)); }
-    if (st.drag) st.box.style.setProperty('--p', Math.min(1, Math.abs(dx) / (st.w / 2)).toFixed(3));
+    if (!st || st.hold) return; const dx = e.clientX - st.x, dy = e.clientY - st.y, a = st.box.dataset.anim;
+    if (!st.drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { st.drag = true; st.box.classList.add('drag'); }
+    if (!st.drag) return;
+    const dist = a === 'fade' ? Math.hypot(dx, dy) / 120 : (a === 'roll' && !st.was ? Math.max(0, -dx) : Math.abs(dx)) / st.w;
+    setP(st.box, st.was ? 1 - dist : dist);
   });
-  const end = (e, cancel) => {
-    if (!st) return; const { box, drag, was } = st, k = box.dataset.cv; st = null;
-    if (k === 'hold') return setOpen(box, false);
-    if (k === 'lat' && drag) { const p = parseFloat(box.style.getPropertyValue('--p')) || 0; return setOpen(box, !cancel && p > .45); }
-    if (cancel) return;
-    setOpen(box, !was);
+  const end = cancel => {
+    if (!st) return; const { box, drag, was, hold } = st; st = null; box.classList.remove('drag');
+    if (hold) return open(box, 0);
+    if (drag) { const p = box._p || 0; return open(box, !cancel && p > (was ? .65 : .4) ? 1 : 0); }
+    if (cancel) return open(box, was ? 1 : 0);
+    open(box, was ? 0 : 1);
   };
-  document.addEventListener('pointerup', e => end(e, false));
-  document.addEventListener('pointercancel', e => end(e, true));
-  document.addEventListener('pointerleave', e => { if (st && st.box.dataset.cv === 'hold') end(e, true); }, true);
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cvbox[data-cv=hold]')) e.preventDefault(); });
-  document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.cvc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const b = c.closest('.cvbox'); setOpen(b, !b.classList.contains('opened')); } });
+  document.addEventListener('pointerup', () => end(false));
+  document.addEventListener('pointercancel', () => end(true));
+  document.addEventListener('pointerleave', e => { if (st && st.hold && e.target === st.box) end(true); }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cvbox[data-trig=hold]')) e.preventDefault(); });
+  document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.cvc'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const b = c.closest('.cvbox'); open(b, b.classList.contains('opened') ? 0 : 1); } });
 
   // ---- সেটিংস ----
   const seg = (act, cur, l) => `<div class="seg wrap">${l.map(([v, t]) => `<button data-act="${act}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const settingsHtml = () => {
-    const prev = `<div class="cvbox cvprev cv-${CFG.m}${todayQ() ? ' cvqt' : ''}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true"><div class="cvdemo"><span>এই মাসের ব্যালেন্স</span><b>৳১২,৩৪৫</b></div></div>${cover()}<i class="cvcd"></i></div>`;
+    const prev = `<div class="cvbox cvprev${todayQ() ? ' cvqt' : ''}" data-cv="${CFG.design}" data-anim="${CFG.anim}" data-trig="${CFG.trigger}" style="--cc:${CFG.color};--ac:${CFG.autoclose}s"><div class="cvin" aria-hidden="true"><div class="cvdemo"><span>এই মাসের ব্যালেন্স</span><b>৳১২,৩৪৫</b></div></div>${cover()}<i class="cvcd"></i></div>`;
     const off = !CFG.on;
-    return `<h4 class="cvh4">ব্যালেন্স কার্ড কভার</h4>${prev}<p class="sub">${CFG.on ? (CFG.m === 'hold' ? 'প্রিভিউতে ধরে রেখে দেখুন।' : 'প্রিভিউতে টেনে বা ট্যাপ করে দেখুন।') : 'কভার বন্ধ — হোমে কার্ড সবসময় খোলা।'}</p>
+    return `<h4 class="cvh4">ব্যালেন্স কার্ড কভার</h4>${prev}<p class="sub">${CFG.on ? (CFG.trigger === 'hold' ? 'প্রিভিউতে ধরে রেখে দেখুন।' : 'প্রিভিউতে ট্যাপ করুন বা টেনে দেখুন।') : 'কভার বন্ধ — হোমে কার্ড সবসময় খোলা।'}</p>
     <div class="cvrow"><span>কভার চালু</span><button data-act="cv-on" class="vis ${CFG.on ? 'on' : ''}" role="switch" aria-checked="${CFG.on}">${CFG.on ? 'চালু' : 'বন্ধ'}</button></div>
-    ${off ? '' : `<label>ধরন</label>${seg('cv-m', CFG.m, TYPES)}
+    ${off ? '' : `<label>কভার ডিজাইন</label>${seg('cv-design', CFG.design, DESIGNS)}
+    <label>খোলার অ্যানিমেশন</label><div class="cvanims" role="radiogroup">${ANIMS.map(([v, t]) => `<button role="radio" aria-checked="${CFG.anim === v}" data-act="cv-anim" data-v="${v}" class="cvopt${CFG.anim === v ? ' on' : ''}"><i class="aic a-${v}"><u></u><u></u></i><span>${t}</span></button>`).join('')}</div>
+    <label>খোলার ধরন</label>${seg('cv-trig', CFG.trigger, [['tap', 'ট্যাপ বা টেনে খুলুন'], ['hold', 'ধরে রাখলে দেখা যাবে']])}
+    ${CFG.trigger === 'tap' ? `<label>অটো-ক্লোজ</label>${seg('cv-ac', CFG.autoclose, [[5, '৫ সেকেন্ড'], [8, '৮ সেকেন্ড'], [15, '১৫ সেকেন্ড'], [0, 'বন্ধ']])}` : ''}
     <label>রং</label><div class="cvcols">${PRE.map(([c, n]) => `<button data-act="cv-col" data-v="${c}" class="${CFG.color.toLowerCase() === c ? 'on' : ''}" style="background:${c}" aria-label="${n}"></button>`).join('')}<label class="cvpick"><input type="color" id="cv_color" value="${CFG.color}" aria-label="নিজের রং"><span>কাস্টম</span></label></div>
-    <label>পটভূমি</label>${seg('cv-bg', CFG.bg, [['d', 'নকশা ও রং'], ['img', 'নিজের ছবি']])}${CFG.bg === 'img' ? `<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? 'ছবি বদলান' : 'ছবি বাছুন'}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? '' : ' disabled'}>ছবি মুছুন</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">ছবি শুধু এই ফোনে থাকে, সিঙ্কে যায় না।</p>` : ''}
+    <label>পটভূমি</label>${seg('cv-bg', CFG.bg === 'img' || CFG.design === 'photo' ? 'img' : 'd', [['d', 'নকশা ও রং'], ['img', 'নিজের ছবি']])}<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? 'ছবি বদলান' : 'ছবি বাছুন'}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? '' : ' disabled'}>ছবি মুছুন</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">ছবি শুধু এই ফোনে থাকে, সিঙ্কে যায় না।</p>
     <label>আজকের বাণী</label>${seg('cv-lang', CFG.lang, LANGS)}
     ${CFG.lang !== 'off' ? `<label>বিষয় (না বাছলে সব মিশিয়ে)</label><div class="cvtp">${TOPICS.map(t => `<button data-act="cv-tp" data-v="${esc(t)}" class="${(CFG.topics || []).includes(t) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
     <label>খেরোর খাতার নাম (সর্বোচ্চ ২০ অক্ষর)</label><input id="cv_title" type="text" maxlength="20" value="${esc(CFG.title)}" placeholder="${esc(getName())}">
     <label>খাতার লোগো</label><div class="cvlogo" style="--cc:${CFG.color}">${logoImg(44)}<button class="btn ghost" data-act="cv-logo">লোগো বদলান</button><button class="btn ghost" data-act="cv-logo-x"${LOGO ? '' : ' disabled'}>রিসেট</button></div><input id="cv_lf" type="file" accept="image/*" hidden>`}`;
   };
 
+  let pendPhoto = false;
   async function onAct(a, d) {
     if (a === 'cv-on') CFG.on = !CFG.on;
-    else if (a === 'cv-m') CFG.m = d.v;
+    else if (a === 'cv-design') { if (d.v === 'photo' && !BG) { pendPhoto = true; const f = document.getElementById('cv_bf'); if (f) f.click(); return; } CFG.design = d.v; }
+    else if (a === 'cv-anim') CFG.anim = d.v;
+    else if (a === 'cv-trig') CFG.trigger = d.v;
+    else if (a === 'cv-ac') CFG.autoclose = +d.v;
     else if (a === 'cv-col') CFG.color = d.v;
     else if (a === 'cv-lang') CFG.lang = d.v;
     else if (a === 'cv-tp') { const t = new Set(CFG.topics || []); t.has(d.v) ? t.delete(d.v) : t.add(d.v); CFG.topics = [...t]; }
-    else if (a === 'cv-bg') { CFG.bg = d.v; if (d.v === 'img' && !BG) { save(); repaint(); setTimeout(() => { const f = document.getElementById('cv_bf'); if (f) f.click(); }, 120); return; } }
+    else if (a === 'cv-bg') { if (d.v === 'img') { if (!BG) { pendPhoto = false; const f = document.getElementById('cv_bf'); if (f) f.click(); return; } CFG.bg = 'img'; } else { CFG.bg = 'd'; if (CFG.design === 'photo') CFG.design = 'jali'; } }
     else if (a === 'cv-bgpick') { const f = document.getElementById('cv_bf'); if (f) f.click(); return; }
-    else if (a === 'cv-bg-x') { BG = ''; CFG.bg = 'd'; await idbSet('bg', ''); }
+    else if (a === 'cv-bg-x') { BG = ''; CFG.bg = 'd'; if (CFG.design === 'photo') CFG.design = 'jali'; await idbSet('bg', ''); }
     else if (a === 'cv-logo') { const f = document.getElementById('cv_lf'); if (f) f.click(); return; }
     else if (a === 'cv-logo-x') { LOGO = ''; await idbSet('logo', ''); }
     else return;
@@ -127,7 +166,7 @@ export function install({ getName, repaint, fetchQuotes }) {
   document.addEventListener('input', e => {
     const t = e.target; if (!t || !t.id) return;
     if (t.id === 'cv_color' && HEX.test(t.value)) { CFG.color = t.value; save(); document.querySelectorAll('.cvbox').forEach(b => b.style.setProperty('--cc', CFG.color)); }
-    else if (t.id === 'cv_title') { CFG.title = t.value.slice(0, 20); save(); document.querySelectorAll('.cvk b').forEach(b => b.textContent = CFG.title || getName()); }
+    else if (t.id === 'cv_title') { CFG.title = t.value.slice(0, 20); save(); document.querySelectorAll('.cvkm b').forEach(b => b.textContent = CFG.title || getName()); }
   });
   document.addEventListener('change', e => {
     const t = e.target; if (!t || !t.id) return;
@@ -152,7 +191,7 @@ export function install({ getName, repaint, fetchQuotes }) {
     cv.onpointermove = e => { if (!g) return; const k = W / cv.getBoundingClientRect().width; ox = g.ox + (e.clientX - g.x) * k; oy = g.oy + (e.clientY - g.y) * k; draw(); };
     cv.onpointerup = cv.onpointercancel = () => { g = null; };
     ov.querySelector('[data-x]').onclick = () => ov.remove();
-    ov.querySelector('[data-ok]').onclick = async () => { draw(); BG = cv.toDataURL('image/jpeg', .85); await idbSet('bg', BG); CFG.bg = 'img'; save(); ov.remove(); repaint(); };
+    ov.querySelector('[data-ok]').onclick = async () => { draw(); BG = cv.toDataURL('image/jpeg', .85); await idbSet('bg', BG); CFG.bg = 'img'; if (pendPhoto) { CFG.design = 'photo'; pendPhoto = false; } save(); ov.remove(); repaint(); };
   }
   document.addEventListener('change', e => {
     const t = e.target; if (!t || t.id !== 'cv_bf' || !t.files || !t.files[0]) return;

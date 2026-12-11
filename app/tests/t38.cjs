@@ -7,7 +7,7 @@ await p.reload();await w(1500);
 await p.goto(p.url().split('#')[0]+'#/fund/f1/set');await w(800);
 await p.click('[data-act=fund-rates]');await w(500);await p.fill('#f_r0','300');await p.fill('#f_r1','1000');await p.click('#sheetRoot button[type=submit]');await w(700);
 const saved=await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('amar_hishab_local_v1')).docs.funds.f1.rates));T('rates saved '+saved,saved.includes('300')&&saved.includes('1000'));
-await p.goto(p.url().split('#')[0]+'#/fund/f1/in');await w(800);await p.click('.fab, [data-act^=ftx], .ab.in');await w(600);
+await p.goto(p.url().split('#')[0]+'#/fund/f1/in');await w(800);await p.click('.bfab');await w(600);
 T('amt prefilled with first head rate',(await p.inputValue('#f_amt'))==='300');
 T('chip shown',await p.locator('.fillrow button').count()>=1);
 await p.selectOption('#f_head','ভর্তি');await w(300);await p.locator('.fillrow button:has-text("ভর্তি")').click();await w(200);
@@ -15,6 +15,6 @@ console.log('amt now',await p.inputValue('#f_amt'),await p.locator('.fillrow').i
 // fm
 await p.keyboard.press('Escape');await p.mouse.click(5,5);await w(300);
 await p.goto(p.url().split('#')[0]+'#/fm/madrasa/set');await w(800);await p.click('[data-act=fm-rates]');await w(400);await p.locator('#sheetRoot input').first().fill('500');await p.click('#sheetRoot button[type=submit]');await w(700);
-await p.goto(p.url().split('#')[0]+'#/fm/madrasa/tx');await w(600);await p.locator('[data-act=fm-new][data-t=in]').first().click();await w(500);
+await p.goto(p.url().split('#')[0]+'#/fm/madrasa/tx');await w(600);await p.click('.bfab');await w(500);
 T('fm chip',await p.locator('.fillrow button:has-text("৫০০")').count()>=1);
 T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

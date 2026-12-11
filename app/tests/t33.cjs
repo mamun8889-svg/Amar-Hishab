@@ -5,7 +5,7 @@ await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p
 // make a jpeg
 const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');x.fillStyle='#4a8';x.fillRect(0,0,1600,1200);x.fillStyle='#fff';x.font='80px sans-serif';x.fillText('BILL',200,300);return c.toDataURL('image/png').split(',')[1]});
 const buf=Buffer.from(png,'base64');
-await p.click('[data-act=quick]');await w(500);
+await p.click('.bfab');await w(500);await p.click('#sheetRoot [data-i="1"]');await w(600);await p.click('text=আরও তথ্য');await w(300);
 const body=await p.locator('#sheetRoot').innerText();console.log(body.slice(0,200).replace(/\n/g,'|'));
 T('photo field visible',await p.locator('[data-photo]').count()===1);
 await p.locator('#sheetRoot input[inputmode=decimal], #sheetRoot input[type=text]').first().fill('120').catch(()=>{});

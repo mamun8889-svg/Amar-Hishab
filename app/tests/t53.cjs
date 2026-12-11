@@ -12,7 +12,7 @@ T('lines: receivable',a&&a[5].includes('পাব ৳১,৫০০'));
 T('max 3 lines',a&&a[5].split('\n').length<=3);
 // photo inside adv for wifi
 await p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));const u='users/'+L.session+'/fm_wifi_';L.docs[u+'ppl']={m1:{name:'করিম',monthly:100,createdAt:Date.now()-9e9,active:true}};localStorage.setItem('amar_hishab_local_v1',JSON.stringify(L))});
-await p.reload();await w(1200);await p.goto(base+'#/fm/wifi');await w(800);await p.click('[data-act=fm-new]');await w(700);
+await p.reload();await w(1200);await p.goto(base+'#/fm/wifi');await w(800);await p.click('.bfab');await w(700);
 const vis=await p.evaluate(()=>[...document.querySelectorAll('#sheetRoot .fld,#sheetRoot label,#sheetRoot .photo,#sheetRoot [class*=photo]')].filter(e=>e.offsetParent&&/ছবি/.test(e.innerText||'')).length);
 T('photo hidden until আরও তথ্য opened',vis===0);
 await p.click('#sheetRoot .adv-t, #sheetRoot [data-adv], #sheetRoot summary, #sheetRoot button:has-text("আরও তথ্য")').catch(()=>{});await w(400);

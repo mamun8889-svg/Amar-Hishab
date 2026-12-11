@@ -11,13 +11,13 @@ const ct=await p.locator('.ftot').innerText();console.log(ct.replace(/\n/g,' | '
 T('total = positive only (3000+4000)',ct.includes('৭,০০০'));T('deficit line shows maktab',ct.includes('ঘাটতি')&&ct.includes('মক্তব'));
 await p.screenshot({path:'/tmp/n1.png'});
 const cnt=()=>p.evaluate(()=>{const L=JSON.parse(localStorage.getItem('amar_hishab_local_v1'));return Object.keys(L.docs['funds/f1/tx']).length});
-await p.goto(p.url().split('#')[0]+'#/fund/f1/in');await w(800);await p.click('[data-act=quick]');await w(500);await p.fill('#f_name','নতুন');await p.fill('#f_amt','5000');await p.click('#sheetRoot button[type=submit]');await w(600);
+await p.goto(p.url().split('#')[0]+'#/fund/f1/in');await w(800);await p.click('.bfab');await w(500);await p.fill('#f_name','নতুন');await p.fill('#f_amt','5000');await p.click('#sheetRoot button[type=submit]');await w(600);
 T('maktab dup warns, not saved',(await p.locator('#sheetRoot .err').innerText()).includes('আগেই আছে')&&await cnt()===2);await p.screenshot({path:'/tmp/n2.png'});
 await p.click('#sheetRoot button[type=submit]');await w(800);T('second save goes through',await cnt()===3);
 await p.fill?.call;
 // fm dup
 await p.goto(p.url().split('#')[0]+'#/fm/mosque');await w(900);
-const nb=p.locator('[data-act=fm-new][data-t=in]').first();T('fm add button',await nb.count()>0);await nb.click();await w(500);await p.fill('#f_amt','4000');await p.click('#sheetRoot button[type=submit]');await w(600);
+const nb=p.locator('.bfab');T('fm add button',await nb.count()>0);await nb.click();await w(500);await p.fill('#f_amt','4000');await p.click('#sheetRoot button[type=submit]');await w(600);
 const e2=await p.locator('#sheetRoot .err').innerText();T('fm dup warns',e2.includes('আগেই আছে'));
 await p.keyboard.press('Escape');await p.mouse.click(5,5);await w(300);
 // reports

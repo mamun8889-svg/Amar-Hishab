@@ -955,49 +955,63 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .chsec .tabs3{margin-bottom:var(--sp2)}
 @media(prefers-reduced-motion:reduce){.hring .f{animation:none}}
 
-/* ===== v7.5 ব্যালেন্স কার্ড কভার ===== */
-.cvlogo,.cvbox{--cl:color-mix(in srgb,var(--cc),#fff 30%);--cd:color-mix(in srgb,var(--cc),#000 35%);--gd:#c9a45a;--p:0;position:relative;overflow:hidden;border-radius:24px;margin:var(--sp2) 0 var(--sp4);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ===== v7.5/8.0 ব্যালেন্স কার্ড কভার (ফেস + p-ভিত্তিক অ্যানিমেশন) ===== */
+.cvbox{--cl:color-mix(in srgb,var(--cc),#fff 30%);--cd:color-mix(in srgb,var(--cc),#000 35%);--gd:#c9a45a;--p:0;--W:320px;--rw:0;--pw:320;--hw:160;--sx:1;--sh:0;--to:1;--bo:1;--bl:0px;--sc:1;position:relative;overflow:hidden;border-radius:var(--cr,24px);margin:var(--sp2) 0 var(--sp4);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cvbox .ov3{margin:0}
-.cvbox.cv-kh{overflow:visible;perspective:1000px}
-.cvc{position:absolute;inset:0;z-index:6;cursor:pointer;border-radius:24px;outline-offset:-3px}
-.cvbox.rm *{transition:none!important}
-/* জালি */
-.cvlt{overflow:hidden}
-.cvl,.cvr{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:var(--cc);transition:transform 1.3s cubic-bezier(.65,0,.25,1)}
-.cvl{left:0;transform:translateX(calc(var(--p) * -101%))}.cvr{right:0;transform:translateX(calc(var(--p) * 101%))}
-.cvbox.drag .cvl,.cvbox.drag .cvr{transition:none}
-.cvt{position:absolute;inset:0;display:block}.cvt.fl{transform:scaleX(-1)}
+.cvc{position:absolute;inset:0;z-index:6;cursor:pointer;border-radius:var(--cr,24px);overflow:hidden;outline-offset:-3px}
+.cvbox .cvin,.cvdemo{border-radius:var(--cr,24px)}
+.cvf{position:absolute;top:0;bottom:0;left:0;width:var(--W);overflow:hidden}
+.cvbg{position:absolute;inset:0;background:var(--cc) center/cover no-repeat}
+.cvbh{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}.cvbh.L{left:0}.cvbh.R{right:0}
+.cvt{position:absolute;inset:0;display:block;width:100%;height:100%}.cvt.fl{transform:scaleX(-1)}
 .cvs{fill:none;stroke:var(--cl);stroke-width:1.2;opacity:.75}.cvg{fill:var(--gd)}
-.cvw{position:absolute;top:0;bottom:0;width:200%;display:grid;place-items:center}.cvw.L{left:0}.cvw.R{right:0}
-.cvq{padding:10px 26px;border-radius:18px;background:var(--cc);border:1px solid var(--gd);box-shadow:0 0 0 6px var(--cc)}
-.cvar{font:700 28px/1.6 'Amiri','Noto Naskh Arabic','Scheherazade New',serif;color:#f3e2b3;white-space:nowrap}
-.cvseam{position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:var(--gd);z-index:2;transition:opacity .4s}
-.cvbox.opened .cvseam,.cvbox.opened .cvhint{opacity:0}
-.cvbox.drag .cvseam{opacity:.3}
-.cvhint{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:11px;color:#f3e2b3;z-index:3;transition:opacity .4s;pointer-events:none}
-/* খেরো */
-.cvk{background:var(--cc);transform-origin:left center;transform:rotateY(calc(var(--p) * -112deg));backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform 1.3s ease;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 0L5 5M5 0L0 5' stroke='%23fff' stroke-opacity='.07' stroke-width='.8'/%3E%3C/svg%3E")}
-.cvbox.cv-kh .cvin{border-radius:24px}
+.cvseam{position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;background:var(--gd);opacity:calc(1 - var(--p) * 1.5)}
+.cvbg.kh{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Cpath d='M0 0L5 5M5 0L0 5' stroke='%23fff' stroke-opacity='.07' stroke-width='.8'/%3E%3C/svg%3E")}
 .cvsp{position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--cd)}
 .cvsw{position:absolute;inset:9px;border:1.5px dotted rgba(201,164,90,.8);border-radius:16px}
-.cvkm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding-left:16px;text-align:center}
-.cvkm b{font:700 19px var(--sans);color:#f3e2b3}.cvkm small{font-size:11.5px;color:rgba(243,226,179,.8)}
+.cvtx{position:absolute;inset:0;display:grid;place-items:center}
+.cvq{max-width:calc(100% - 32px);padding:10px 26px;border-radius:18px;background:var(--cc);border:1px solid var(--gd);box-shadow:0 0 0 6px var(--cc);text-align:center}
+.cvhint{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:11px;color:#f3e2b3;opacity:calc(1 - var(--p) * 3)}
+.cvkm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 20px 0 28px;text-align:center}
+.cvpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 18px;text-align:center;color:#f3e2b3}
+.cvpl small{font-size:11.5px;color:rgba(243,226,179,.85)}
 .cvlg{display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--gd);object-fit:cover;box-sizing:border-box}
 .cvlg.df{background:color-mix(in srgb,var(--cc),#000 20%)}
 .cvst{display:block}.cvlg .cvs{stroke:var(--gd);opacity:1}
-/* ধরে রাখুন */
-.cvh{background:var(--cc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#f3e2b3;transform:translateY(calc(var(--p) * -101%));transition:transform .5s ease;overflow:hidden}
-.cvh b{font:600 14px var(--sans)}
 .cvfp{width:34px;height:34px;fill:none;stroke:var(--gd);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* রোল */
+.cvpg{position:absolute;left:0;top:0;bottom:0;width:calc(var(--pw) * 1px);overflow:hidden}
+.cvrl{position:absolute;top:0;bottom:0;left:calc(var(--pw) * 1px);width:calc(var(--rw) * 1px);background:linear-gradient(90deg,var(--cd),color-mix(in srgb,var(--cc),#fff 15%) 45%,var(--cd));box-shadow:7px 0 7px -3px rgba(0,0,0,.45);border-right:1px solid rgba(255,255,255,.35);border-left:1px solid rgba(255,255,255,.22)}
+.cvbox[data-anim=roll] .cvin .h{padding-left:30px}
+/* ভাঁজ ও সরে যাওয়া */
+.cvhalf{position:absolute;top:0;bottom:0;overflow:hidden}.cvhalf.L{left:0}.cvhalf.R{right:0}
+.cvbox[data-anim=slide] .cvhalf{width:50%}
+.cvbox[data-anim=slide] .cvhalf.L{transform:translateX(calc(var(--p) * -101%))}.cvbox[data-anim=slide] .cvhalf.R{transform:translateX(calc(var(--p) * 101%))}
+.cvbox[data-anim=slide] .cvhalf.R .cvf{left:auto;right:0}
+.cvbox[data-anim=fold] .cvhalf{width:calc(var(--hw) * 1px)}
+.cvbox[data-anim=fold] .cvhalf.L .cvf{transform-origin:left center;transform:scaleX(var(--sx))}
+.cvbox[data-anim=fold] .cvhalf.R .cvf{left:auto;right:0;transform-origin:right center;transform:scaleX(var(--sx))}
+.cvbox[data-anim=fold] .cvhalf::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--sh);background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 calc(var(--hw) * .2px),transparent calc(var(--hw) * .2px) calc(var(--hw) * .4px));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cvbox[data-anim=fold] .cvhalf.R::after{background:repeating-linear-gradient(270deg,rgba(0,0,0,.22) 0 calc(var(--hw) * .2px),transparent calc(var(--hw) * .2px) calc(var(--hw) * .4px))}
+.cvbox[data-anim=slide] .cvhalf.R .cvf,.cvbox[data-anim=fold] .cvhalf.R .cvf{left:auto;right:0}
+/* ফেড */
+.cvfd{position:absolute;inset:0;filter:blur(var(--bl));transform:scale(var(--sc))}
+.cvfd .cvbg{opacity:var(--bo)}.cvfd .cvtx{opacity:var(--to)}
+.cvbox.thru .cvc{pointer-events:none}.cvbox.thru::after{content:"";position:absolute;inset:0;z-index:8}
 /* কাউন্টডাউন */
 .cvcd{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gd);transform-origin:left center;transform:scaleX(0);z-index:7;pointer-events:none;opacity:0}
-.cvbox.opened:not(.cv-hold) .cvcd{opacity:1;animation:cvcd 8s linear 1.3s both}
+.cvbox.cdon .cvcd{opacity:1;animation:cvcd var(--ac) linear both}
 @keyframes cvcd{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 /* রিং খুললে ভরবে */
 .cvbox:not(.cvprev) .hring .f{stroke-dashoffset:var(--rc);animation:none}
 .cvbox.opened:not(.cvprev) .hring .f{animation:hrIn 1.4s ease-out .5s both}
-.cvbox.cv-hold.opened:not(.cvprev) .hring .f{animation-delay:.2s}
-/* প্রিভিউ ও সেটিংস */
+/* সেটিংস */
+.cvlogo,.cvbox{--cl:color-mix(in srgb,var(--cc),#fff 30%);--cd:color-mix(in srgb,var(--cc),#000 35%);--gd:#c9a45a;--p:0;position:relative;overflow:hidden;border-radius:24px;margin:var(--sp2) 0 var(--sp4);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cvt{position:absolute;inset:0;display:block}.cvt.fl{transform:scaleX(-1)}
+.cvs{fill:none;stroke:var(--cl);stroke-width:1.2;opacity:.75}.cvg{fill:var(--gd)}
+.cvlg{display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--gd);object-fit:cover;box-sizing:border-box}
+.cvlg.df{background:color-mix(in srgb,var(--cc),#000 20%)}
+.cvst{display:block}.cvlg .cvs{stroke:var(--gd);opacity:1}
 .cvprev{height:118px;margin:var(--sp2) 0}
 .cvdemo{height:118px;display:flex;flex-direction:column;justify-content:center;padding:0 22px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 82%,#000),var(--acc));color:#fff}
 .cvdemo span{font-size:12.5px;opacity:.85}.cvdemo b{font:800 30px var(--sans)}
@@ -1010,9 +1024,23 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .cvpick input{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none}
 .cvlogo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .cvlogo .cvlg{flex:none}.cvlogo .btn{width:auto;flex:1 1 120px;min-width:0}
-@media(max-width:380px){.cvar{font-size:24px}.cvq{padding:8px 18px}}
-@media(prefers-reduced-motion:reduce){.cvl,.cvr,.cvk,.cvh,.cvseam,.cvhint{transition:none}.cvbox.opened .cvcd{animation-delay:0s}}
-
+.cvh4{margin:6px 0 4px}
+.cvanims{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.cvopt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:600 12.5px var(--sans);cursor:pointer;min-height:44px}
+.cvopt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
+.aic{position:relative;display:block;width:64px;height:36px;border-radius:8px;overflow:hidden;background:#14452f}
+.aic u{position:absolute;top:0;bottom:0;background:#c9a45a;opacity:.85}
+.a-roll u:first-child{left:0;right:0;animation:ar 2.4s ease-in-out infinite alternate}.a-roll u:last-child{width:6px;left:0;animation:ar2 2.4s ease-in-out infinite alternate;background:#e5d29a}
+@keyframes ar{to{right:calc(100% - 4px)}}@keyframes ar2{to{left:0}}
+.a-roll u:last-child{left:calc(100% - 6px)}@keyframes ar2{from{left:calc(100% - 6px)}to{left:0}}
+.a-fold u:first-child{left:0;width:50%;animation:af 2.4s ease-in-out infinite alternate}.a-fold u:last-child{right:0;width:50%;animation:af 2.4s ease-in-out infinite alternate}
+@keyframes af{to{width:14%}}
+.a-slide u:first-child{left:0;width:50%;animation:as1 2.4s ease-in-out infinite alternate}.a-slide u:last-child{right:0;width:50%;animation:as2 2.4s ease-in-out infinite alternate}
+@keyframes as1{to{transform:translateX(-101%)}}@keyframes as2{to{transform:translateX(101%)}}
+.a-fade u:first-child{inset:0;animation:afd 2.4s ease-in-out infinite alternate}.a-fade u:last-child{display:none}
+@keyframes afd{to{opacity:0;filter:blur(4px)}}
+@media(prefers-reduced-motion:reduce){.aic u{animation:none!important}}
+.cvtp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 /* ===== v7.5 ধাপ ৫: নিজের ছবি ও ক্রপ ===== */
 .cvk.cvim{background-repeat:no-repeat}.cvh.cvim{background-repeat:no-repeat}
 .cvcrop{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:16px;overflow:auto}
@@ -1044,6 +1072,64 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .cvbox .cvh b,.cvbox .cvkm b{margin:0;color:#f3e2b3;font:600 14px var(--sans)}.cvbox .cvkm b{font-size:19px;font-weight:700}
 .cvbox .cvkm small,.cvbox .cvhint{color:rgba(243,226,179,.85);font-size:11.5px;margin:0;white-space:normal}
 .cvbox .cvar{color:#f3e2b3;font-size:28px;font-weight:700}
+
+/* ===== v7.9 প্রসঙ্গ-সচেতন ＋, ফান্ড শিটে ট্যাব ===== */
+.bnav[style] .bfab{background:var(--fab);box-shadow:0 8px 18px -6px color-mix(in srgb,var(--fab) 70%,transparent),0 0 0 5px color-mix(in srgb,var(--fab) 22%,var(--bg));animation:fabIn .2s ease-out}
+@keyframes fabIn{from{background:var(--acc);filter:saturate(.8)}to{background:var(--fab)}}
+.ctxh{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.ctxh h3{margin:0;font:800 18px var(--sans)}
+.ctxi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:20px;background:color-mix(in srgb,var(--fc,var(--acc)) 16%,var(--surface))}
+.ctxi:empty{display:none}
+.ctxt{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:4px;padding:4px;border-radius:16px;background:var(--chip);margin-bottom:12px}
+.ctxt button{min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:700 14px var(--sans);cursor:pointer}
+.ctxt button.on{background:var(--fc,var(--acc));color:#fff}
+.sheet:has(.ctxt) [data-seg="type"]{display:none}
+@media(prefers-reduced-motion:reduce){.bnav[style] .bfab{animation:none}}
+
+/* ===== v7.9 ধাপ ২: হিরো কার্ড ===== */
+.ov3 .h{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:14px;align-items:center;min-height:156px;padding:var(--sp4) 14px var(--sp4) var(--sp5)}
+.ov3 .h .hl{display:flex;flex-direction:column;gap:6px;min-width:0;position:relative;z-index:1}
+.ov3 .h b{max-width:none;margin-top:2px}
+.hch{display:flex;flex-wrap:wrap;gap:6px}.hch em{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+.hch.big em{font-size:13px;padding:5px 12px}
+.hsp{display:block;width:100%;height:28px;margin-top:2px}.hsp polyline{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hring{position:relative!important;right:auto!important;bottom:auto!important;width:100px!important;z-index:1}
+.hring svg{width:100px!important;height:100px!important}.hring circle{stroke-width:11!important}
+.hring em{height:100px!important;top:0;font:800 22px var(--sans)!important;padding-bottom:12px}
+.hring small{position:absolute;left:0;right:0;top:60px;margin:0!important;font-size:10px!important}
+@media(max-width:340px){.ov3 .h{grid-template-columns:minmax(0,1fr) 84px}.hring,.hring svg{width:84px!important;height:84px!important}.hring em{height:84px!important;font-size:19px!important}.hring small{top:52px}}
+
+/* ===== v7.9 ধাপ ৪/৫: ফান্ড পেজ ও সদস্য প্রোফাইল ===== */
+.fmroot .li{width:20px;height:20px;flex:none}
+.fmh2{display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--radius);color:#fff;background:radial-gradient(circle at 92% 0,rgba(255,255,255,.12) 0 60px,transparent 61px),radial-gradient(circle at 100% 100%,rgba(255,255,255,.08) 0 80px,transparent 81px),var(--fa);margin-bottom:10px}
+.fmhb{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);flex:none;overflow:hidden}
+.fmhb .li{width:28px;height:28px}.fmhb .fme{font-size:28px;width:auto;height:auto}.fmhb img{width:100%;height:100%;object-fit:cover}
+.fmhm small{display:block;font-size:13px;opacity:.85}.fmhm b{display:block;font:800 32px/1.15 var(--sans)}.fmhm b.neg{color:#ffd9dc}
+.fmchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fmchips em{font-style:normal;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--surface);box-shadow:var(--shadow)}
+.fmchips .i{color:var(--inc)}.fmchips .e{color:var(--exp)}
+.fmtabs2{position:sticky;top:58px;z-index:4;display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.fmtabs2::-webkit-scrollbar{display:none}
+.fmtabs2 a{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:8px 10px 7px;color:var(--mut);font:600 12px var(--sans);text-decoration:none;border-bottom:3px solid transparent;min-height:48px}
+.fmtabs2 a.on{color:var(--fa);border-bottom-color:var(--fa)}
+.fmroot .monthbar{height:40px;gap:8px}.fmroot .monthbar button{width:40px;height:40px;min-height:0}
+.accl .arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.accl .arow:last-child{border:0}
+.accl .dot{width:10px;height:10px;border-radius:50%;flex:none}.accl .arow>b{flex:1;font-weight:600}
+.accl .av{display:flex;align-items:center;gap:4px;font-weight:800}.accl .av.neg{color:var(--exp)}.accl .av .li{width:16px;height:16px}
+.cempty{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--chip);color:var(--mut);font-size:14px}
+.cempty i{width:46px;height:46px;border-radius:50%;border:7px solid color-mix(in srgb,var(--mut) 30%,transparent);flex:none;filter:blur(.4px)}
+.fmroot .row .atic .li{width:15px;height:15px;vertical-align:-2px;color:var(--mut)}
+.pcard .pnm{font-size:20px;display:block}.pcard .ptot{margin:10px 0 4px;color:var(--mut)}.pcard .ptot b{display:block;font:800 28px var(--sans);color:var(--fa)}
+.pcard .pav.big{width:64px;height:64px;font:700 28px/1 var(--sans);display:flex;align-items:center;justify-content:center;overflow:visible}
+.pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}.pst>div{padding:10px;border-radius:14px;background:var(--chip);text-align:center}
+.pst b{display:block;font:800 16px var(--sans)}.pst b.exp{color:var(--exp)}.pst span{font-size:11.5px;color:var(--mut)}
+.pbt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbt .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0}.pbt .btn.pri{background:var(--fa);border-color:var(--fa);color:#fff}.pbt .btn.ghost{background:transparent;border:1.5px solid var(--fa);color:var(--fa)}
+.ysum{margin:6px 2px 10px;font-weight:700;color:var(--mut);font-size:14px}
+.mrow .mbd{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none}.mbd .li{width:20px;height:20px}
+.mbd.ok{background:color-mix(in srgb,var(--inc) 18%,transparent);color:var(--inc)}.mbd.due{background:color-mix(in srgb,var(--exp) 18%,transparent);color:var(--exp)}.mbd.fut{background:var(--chip);color:var(--mut)}
+.dchip{padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--exp) 16%,transparent);color:var(--exp);font-weight:700;font-size:12.5px}
+.mrow .rm{min-width:0}.pbar{display:block;height:4px;border-radius:4px;background:var(--chip);margin-top:6px;overflow:hidden}.pbar u{display:block;height:100%;background:var(--inc)}
+.fmroot .billc .brow.big b{font-size:18px}.fmroot .billc .brow.t.big{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.cvbox .cvpl b{margin:0;color:#f3e2b3;font:600 14px var(--sans)}.cvbox .cvpl small{margin:0;white-space:normal}
+.cvbox .cvq{margin:0}
 </style>
 </head>
 <body>
@@ -1886,7 +1972,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     const mode = f.type === "money" ? "decimal" : f.type === "tel" ? "tel" : "text";
     return `${lab}<input id="${id}" class="${f.cls || ""}" type="${f.type === "password" ? "password" : "text"}" inputmode="${mode}" autocomplete="${f.type === "password" ? "new-password" : "off"}" autocapitalize="off" placeholder="${esc(f.ph || "")}" value="${esc(val)}">${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ""}`;
   }
-  function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg = "\u098F\u0987 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09AC\u09C7\u09A8? \u098F\u099F\u09BF \u09AB\u09C7\u09B0\u09BE\u09A8\u09CB \u09AF\u09BE\u09AC\u09C7 \u09A8\u09BE\u0964", saveLabel = "\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09C1\u09A8", zeroOk = false, advOpen = false, advLabel = "\u0986\u09B0\u0993 \u09A4\u09A5\u09CD\u09AF (\u0986\u0987\u099F\u09C7\u09AE, \u09A8\u09CB\u099F, \u09A4\u09BE\u09B0\u09BF\u0996, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F)" }) {
+  function formSheet({ title, fields, values = {}, onSave, onDelete, delMsg = "\u098F\u0987 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09AC\u09C7\u09A8? \u098F\u099F\u09BF \u09AB\u09C7\u09B0\u09BE\u09A8\u09CB \u09AF\u09BE\u09AC\u09C7 \u09A8\u09BE\u0964", saveLabel = "\u09B8\u0982\u09B0\u0995\u09CD\u09B7\u09A3 \u0995\u09B0\u09C1\u09A8", zeroOk = false, advOpen = false, advLabel = "\u0986\u09B0\u0993 \u09A4\u09A5\u09CD\u09AF (\u0986\u0987\u099F\u09C7\u09AE, \u09A8\u09CB\u099F, \u09A4\u09BE\u09B0\u09BF\u0996, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F)", ctxTabs = null }) {
     let cur = { ...values };
     const collect = (sh, fs) => {
       const o = { ...cur };
@@ -1898,9 +1984,18 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       return o;
     };
     const draw = (sh) => {
+      if (ctxTabs && !sh._ct) {
+        sh._ct = 1;
+        sh.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-ctab]");
+          if (!b || b.classList.contains("on")) return;
+          closeSheet();
+          setTimeout(() => ctxTabs.pick(b.dataset.ctab), 80);
+        });
+      }
       let fs = fields(cur);
       fs = [...fs.filter((f) => !f.adv), ...fs.filter((f) => f.adv)];
-      sh.innerHTML = `<i class="grab"></i><h3>${esc(title)}</h3><form novalidate>${(() => {
+      sh.innerHTML = `<i class="grab"></i>${ctxTabs ? `<div class="ctxh" style="${ctxTabs.color ? `--fc:${esc(ctxTabs.color)}` : ""}"><span class="ctxi">${ctxTabs.icon || ""}</span><h3>${esc(ctxTabs.name)}</h3></div><div class="ctxt" role="tablist" style="--n:${ctxTabs.items.length};${ctxTabs.color ? `--fc:${esc(ctxTabs.color)}` : ""}">${ctxTabs.items.map(([v, l]) => `<button type="button" role="tab" data-ctab="${v}" class="${v === ctxTabs.cur ? "on" : ""}">${l}</button>`).join("")}</div>` : `<h3>${esc(title)}</h3>`}<form novalidate>${(() => {
         let o = "", open = false;
         fs.forEach((f) => {
           if (f.adv && !open) {
@@ -2881,7 +2976,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     }
     function billCard(k, m, full) {
       const b = billSum(k, m), cf = cfg(k);
-      return `<section class="fmcard billc"><h2>${monthLabel2(m)} \u2014 \u09AC\u09BF\u09B2\u09C7\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC</h2><div class="brow"><span>\u0997\u09A4\u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09AE\u09BE</span><b>${tk2(b.carry)}</b></div><div class="brow"><span>\u098F \u09AE\u09BE\u09B8\u09C7 \u09B8\u09A6\u09B8\u09CD\u09AF\u09A6\u09C7\u09B0 \u099C\u09AE\u09BE (${toBn2(b.paidN)}/${toBn2(b.allN)} \u099C\u09A8)</span><b class="inc">+ ${tk2(b.coll)}</b></div><div class="brow t"><span>\u09AE\u09CB\u099F \u099C\u09AE\u09BE</span><b>${tk2(b.total)}</b></div><div class="brow"><span>\u09AC\u09BF\u09B2 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7</span><b class="exp">\u2212 ${tk2(b.bill)}</b></div><div class="brow t big"><span>\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u099C\u09AE\u09BE (\u09AE\u09BE\u09B8 \u09B6\u09C7\u09B7\u09C7)</span><b class="${b.close < 0 ? "exp" : "inc"}">${tk2(b.close)}</b></div>${full ? "" : `<a class="lnk" href="#/fm/${k}/mon">\u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2 \u09A6\u09C7\u0996\u09C1\u09A8 \u203A</a>`}</section>`;
+      return `<section class="fmcard billc"><h2>${monthLabel2(m)} \u2014 \u09AC\u09BF\u09B2\u09C7\u09B0 \u09B9\u09BF\u09B8\u09BE\u09AC</h2><div class="brow"><span>\u0997\u09A4\u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09AE\u09BE</span><b>${tk2(b.carry)}</b></div><div class="brow"><span>\u098F \u09AE\u09BE\u09B8\u09C7 \u09B8\u09A6\u09B8\u09CD\u09AF\u09A6\u09C7\u09B0 \u099C\u09AE\u09BE (${toBn2(b.paidN)}/${toBn2(b.allN)} \u099C\u09A8)</span><b class="inc">+ ${tk2(b.coll)}</b></div>${b.allN ? `<i class="pbar"><u style="width:${Math.round(b.paidN / b.allN * 100)}%"></u></i>` : ""}<div class="brow t"><span>\u09AE\u09CB\u099F \u099C\u09AE\u09BE</span><b>${tk2(b.total)}</b></div><div class="brow"><span>\u09AC\u09BF\u09B2 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7</span><b class="exp">\u2212 ${tk2(b.bill)}</b></div><div class="brow t big"><span>\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u099C\u09AE\u09BE (\u09AE\u09BE\u09B8 \u09B6\u09C7\u09B7\u09C7)</span><b class="${b.close < 0 ? "exp" : "inc"}">${tk2(b.close)}</b></div>${full ? "" : `<a class="lnk" href="#/fm/${k}/mon">\u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2 \u09A6\u09C7\u0996\u09C1\u09A8 \u203A</a>`}</section>`;
     }
     function billTab(k) {
       const m = S2.month, cf = cfg(k), b = billSum(k, m), act = FM[k].ppl.filter((p) => p.active !== false).sort((a, b2) => a.name.localeCompare(b2.name, "bn"));
@@ -2922,20 +3017,33 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       }
       return ep;
     };
+    const dgl = (d) => {
+      const t = todayStr2();
+      if (d === t) return "\u0986\u099C";
+      const y = new Date(t);
+      y.setDate(y.getDate() - 1);
+      return d === y.toISOString().slice(0, 10) ? "\u0997\u09A4\u0995\u09BE\u09B2" : dateText2(d);
+    };
     const row = (k, it) => {
       const sg = it.type === "in" ? 1 : it.type === "out" ? -1 : it.sign || 0;
-      return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc3(it.id)}">${cicE2(esc3(it.e), it.c)}<span class="rm"><b>${esc3(it.title)}${it.k === "tx" && it.att ? attIc2(P2(k) + "att", it.id, it) : ""}${it.k === "tx" && it.type === "in" ? `<span class="atic" data-act="fm-rcpt" data-k="${k}" data-id="${esc3(it.id)}" aria-label="\u09B0\u09B6\u09BF\u09A6">\u{1F9FE}</span>` : ""}</b><small>${it.sub.map(esc3).join(" \xB7 ")}</small></span><span class="amt ${sg > 0 ? "inc" : sg < 0 ? "exp" : "ldone"}">${sg > 0 ? "+" : sg < 0 ? "\u2212" : ""}${tk2(it.amt)}</span></button>`;
+      return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc3(it.id)}">${cicE2(esc3(it.e), it.c)}<span class="rm"><b>${esc3(it.title)}${it.k === "tx" && it.att ? attIc2(P2(k) + "att", it.id, it) : ""}${it.k === "tx" && it.type === "in" ? `<span class="atic" data-act="fm-rcpt" data-k="${k}" data-id="${esc3(it.id)}" aria-label="\u09B0\u09B6\u09BF\u09A6">${LI.clip}</span>` : ""}</b><small>${(it.k === "tx" ? it.sub.filter((x2, ix) => !(FM[k].acc.length || true) || ix === 0 && x2 || /^মাস: /.test(x2)) : it.sub).map(esc3).join(" \xB7 ")}</small></span><span class="amt ${sg > 0 ? "inc" : sg < 0 ? "exp" : "ldone"}">${sg > 0 ? "+" : sg < 0 ? "\u2212" : ""}${tk2(it.amt)}</span></button>`;
     };
     const empty = (t, k) => `<div class="empty2"><b>${t}</b>${k ? `<div class="eb"><button class="a" data-act="fm-new" data-k="${k}" data-t="in">\uFF0B \u099C\u09AE\u09BE \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8</button><button class="b" data-act="fm-new" data-k="${k}" data-t="out">\u2212 \u0996\u09B0\u099A \u09AF\u09CB\u0997 \u0995\u09B0\u09C1\u09A8</button></div>` : ""}</div>`;
-    const TABS = [["dash", "\u{1F3E0} \u09A1\u09CD\u09AF\u09BE\u09B6\u09AC\u09CB\u09B0\u09CD\u09A1"], ["tx", "\u{1F4D2} \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8"], ["ppl", "\u{1F465} \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF"], ["mon", "\u{1F5D3} \u09AE\u09BE\u09B8\u09BF\u0995"], ["rep", "\u{1F4CA} \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F"], ["set", "\u2699\uFE0F \u09B8\u09C7\u099F\u09BF\u0982\u09B8"]];
+    const SV = (d) => `<svg viewBox="0 0 24 24" class="li" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const LI = { dash: SV('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'), tx: SV('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'), ppl: SV('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5"/>'), mon: SV('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'), rep: SV('<path d="M5 20V10M12 20V4M19 20v-7"/>'), set: SV('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'), ok: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), warn: SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.1"/>'), clock: SV('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/>'), clip: SV('<path d="M8 12.5l6.5-6.5a3 3 0 0 1 4.2 4.2L10 18.9a5 5 0 0 1-7-7l8-8"/>'), pdf: SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'), edit: SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), mosque: SV('<path d="M12 3c-2.5 2-4 3.5-4 6h8c0-2.5-1.5-4-4-6zM5 21V12h14v9M9 21v-4a3 3 0 0 1 6 0v4"/>'), book: SV('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'), wifi: SV('<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/>') };
+    const kIc = (k) => {
+      const cf = cfg(k);
+      return cf.logo ? `<img class="lg" src="${esc3(cf.logo)}" width="44" height="44" alt="">` : cf.e === KINDS[k].e ? LI[{ mosque: "mosque", madrasa: "book", wifi: "wifi" }[k]] || `<span class="fme">${esc3(cf.e)}</span>` : `<span class="fme">${esc3(cf.e)}</span>`;
+    };
+    const TABS = [["dash", "\u09A1\u09CD\u09AF\u09BE\u09B6\u09AC\u09CB\u09B0\u09CD\u09A1"], ["tx", "\u09B2\u09C7\u09A8\u09A6\u09C7\u09A8"], ["ppl", "\u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF"], ["mon", "\u09AE\u09BE\u09B8\u09BF\u0995"], ["rep", "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F"], ["set", "\u09B8\u09C7\u099F\u09BF\u0982\u09B8"]];
     function view(r) {
       const k = r.a;
       S2.fmk = k;
       if (!KINDS[k]) return `<div class="empty"><b>\u09AB\u09BE\u09A8\u09CD\u09A1 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF</b><a class="btn pri" href="#/home">\u09B9\u09CB\u09AE\u09C7 \u09AF\u09BE\u09A8</a></div>`;
       const cf = cfg(k), tab = r.b || "dash", K = KINDS[k];
-      const logo2 = cf.logo ? `<img class="lg" src="${esc3(cf.logo)}" width="46" height="46" alt="">` : `<span class="fme">${esc3(cf.e)}</span>`;
-      const hero = `<div class="fmh ${k}"><div class="fmh1">${logo2}<div><small>${esc3(cf.name)}</small><b>${tk2(bal(k))}</b><small>\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</small></div></div></div>`;
-      const tabs = `<div class="fmtabs">${TABS.map(([t, l]) => `<a href="#/fm/${k}/${t}" class="${tab === t ? "on" : ""}">${(K.bill && t === "mon" ? "\u{1F9FE} \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2" : l).replace("\u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", K.per.split("/")[0])}</a>`).join("")}</div>`;
+      const mtx = inMonth(FM[k].tx, S2.month), mIn = sum2(mtx.filter((t) => t.type === "in")), mOut = sum2(mtx.filter((t) => t.type === "out"));
+      const hero = `<div class="fmh2 ${k}"><span class="fmhb">${kIc(k)}</span><div class="fmhm"><small>\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</small><b class="${bal(k) < 0 ? "neg" : ""}">${tk2(bal(k))}</b></div></div><div class="fmchips"><em class="i">\u099C\u09AE\u09BE ${tk2(mIn)}</em><em class="e">\u0996\u09B0\u099A ${tk2(mOut)}</em><em>${toBn2(mtx.length)}\u099F\u09BF \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8</em></div>`;
+      const tabs = `<div class="fmtabs2" role="tablist">${TABS.map(([t, l]) => `<a href="#/fm/${k}/${t}" role="tab" class="${tab === t ? "on" : ""}"${tab === t ? ' aria-selected="true"' : ""}>${LI[t]}<span>${(K.bill && t === "mon" ? "\u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2" : l).replace("\u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", K.per.split("/")[0])}</span></a>`).join("")}</div>`;
       let body = "";
       if (!S2.fmReady) body = '<div class="skel"></div><div class="skel"></div>';
       else if (tab === "dash") body = dash(k);
@@ -2959,13 +3067,16 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
         const i = catInfo2(k, n, t);
         return `<div class="crow">${cicE2(esc3(i.e), i.c)}<span class="cm"><b>${esc3(n)}</b><small>${toBn2(Math.round(v / total * 100))}%</small></span><span class="ca">${tk2(v)}</span></div>`;
       }).join("");
-      return `<section class="hcard sec"><div class="tabs3">${[["out", "\u0996\u09B0\u099A"], ["in", cfg(k).name === "" ? "\u099C\u09AE\u09BE" : "\u099C\u09AE\u09BE/\u0986\u09AF\u09BC"]].map(([v, l2]) => `<button data-act="fm-ct" data-k="${k}" data-v="${v}" class="${t === v ? "on" : ""}">${l2}</button>`).join("")}</div>${donut2(arr, total, t === "in" ? "\u09AE\u09CB\u099F \u099C\u09AE\u09BE" : "\u09AE\u09CB\u099F \u0996\u09B0\u099A", tk2(total), "fm", (n) => catInfo2(k, n, t))}${total ? legend : empty("\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987", k)}</section>`;
+      return `<section class="hcard sec"><div class="tabs3">${[["out", "\u0996\u09B0\u099A"], ["in", cfg(k).name === "" ? "\u099C\u09AE\u09BE" : "\u099C\u09AE\u09BE/\u0986\u09AF\u09BC"]].map(([v, l2]) => `<button data-act="fm-ct" data-k="${k}" data-v="${v}" class="${t === v ? "on" : ""}">${l2}</button>`).join("")}</div>${total ? donut2(arr, total, t === "in" ? "\u09AE\u09CB\u099F \u099C\u09AE\u09BE" : "\u09AE\u09CB\u099F \u0996\u09B0\u099A", tk2(total), "fm", (n) => catInfo2(k, n, t)) + legend : `<div class="cempty"><i></i><span>\u098F\u0987 \u09AE\u09BE\u09B8\u09C7 \u0995\u09CB\u09A8\u09CB ${t === "in" ? "\u099C\u09AE\u09BE" : "\u0996\u09B0\u099A"} \u09A8\u09C7\u0987</span></div>`}</section>`;
     }
     function dash(k) {
       const m = S2.month, cf = cfg(k), tx = inMonth(FM[k].tx, m), inc = sum2(tx.filter((t) => t.type === "in")), out = sum2(tx.filter((t) => t.type === "out"));
       const act = FM[k].ppl.filter((p) => p.active !== false && +p.monthly > 0), np = act.filter((p) => status(k, p, m) === "paid").length, nu = act.filter((p) => status(k, p, m) === "unpaid").length, ne = act.length;
       const W = {
-        bal: () => `<section class="fmcard"><h2>\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</h2><b class="big">${tk2(bal(k))}</b><div class="fmaccs">${accAll2(k).map((a) => `<span>${cicE2(esc3(a.e), a.c)} ${esc3(a.name)} <b>${tk2(accBal2(k, a))}</b></span>`).join("")}</div></section>`,
+        bal: () => `<section class="fmcard accl"><h2>\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</h2>${accAll2(k).map((a) => {
+          const v = accBal2(k, a);
+          return `<div class="arow"><span class="dot" style="background:${a.c || "var(--fa)"}"></span><b>${esc3(a.name)}</b><span class="av ${v < 0 ? "neg" : ""}">${v < 0 ? LI.warn : ""}${tk2(v)}</span></div>`;
+        }).join("")}</section>`,
         bill: () => billCard(k, m, false),
         coll: () => `<div class="fmtile i"><span>\u09AE\u09CB\u099F \u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8</span><b>${tk2(inc)}</b></div>`,
         inc: () => `<div class="fmtile i"><span>\u09AE\u09CB\u099F \u0986\u09AF\u09BC</span><b>${tk2(inc)}</b></div>`,
@@ -2978,8 +3089,13 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
           return `<section class="fmcard"><h2>\u09AB\u09BE\u09A8\u09CD\u09A1 \u09B8\u09CD\u099F\u09CD\u09AF\u09BE\u099F\u09BE\u09B8</h2><b class="big ${net >= 0 ? "inc" : "exp"}">${net >= 0 ? "\u2713 \u0989\u09A6\u09CD\u09AC\u09C3\u09A4\u09CD\u09A4 " : "\u26A0 \u0998\u09BE\u099F\u09A4\u09BF "}${tk2(Math.abs(net))}</b><small>\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC-\u09AC\u09CD\u09AF\u09AF\u09BC \xB7 ${b >= 0 ? "\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7\u09B0 \u0985\u09AC\u09B8\u09CD\u09A5\u09BE \u09B8\u09CD\u09AC\u09BE\u09AD\u09BE\u09AC\u09BF\u0995" : "\u09AB\u09BE\u09A8\u09CD\u09A1 \u098B\u09A3\u09BE\u09A4\u09CD\u09AE\u0995 \u2014 \u09B8\u09A4\u09B0\u09CD\u0995 \u09B9\u09CB\u09A8"}</small></section>`;
         },
         recent: () => {
-          const l = items(k).sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 7);
-          return `<section class="sec"><div class="h-row"><h2>\u09B8\u09BE\u09AE\u09CD\u09AA\u09CD\u09B0\u09A4\u09BF\u0995 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8</h2><a class="lnk" href="#/fm/${k}/tx">\u09B8\u09AC \u09A6\u09C7\u0996\u09C1\u09A8</a></div><div class="rows">${l.length ? l.map((i) => row(k, i)).join("") : empty("\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B9\u09BF\u09B8\u09BE\u09AC \u09A8\u09C7\u0987", k)}</div></section>`;
+          const l = items(k).sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 5);
+          let pd = "";
+          return `<section class="sec"><div class="h-row"><h2>\u09B8\u09BE\u09AE\u09CD\u09AA\u09CD\u09B0\u09A4\u09BF\u0995 \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8</h2><a class="lnk" href="#/fm/${k}/tx">\u09B8\u09AC \u09A6\u09C7\u0996\u09C1\u09A8</a></div><div class="rows">${l.length ? l.map((i) => {
+            const h = i.date !== pd ? `<div class="dgrp">${dgl(i.date)}</div>` : "";
+            pd = i.date;
+            return h + row(k, i);
+          }).join("") : '<div class="cempty"><i></i><span>\u098F\u0996\u09A8\u09CB \u0995\u09CB\u09A8\u09CB \u09B2\u09C7\u09A8\u09A6\u09C7\u09A8 \u09A8\u09C7\u0987</span></div>'}</div></section>`;
         },
         chart: () => chartBlock(k, m, (d) => d.slice(0, 7) === m)
       };
@@ -3049,14 +3165,25 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
     function personPage(k, id) {
       const p = person(k, id);
       if (!p) return `<div class="empty"><b>\u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF\u0995\u09C7 \u09AA\u09BE\u0993\u09AF\u09BC\u09BE \u09AF\u09BE\u09AF\u09BC\u09A8\u09BF</b></div>`;
-      const y = S2.fmy || S2.month.slice(0, 4);
-      const tot = sum2(FM[k].tx.filter((t) => t.type === "in" && t.who === id));
+      const y = S2.fmy || S2.month.slice(0, 4), td = todayStr2(), cm = td.slice(0, 7), e = +p.monthly || 0;
+      const ptx = FM[k].tx.filter((t) => t.type === "in" && t.who === id), tot = sum2(ptx), last = ptx.map((t) => t.date).sort().pop();
+      let nPaid = 0, nDue = 0;
       const rows = Array.from({ length: 12 }, (_, i) => {
-        const mon = y + "-" + pad3(i + 1), st = status(k, p, mon), pd = paidFor(k, id, mon);
-        return `<button class="row" data-act="fm-collect" data-k="${k}" data-p="${id}" data-m="${mon}"><span class="cic" style="background:var(--chip)">${SL[st][0]}</span><span class="rm"><b>${MONTHS2[i]} ${toBn2(y)}</b><small>${SL[st][1]}${+p.monthly ? " \xB7 \u09A8\u09BF\u09B0\u09CD\u09A7\u09BE\u09B0\u09BF\u09A4 " + tk2(p.monthly) : ""}</small></span><span class="amt ${pd ? "inc" : ""}">${pd ? tk2(pd) : "\u2014"}</span></button>`;
+        const mon = y + "-" + pad3(i + 1), st = status(k, p, mon), pd = paidFor(k, id, mon), past = mon <= cm;
+        const kind = st === "paid" ? "ok" : e > 0 && past && st !== "none" ? "due" : "fut";
+        if (st === "paid") nPaid++;
+        else if (kind === "due") nDue++;
+        const badge = kind === "ok" ? LI.ok : kind === "due" ? LI.warn : LI.clock;
+        const right = pd ? `<span class="amt inc">${tk2(pd)}</span>` : kind === "due" ? '<span class="dchip">\u09AC\u0995\u09C7\u09AF\u09BC\u09BE</span>' : '<span class="amt">\u2014</span>';
+        const bar2 = st === "part" && e ? `<i class="pbar"><u style="width:${Math.min(100, Math.round(pd / e * 100))}%"></u></i>` : "";
+        return `<button class="row mrow ${kind}" data-act="fm-collect" data-k="${k}" data-p="${id}" data-m="${mon}"><span class="mbd ${kind}">${badge}</span><span class="rm"><b>${MONTHS2[i]} ${toBn2(y)}</b><small>${e ? "\u09A8\u09BF\u09B0\u09CD\u09A7\u09BE\u09B0\u09BF\u09A4 " + tk2(e) : SL[st][1]}</small>${bar2}</span><span class="mr">${right}</span></button>`;
       }).join("");
-      return `<section class="fmcard"><div class="lt">${pavh(p, true)}<div><b style="font-size:20px">${esc3(p.name)}</b><small>${[p.guardian && "\u0985\u09AD\u09BF\u09AD\u09BE\u09AC\u0995: " + p.guardian, p.cls && "\u0995\u09CD\u09B2\u09BE\u09B8: " + p.cls, p.sid && "\u0986\u0987\u09A1\u09BF: " + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc3).join(" \xB7 ")}</small></div></div><p class="hn2">\u09AE\u09CB\u099F \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09C7\u09A8: <b>${tk2(tot)}</b></p><button class="minibtn" data-act="fm-pedit" data-k="${k}" data-id="${id}">\u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE</button> <button class="minibtn" data-act="fm-pstmt" data-k="${k}" data-id="${id}">\u{1F4C4} \u09B8\u09CD\u099F\u09C7\u099F\u09AE\u09C7\u09A8\u09CD\u099F PDF</button></section>
-    <div class="monthbar"><button data-act="fm-yr" data-d="-1">\u2039</button><label class="mlabel"><span>${toBn2(y)}</span></label><button data-act="fm-yr" data-d="1">\u203A</button></div><div class="rows">${rows}</div>`;
+      const info = [p.guardian && "\u0985\u09AD\u09BF\u09AD\u09BE\u09AC\u0995: " + p.guardian, p.cls && "\u0995\u09CD\u09B2\u09BE\u09B8: " + p.cls, p.sid && "\u0986\u0987\u09A1\u09BF: " + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc3).join(" \xB7 ");
+      return `<section class="fmcard pcard"><div class="lt">${pavh(p, true)}<div><b class="pnm">${esc3(p.name)}</b>${info ? `<small>${info}</small>` : ""}</div></div><p class="ptot">\u09AE\u09CB\u099F \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09C7\u09A8 <b>${tk2(tot)}</b></p>
+    <div class="pst"><div><b>${toBn2(nPaid)}</b><span>\u09AA\u09B0\u09BF\u09B6\u09CB\u09A7\u09BF\u09A4 \u09AE\u09BE\u09B8</span></div>${e ? `<div><b class="${nDue ? "exp" : ""}">${toBn2(nDue)}</b><span>\u09AC\u0995\u09C7\u09AF\u09BC\u09BE \u09AE\u09BE\u09B8</span></div>` : ""}${last ? `<div><b>${esc3(dateText2(last))}</b><span>\u09B6\u09C7\u09B7 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7</span></div>` : ""}</div>
+    <div class="pbt"><button class="btn ghost" data-act="fm-pedit" data-k="${k}" data-id="${id}">${LI.edit}\u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE</button><button class="btn pri" data-act="fm-pstmt" data-k="${k}" data-id="${id}">${LI.pdf}\u09B8\u09CD\u099F\u09C7\u099F\u09AE\u09C7\u09A8\u09CD\u099F PDF</button></div></section>
+    <div class="monthbar mb-s"><button data-act="fm-yr" data-d="-1" aria-label="\u0986\u0997\u09C7\u09B0 \u09AC\u099B\u09B0">\u2039</button><label class="mlabel"><span>${toBn2(y)}</span></label><button data-act="fm-yr" data-d="1" aria-label="\u09AA\u09B0\u09C7\u09B0 \u09AC\u099B\u09B0">\u203A</button></div>
+    ${e ? `<p class="ysum">\u098F \u09AC\u099B\u09B0: ${toBn2(nPaid)} \u09AE\u09BE\u09B8 \u09AA\u09B0\u09BF\u09B6\u09CB\u09A7 \xB7 ${toBn2(nDue)} \u09AE\u09BE\u09B8 \u09AC\u0995\u09C7\u09AF\u09BC\u09BE</p>` : ""}<div class="rows">${rows}</div>`;
     }
     function monTab(k) {
       const m = S2.month, act = FM[k].ppl.filter((p) => p.active !== false && (+p.monthly > 0 || paidFor(k, p.id, m) > 0)).sort((a, b) => a.name.localeCompare(b.name, "bn"));
@@ -3263,11 +3390,13 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
         accF
       ];
     }
+    const ctxT = (k, cur) => ({ name: cfg(k).name, icon: cfg(k).e && !String(cfg(k).e).startsWith("data:") ? esc3(cfg(k).e) : "", color: cfg(k).c1, items: [["in", "\u099C\u09AE\u09BE"], ["out", "\u0996\u09B0\u099A"], ["xf", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0"]], cur, pick: (v) => v === "xf" ? ftForm(null, null) : txForm2(k, null, v) });
     function txForm2(k, t, type, pre) {
       const base = t || pre, ty0 = base ? base.type : type || "in";
       let warned = "";
       formSheet2({
         title: t ? "\u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF",
+        ctxTabs: !t && !pre ? ctxT(k, ty0) : null,
         advOpen: !!t || !!pre,
         values: base ? { ...base, acc: accId2(k, base.acc), date: pre && !t ? pre.date || todayStr2() : base.date, who: base.who || "", for: base.for || "" } : { type: ty0, date: todayStr2(), amt: "", cat: "", note: "", who: "", for: k === "wifi" ? todayStr2().slice(0, 7) : "", acc: accVis2(k)[0].id },
         fields: (v) => k === "wifi" ? wifiFields(k, v, t, base) : [
@@ -3393,6 +3522,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
       const ex = (v) => !v || o.some((y) => y.v === v) ? o : [...o, { v, l: epName(v) }];
       formSheet2({
         title: x2 ? "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u09AB\u09BE\u09A8\u09CD\u09A1 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0",
+        ctxTabs: !x2 && !pre && /^#\/fm\//.test(location.hash) && S2.fmk && KINDS[S2.fmk] ? ctxT(S2.fmk, "xf") : null,
         delMsg: "\u098F\u0987 \u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0 \u09AE\u09C1\u099B\u09C7 \u09AB\u09C7\u09B2\u09A4\u09C7 \u099A\u09BE\u09A8?",
         values: base ? { kind: "", ...base, date: pre && !x2 ? pre.date || todayStr2() : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find((y) => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: "", date: todayStr2(), note: "", kind: "" },
         fields: () => [{ k: "kind", type: "seg", options: [{ v: "", l: "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3" }, { v: "loan", l: "\u{1F91D} \u09A7\u09BE\u09B0 \u09A6\u09C7\u0993\u09AF\u09BC\u09BE" }, { v: "repay", l: "\u21A9\uFE0F \u09A7\u09BE\u09B0 \u09AB\u09C7\u09B0\u09A4" }] }, { k: "from", label: "\u0995\u09CB\u09A5\u09BE \u09A5\u09C7\u0995\u09C7", type: "select", options: ex(base?.from) }, { k: "to", label: "\u0995\u09CB\u09A5\u09BE\u09AF\u09BC", type: "select", options: ex(base?.to) }, { k: "amt", label: "\u09AA\u09B0\u09BF\u09AE\u09BE\u09A3 (\u099F\u09BE\u0995\u09BE)", type: "money", big: true, req: true, ph: "\u09E6" }, { k: "date", label: "\u09A4\u09BE\u09B0\u09BF\u0996", type: "datep", req: true }, { k: "note", label: "\u09A8\u09CB\u099F (\u0990\u099A\u09CD\u099B\u09BF\u0995)", type: "text" }],
@@ -7124,10 +7254,10 @@ ${xr}
 
   // www/js/cover.js
   var KEY2 = "ah_cover";
-  var AUTO = 8e3;
-  var DEF = { on: true, m: "lat", color: "#14452f", bg: "d", lang: "off", topics: [], title: "" };
+  var DEF = { on: true, design: "jali", anim: "roll", trigger: "tap", autoclose: 8, color: "#14452f", bg: "d", lang: "off", topics: [], title: "" };
   var PRE = [["#14452f", "\u0997\u09BE\u09A2\u09BC \u09B8\u09AC\u09C1\u099C"], ["#12304a", "\u09A8\u09C0\u09B2"], ["#2d1b4e", "\u09AC\u09C7\u0997\u09C1\u09A8\u09BF"], ["#4a2a14", "\u09AC\u09BE\u09A6\u09BE\u09AE\u09BF"], ["#8e1b1b", "\u0996\u09C7\u09B0\u09CB \u09B2\u09BE\u09B2"]];
-  var TYPES = [["lat", "\u099C\u09BE\u09B2\u09BF \u09AA\u09B0\u09CD\u09A6\u09BE"], ["kh", "\u0996\u09C7\u09B0\u09CB\u09B0 \u0996\u09BE\u09A4\u09BE"], ["hold", "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8"]];
+  var DESIGNS = [["jali", "\u099C\u09BE\u09B2\u09BF \u09AA\u09B0\u09CD\u09A6\u09BE"], ["kheroo", "\u0996\u09C7\u09B0\u09CB\u09B0 \u0996\u09BE\u09A4\u09BE"], ["plain", "\u09B8\u09BE\u09A6\u09BE\u09AE\u09BE\u099F\u09BE \u09B0\u0982"], ["photo", "\u09A8\u09BF\u099C\u09C7\u09B0 \u099B\u09AC\u09BF"]];
+  var ANIMS = [["roll", "\u09B0\u09CB\u09B2 \u0995\u09B0\u09C7 \u0997\u09C1\u099F\u09BE\u09A8\u09CB"], ["fold", "\u09AE\u09BE\u099D \u09A5\u09C7\u0995\u09C7 \u09A6\u09C1\u0987 \u09AA\u09BE\u09B6\u09C7 \u09AD\u09BE\u0981\u099C"], ["slide", "\u09AE\u09BE\u099D \u09A5\u09C7\u0995\u09C7 \u09B8\u09B0\u09C7 \u09AF\u09BE\u0993\u09AF\u09BC\u09BE"], ["fade", "\u09A7\u09C0\u09B0\u09C7 \u09AE\u09BF\u09B2\u09BF\u09AF\u09BC\u09C7 \u09AF\u09BE\u0993\u09AF\u09BC\u09BE"]];
   var HEX = /^#[0-9a-f]{6}$/i;
   var CFG = { ...DEF };
   var LOGO = "";
@@ -7138,6 +7268,23 @@ ${xr}
     if (j && typeof j === "object") CFG = { ...DEF, ...j };
   } catch (e) {
   }
+  if (CFG.m) {
+    const m = CFG.m;
+    if (m === "lat" || m === "jl") {
+      CFG.design = "jali";
+      CFG.anim = "slide";
+    } else if (m === "kh") {
+      CFG.design = "kheroo";
+      CFG.anim = "roll";
+    } else if (m === "hold" || m === "hd") {
+      CFG.trigger = "hold";
+    }
+    delete CFG.m;
+  }
+  if (!DESIGNS.some((x2) => x2[0] === CFG.design)) CFG.design = "jali";
+  if (!ANIMS.some((x2) => x2[0] === CFG.anim)) CFG.anim = "roll";
+  if (CFG.trigger !== "hold") CFG.trigger = "tap";
+  CFG.autoclose = [0, 5, 8, 15].includes(+CFG.autoclose) ? +CFG.autoclose : 8;
   if (!HEX.test(CFG.color)) CFG.color = DEF.color;
   var save = () => {
     try {
@@ -7222,107 +7369,198 @@ ${xr}
       return q ? `<div class="cvqb l-${q.lang}${q.long ? " lg" : ""}"><span dir="auto" class="cvmt">${esc2(q.text)}</span><span class="cvbn">${esc2(q.bn)}</span><small class="cvsr">${esc2(q.source)}</small></div>` : "";
     };
     const phrase = () => quote() || '<span dir="auto" class="cvar">\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u064E\u0651\u0647\u0650</span>';
-    const useImg = () => CFG.bg === "img" && BG;
-    const ov = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))";
-    const full = () => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,cover;background-position:center"` : "";
-    const half = (side) => useImg() ? ` style="background-image:${ov},url(${BG});background-size:100% 100%,200% 100%;background-position:center,${side} center"` : "";
-    const cover = () => {
-      const m = CFG.m;
-      if (m === "kh") return `<div class="cvc cvk${useImg() ? " cvim" : ""}" role="button" tabindex="0" aria-label="\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"${full()}><i class="cvsp"></i><i class="cvsw"></i><div class="cvkm">${quote() ? logoImg(26) + quote() : logoImg(38) + `<b>${esc2(CFG.title || getName())}</b>`}<small>\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09A4\u09C7 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C1\u09A8</small></div></div>`;
-      if (m === "hold") return `<div class="cvc cvh${useImg() ? " cvim" : ""}" role="button" tabindex="0" aria-label="\u09A7\u09B0\u09C7 \u09B0\u09C7\u0996\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8"${full()}>${quote() ? quote() : FP}<b>${quote() ? "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8" : "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09B2\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7"}</b></div>`;
-      const pl2 = '<div class="cvq">' + phrase() + "</div>";
-      return `<div class="cvc cvlt" role="button" tabindex="0" aria-label="\u09AA\u09B0\u09CD\u09A6\u09BE \u0996\u09C1\u09B2\u09C1\u09A8"><div class="cvl"${half("left")}>${useImg() ? "" : tile(1)}<div class="cvw L">${pl2}</div></div><div class="cvr"${half("right")}>${useImg() ? "" : tile(0)}<div class="cvw R">${pl2}</div></div><i class="cvseam"></i><small class="cvhint">\u099F\u09C7\u09A8\u09C7 \u09AC\u09BE \u099F\u09CD\u09AF\u09BE\u09AA\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8</small></div>`;
+    const imgOn = () => BG && (CFG.design === "photo" || CFG.bg === "img");
+    const ovl = "linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42))";
+    const hint = () => CFG.trigger === "hold" ? "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09B2\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7" : "\u099F\u09C7\u09A8\u09C7 \u09AC\u09BE \u099F\u09CD\u09AF\u09BE\u09AA\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8";
+    const faceBg = () => {
+      const d = CFG.design, im = imgOn() ? ` style="background-image:${ovl},url(${BG});background-size:100% 100%,cover;background-position:center"` : "";
+      if (d === "jali" && !im) return `<div class="cvbg"><div class="cvbh L">${tile(1)}</div><div class="cvbh R">${tile(0)}</div><i class="cvseam"></i></div>`;
+      return `<div class="cvbg${d === "kheroo" ? " kh" : ""}"${im}>${d === "kheroo" ? '<i class="cvsp"></i><i class="cvsw"></i>' : ""}${d === "jali" ? '<i class="cvseam"></i>' : ""}</div>`;
     };
-    const wrap = (inner) => !CFG.on ? inner : `<div class="cvbox cv-${CFG.m}${todayQ() ? " cvqt" : ""}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
-    const T2 = /* @__PURE__ */ new WeakMap(), rm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-    function setOpen(box, on, auto = true) {
-      clearTimeout(T2.get(box));
-      box.classList.remove("drag");
-      if (rm()) box.classList.add("rm");
-      box.style.setProperty("--p", on ? 1 : 0);
-      box.classList.toggle("opened", on);
-      const inn = box.querySelector(".cvin");
-      if (inn) inn.setAttribute("aria-hidden", on ? "false" : "true");
-      if (on && auto && box.dataset.cv !== "hold") T2.set(box, setTimeout(() => setOpen(box, false), AUTO + (rm() ? 0 : 1300)));
+    const faceTx = () => {
+      const d = CFG.design;
+      if (d === "jali") return `<div class="cvtx"><div class="cvq">${phrase()}</div><small class="cvhint">${hint()}</small></div>`;
+      if (d === "kheroo") return `<div class="cvtx"><div class="cvkm">${quote() ? logoImg(26) + quote() : logoImg(38) + `<b>${esc2(CFG.title || getName())}</b>`}<small>${CFG.trigger === "hold" ? "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8" : "\u0996\u09BE\u09A4\u09BE \u0996\u09C1\u09B2\u09A4\u09C7 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C1\u09A8"}</small></div></div>`;
+      return `<div class="cvtx"><div class="cvpl">${quote() || `${FP}<b>${hint()}</b>`}${quote() ? `<small>${CFG.trigger === "hold" ? "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8" : "\u099F\u09CD\u09AF\u09BE\u09AA \u09AC\u09BE \u099F\u09BE\u09A8\u09C1\u09A8"}</small>` : ""}</div></div>`;
+    };
+    const face = () => `<div class="cvf">${faceBg()}${faceTx()}</div>`;
+    const cover = () => {
+      const a = CFG.anim, f = face();
+      const inner = a === "roll" ? `<div class="cvpg">${f}</div><i class="cvrl"></i>` : a === "fade" ? `<div class="cvfd">${f}</div>` : `<div class="cvhalf L">${f}</div><div class="cvhalf R">${face()}</div>`;
+      return `<div class="cvc" role="button" tabindex="0" aria-label="\u0995\u09AD\u09BE\u09B0">${inner}</div>`;
+    };
+    const wrap = (inner) => !CFG.on ? inner : `<div class="cvbox${todayQ() ? " cvqt" : ""}" data-cv="${CFG.design}" data-anim="${CFG.anim}" data-trig="${CFG.trigger}" style="--cc:${CFG.color};--ac:${CFG.autoclose}s"><div class="cvin" aria-hidden="true">${inner}</div>${cover()}<i class="cvcd"></i></div>`;
+    const rm = () => window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const bez = (x1, y1, x2, y2) => (t) => {
+      if (t <= 0 || t >= 1) return t;
+      let a = t;
+      for (let i = 0; i < 8; i++) {
+        const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, x3 = ((ax * a + bx) * a + cx) * a - t, d = (3 * ax * a + 2 * bx) * a + cx;
+        if (Math.abs(x3) < 1e-5 || !d) break;
+        a -= x3 / d;
+      }
+      const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      return ((ay * a + by) * a + cy) * a;
+    };
+    const EASE = bez(0.55, 0, 0.25, 1), EASE2 = bez(0.42, 0, 0.58, 1);
+    function setP(box, p) {
+      p = Math.max(0, Math.min(1, p));
+      box._p = p;
+      const W = box._W = box.offsetWidth || 300, a = box.dataset.anim, S2 = (k, v) => box.style.setProperty(k, v);
+      S2("--p", p.toFixed(4));
+      S2("--W", W + "px");
+      if (a === "roll") {
+        const rw = 22 * Math.sqrt(p);
+        S2("--rw", rw.toFixed(1));
+        S2("--pw", Math.max(0, W * (1 - p) - rw).toFixed(1));
+      } else if (a === "fold") {
+        const hw = W / 2 * (1 - p) + 18 * p;
+        S2("--hw", hw.toFixed(1));
+        S2("--sx", (hw / (W / 2)).toFixed(4));
+        S2("--sh", Math.sin(p * Math.PI).toFixed(3));
+      } else if (a === "fade") {
+        S2("--to", Math.max(0, 1 - p / 0.6).toFixed(3));
+        S2("--bo", Math.max(0, Math.min(1, 1 - (p - 0.2) / 0.8)).toFixed(3));
+        S2("--bl", (6 * p).toFixed(2) + "px");
+        S2("--sc", (1 + 0.04 * p).toFixed(4));
+        box.classList.toggle("thru", 1 - (p - 0.2) / 0.8 < 0.05);
+      }
     }
+    const aria = (box, on) => {
+      const i = box.querySelector(".cvin");
+      if (i) i.setAttribute("aria-hidden", on ? "false" : "true");
+    };
+    function go2(box, to, dur, ease) {
+      cancelAnimationFrame(box._raf);
+      clearTimeout(box._tm);
+      box.classList.remove("cdon");
+      const on = to >= 1;
+      box.classList.toggle("opened", on);
+      aria(box, on);
+      const from = box._p || 0, t0 = performance.now(), fin = () => {
+        if (on && CFG.trigger === "tap" && CFG.autoclose && !box.classList.contains("cvprev") || on && box.classList.contains("cvprev") && CFG.trigger === "tap" && CFG.autoclose) {
+          box.classList.add("cdon");
+          box._tm = setTimeout(() => go2(box, 0, dur0(box, 0)), CFG.autoclose * 1e3);
+        }
+      };
+      if (rm() || !dur) {
+        setP(box, to);
+        return fin();
+      }
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        setP(box, from + (to - from) * (ease || EASE)(k));
+        if (k < 1) box._raf = requestAnimationFrame(step);
+        else fin();
+      };
+      box._raf = requestAnimationFrame(step);
+    }
+    const dur0 = (box, to) => CFG.trigger === "hold" ? to ? 600 : 500 : box.dataset.anim === "fade" ? to ? 2200 : 1200 : box.dataset.anim === "roll" ? 1400 : 1300;
+    const open = (box, to) => go2(box, to, dur0(box, to), box.dataset.anim === "fade" ? EASE2 : EASE);
     const closeAll = () => document.querySelectorAll(".cvbox.opened").forEach((b) => {
-      b.classList.add("rm");
-      setOpen(b, false);
-      setTimeout(() => b.classList.remove("rm"), 60);
+      cancelAnimationFrame(b._raf);
+      clearTimeout(b._tm);
+      b.classList.remove("opened", "cdon");
+      aria(b, false);
+      setP(b, 0);
     });
-    const openAll = () => document.querySelectorAll(".cvbox[data-cv]:not([data-cv=hold]):not(.cvprev)").forEach((b) => setOpen(b, true));
+    const openAll = () => document.querySelectorAll(".cvbox[data-cv]:not(.cvprev)").forEach((b) => {
+      if (b.dataset.trig !== "hold") open(b, 1);
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") closeAll();
     });
+    new MutationObserver(() => document.querySelectorAll(".cvbox:not([data-init])").forEach((b) => {
+      b.dataset.init = 1;
+      setP(b, 0);
+    })).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", () => document.querySelectorAll(".cvbox").forEach((b) => setP(b, b._p || 0)));
     let st = null;
     document.addEventListener("pointerdown", (e) => {
       const box = e.target.closest && e.target.closest(".cvbox[data-cv]");
-      if (!box || e.target.closest(".heye,a,button:not(.cvc)")) return;
-      st = { box, x: e.clientX, y: e.clientY, drag: false, was: box.classList.contains("opened"), w: box.offsetWidth || 300 };
-      if (box.dataset.cv === "hold") {
-        setOpen(box, true, false);
-      } else if (box.dataset.cv === "lat") {
-        try {
-          box.setPointerCapture(e.pointerId);
-        } catch (x2) {
-        }
+      if (!box || e.target.closest("a,button")) return;
+      const hold = box.dataset.trig === "hold";
+      cancelAnimationFrame(box._raf);
+      clearTimeout(box._tm);
+      box.classList.remove("cdon");
+      st = { box, x: e.clientX, y: e.clientY, drag: false, was: box.classList.contains("opened"), p0: box._p || 0, w: box.offsetWidth || 300, hold };
+      if (hold) return go2(box, 1, dur0(box, 1));
+      try {
+        box.setPointerCapture(e.pointerId);
+      } catch (x2) {
       }
     });
     document.addEventListener("pointermove", (e) => {
-      if (!st || st.box.dataset.cv !== "lat" || st.was) return;
-      const dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if (!st || st.hold) return;
+      const dx = e.clientX - st.x, dy = e.clientY - st.y, a = st.box.dataset.anim;
       if (!st.drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
         st.drag = true;
         st.box.classList.add("drag");
-        clearTimeout(T2.get(st.box));
       }
-      if (st.drag) st.box.style.setProperty("--p", Math.min(1, Math.abs(dx) / (st.w / 2)).toFixed(3));
+      if (!st.drag) return;
+      const dist = a === "fade" ? Math.hypot(dx, dy) / 120 : (a === "roll" && !st.was ? Math.max(0, -dx) : Math.abs(dx)) / st.w;
+      setP(st.box, st.was ? 1 - dist : dist);
     });
-    const end = (e, cancel) => {
+    const end = (cancel) => {
       if (!st) return;
-      const { box, drag, was } = st, k = box.dataset.cv;
+      const { box, drag, was, hold } = st;
       st = null;
-      if (k === "hold") return setOpen(box, false);
-      if (k === "lat" && drag) {
-        const p = parseFloat(box.style.getPropertyValue("--p")) || 0;
-        return setOpen(box, !cancel && p > 0.45);
+      box.classList.remove("drag");
+      if (hold) return open(box, 0);
+      if (drag) {
+        const p = box._p || 0;
+        return open(box, !cancel && p > (was ? 0.65 : 0.4) ? 1 : 0);
       }
-      if (cancel) return;
-      setOpen(box, !was);
+      if (cancel) return open(box, was ? 1 : 0);
+      open(box, was ? 0 : 1);
     };
-    document.addEventListener("pointerup", (e) => end(e, false));
-    document.addEventListener("pointercancel", (e) => end(e, true));
+    document.addEventListener("pointerup", () => end(false));
+    document.addEventListener("pointercancel", () => end(true));
     document.addEventListener("pointerleave", (e) => {
-      if (st && st.box.dataset.cv === "hold") end(e, true);
+      if (st && st.hold && e.target === st.box) end(true);
     }, true);
     document.addEventListener("contextmenu", (e) => {
-      if (e.target.closest && e.target.closest(".cvbox[data-cv=hold]")) e.preventDefault();
+      if (e.target.closest && e.target.closest(".cvbox[data-trig=hold]")) e.preventDefault();
     });
     document.addEventListener("keydown", (e) => {
       const c = e.target.closest && e.target.closest(".cvc");
       if (c && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         const b = c.closest(".cvbox");
-        setOpen(b, !b.classList.contains("opened"));
+        open(b, b.classList.contains("opened") ? 0 : 1);
       }
     });
     const seg2 = (act, cur, l) => `<div class="seg wrap">${l.map(([v, t]) => `<button data-act="${act}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
     const settingsHtml = () => {
-      const prev = `<div class="cvbox cvprev cv-${CFG.m}${todayQ() ? " cvqt" : ""}" data-cv="${CFG.m}" style="--cc:${CFG.color}"><div class="cvin" aria-hidden="true"><div class="cvdemo"><span>\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</span><b>\u09F3\u09E7\u09E8,\u09E9\u09EA\u09EB</b></div></div>${cover()}<i class="cvcd"></i></div>`;
+      const prev = `<div class="cvbox cvprev${todayQ() ? " cvqt" : ""}" data-cv="${CFG.design}" data-anim="${CFG.anim}" data-trig="${CFG.trigger}" style="--cc:${CFG.color};--ac:${CFG.autoclose}s"><div class="cvin" aria-hidden="true"><div class="cvdemo"><span>\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8</span><b>\u09F3\u09E7\u09E8,\u09E9\u09EA\u09EB</b></div></div>${cover()}<i class="cvcd"></i></div>`;
       const off = !CFG.on;
-      return `<h4 class="cvh4">\u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u0995\u09BE\u09B0\u09CD\u09A1 \u0995\u09AD\u09BE\u09B0</h4>${prev}<p class="sub">${CFG.on ? CFG.m === "hold" ? "\u09AA\u09CD\u09B0\u09BF\u09AD\u09BF\u0989\u09A4\u09C7 \u09A7\u09B0\u09C7 \u09B0\u09C7\u0996\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8\u0964" : "\u09AA\u09CD\u09B0\u09BF\u09AD\u09BF\u0989\u09A4\u09C7 \u099F\u09C7\u09A8\u09C7 \u09AC\u09BE \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8\u0964" : "\u0995\u09AD\u09BE\u09B0 \u09AC\u09A8\u09CD\u09A7 \u2014 \u09B9\u09CB\u09AE\u09C7 \u0995\u09BE\u09B0\u09CD\u09A1 \u09B8\u09AC\u09B8\u09AE\u09AF\u09BC \u0996\u09CB\u09B2\u09BE\u0964"}</p>
+      return `<h4 class="cvh4">\u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8 \u0995\u09BE\u09B0\u09CD\u09A1 \u0995\u09AD\u09BE\u09B0</h4>${prev}<p class="sub">${CFG.on ? CFG.trigger === "hold" ? "\u09AA\u09CD\u09B0\u09BF\u09AD\u09BF\u0989\u09A4\u09C7 \u09A7\u09B0\u09C7 \u09B0\u09C7\u0996\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8\u0964" : "\u09AA\u09CD\u09B0\u09BF\u09AD\u09BF\u0989\u09A4\u09C7 \u099F\u09CD\u09AF\u09BE\u09AA \u0995\u09B0\u09C1\u09A8 \u09AC\u09BE \u099F\u09C7\u09A8\u09C7 \u09A6\u09C7\u0996\u09C1\u09A8\u0964" : "\u0995\u09AD\u09BE\u09B0 \u09AC\u09A8\u09CD\u09A7 \u2014 \u09B9\u09CB\u09AE\u09C7 \u0995\u09BE\u09B0\u09CD\u09A1 \u09B8\u09AC\u09B8\u09AE\u09AF\u09BC \u0996\u09CB\u09B2\u09BE\u0964"}</p>
     <div class="cvrow"><span>\u0995\u09AD\u09BE\u09B0 \u099A\u09BE\u09B2\u09C1</span><button data-act="cv-on" class="vis ${CFG.on ? "on" : ""}" role="switch" aria-checked="${CFG.on}">${CFG.on ? "\u099A\u09BE\u09B2\u09C1" : "\u09AC\u09A8\u09CD\u09A7"}</button></div>
-    ${off ? "" : `<label>\u09A7\u09B0\u09A8</label>${seg2("cv-m", CFG.m, TYPES)}
+    ${off ? "" : `<label>\u0995\u09AD\u09BE\u09B0 \u09A1\u09BF\u099C\u09BE\u0987\u09A8</label>${seg2("cv-design", CFG.design, DESIGNS)}
+    <label>\u0996\u09CB\u09B2\u09BE\u09B0 \u0985\u09CD\u09AF\u09BE\u09A8\u09BF\u09AE\u09C7\u09B6\u09A8</label><div class="cvanims" role="radiogroup">${ANIMS.map(([v, t]) => `<button role="radio" aria-checked="${CFG.anim === v}" data-act="cv-anim" data-v="${v}" class="cvopt${CFG.anim === v ? " on" : ""}"><i class="aic a-${v}"><u></u><u></u></i><span>${t}</span></button>`).join("")}</div>
+    <label>\u0996\u09CB\u09B2\u09BE\u09B0 \u09A7\u09B0\u09A8</label>${seg2("cv-trig", CFG.trigger, [["tap", "\u099F\u09CD\u09AF\u09BE\u09AA \u09AC\u09BE \u099F\u09C7\u09A8\u09C7 \u0996\u09C1\u09B2\u09C1\u09A8"], ["hold", "\u09A7\u09B0\u09C7 \u09B0\u09BE\u0996\u09B2\u09C7 \u09A6\u09C7\u0996\u09BE \u09AF\u09BE\u09AC\u09C7"]])}
+    ${CFG.trigger === "tap" ? `<label>\u0985\u099F\u09CB-\u0995\u09CD\u09B2\u09CB\u099C</label>${seg2("cv-ac", CFG.autoclose, [[5, "\u09EB \u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1"], [8, "\u09EE \u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1"], [15, "\u09E7\u09EB \u09B8\u09C7\u0995\u09C7\u09A8\u09CD\u09A1"], [0, "\u09AC\u09A8\u09CD\u09A7"]])}` : ""}
     <label>\u09B0\u0982</label><div class="cvcols">${PRE.map(([c, n]) => `<button data-act="cv-col" data-v="${c}" class="${CFG.color.toLowerCase() === c ? "on" : ""}" style="background:${c}" aria-label="${n}"></button>`).join("")}<label class="cvpick"><input type="color" id="cv_color" value="${CFG.color}" aria-label="\u09A8\u09BF\u099C\u09C7\u09B0 \u09B0\u0982"><span>\u0995\u09BE\u09B8\u09CD\u099F\u09AE</span></label></div>
-    <label>\u09AA\u099F\u09AD\u09C2\u09AE\u09BF</label>${seg2("cv-bg", CFG.bg, [["d", "\u09A8\u0995\u09B6\u09BE \u0993 \u09B0\u0982"], ["img", "\u09A8\u09BF\u099C\u09C7\u09B0 \u099B\u09AC\u09BF"]])}${CFG.bg === "img" ? `<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? "\u099B\u09AC\u09BF \u09AC\u09A6\u09B2\u09BE\u09A8" : "\u099B\u09AC\u09BF \u09AC\u09BE\u099B\u09C1\u09A8"}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? "" : " disabled"}>\u099B\u09AC\u09BF \u09AE\u09C1\u099B\u09C1\u09A8</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">\u099B\u09AC\u09BF \u09B6\u09C1\u09A7\u09C1 \u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u09A5\u09BE\u0995\u09C7, \u09B8\u09BF\u0999\u09CD\u0995\u09C7 \u09AF\u09BE\u09AF\u09BC \u09A8\u09BE\u0964</p>` : ""}
+    <label>\u09AA\u099F\u09AD\u09C2\u09AE\u09BF</label>${seg2("cv-bg", CFG.bg === "img" || CFG.design === "photo" ? "img" : "d", [["d", "\u09A8\u0995\u09B6\u09BE \u0993 \u09B0\u0982"], ["img", "\u09A8\u09BF\u099C\u09C7\u09B0 \u099B\u09AC\u09BF"]])}<div class="cvlogo"><button class="btn ghost" data-act="cv-bgpick">${BG ? "\u099B\u09AC\u09BF \u09AC\u09A6\u09B2\u09BE\u09A8" : "\u099B\u09AC\u09BF \u09AC\u09BE\u099B\u09C1\u09A8"}</button><button class="btn ghost" data-act="cv-bg-x"${BG ? "" : " disabled"}>\u099B\u09AC\u09BF \u09AE\u09C1\u099B\u09C1\u09A8</button></div><input id="cv_bf" type="file" accept="image/*" hidden><p class="sub">\u099B\u09AC\u09BF \u09B6\u09C1\u09A7\u09C1 \u098F\u0987 \u09AB\u09CB\u09A8\u09C7 \u09A5\u09BE\u0995\u09C7, \u09B8\u09BF\u0999\u09CD\u0995\u09C7 \u09AF\u09BE\u09AF\u09BC \u09A8\u09BE\u0964</p>
     <label>\u0986\u099C\u0995\u09C7\u09B0 \u09AC\u09BE\u09A3\u09C0</label>${seg2("cv-lang", CFG.lang, LANGS)}
     ${CFG.lang !== "off" ? `<label>\u09AC\u09BF\u09B7\u09AF\u09BC (\u09A8\u09BE \u09AC\u09BE\u099B\u09B2\u09C7 \u09B8\u09AC \u09AE\u09BF\u09B6\u09BF\u09AF\u09BC\u09C7)</label><div class="cvtp">${TOPICS.map((t) => `<button data-act="cv-tp" data-v="${esc2(t)}" class="${(CFG.topics || []).includes(t) ? "on" : ""}">${esc2(t)}</button>`).join("")}</div>` : ""}
     <label>\u0996\u09C7\u09B0\u09CB\u09B0 \u0996\u09BE\u09A4\u09BE\u09B0 \u09A8\u09BE\u09AE (\u09B8\u09B0\u09CD\u09AC\u09CB\u099A\u09CD\u099A \u09E8\u09E6 \u0985\u0995\u09CD\u09B7\u09B0)</label><input id="cv_title" type="text" maxlength="20" value="${esc2(CFG.title)}" placeholder="${esc2(getName())}">
     <label>\u0996\u09BE\u09A4\u09BE\u09B0 \u09B2\u09CB\u0997\u09CB</label><div class="cvlogo" style="--cc:${CFG.color}">${logoImg(44)}<button class="btn ghost" data-act="cv-logo">\u09B2\u09CB\u0997\u09CB \u09AC\u09A6\u09B2\u09BE\u09A8</button><button class="btn ghost" data-act="cv-logo-x"${LOGO ? "" : " disabled"}>\u09B0\u09BF\u09B8\u09C7\u099F</button></div><input id="cv_lf" type="file" accept="image/*" hidden>`}`;
     };
+    let pendPhoto = false;
     async function onAct(a, d) {
       if (a === "cv-on") CFG.on = !CFG.on;
-      else if (a === "cv-m") CFG.m = d.v;
+      else if (a === "cv-design") {
+        if (d.v === "photo" && !BG) {
+          pendPhoto = true;
+          const f = document.getElementById("cv_bf");
+          if (f) f.click();
+          return;
+        }
+        CFG.design = d.v;
+      } else if (a === "cv-anim") CFG.anim = d.v;
+      else if (a === "cv-trig") CFG.trigger = d.v;
+      else if (a === "cv-ac") CFG.autoclose = +d.v;
       else if (a === "cv-col") CFG.color = d.v;
       else if (a === "cv-lang") CFG.lang = d.v;
       else if (a === "cv-tp") {
@@ -7330,15 +7568,17 @@ ${xr}
         t.has(d.v) ? t.delete(d.v) : t.add(d.v);
         CFG.topics = [...t];
       } else if (a === "cv-bg") {
-        CFG.bg = d.v;
-        if (d.v === "img" && !BG) {
-          save();
-          repaint();
-          setTimeout(() => {
+        if (d.v === "img") {
+          if (!BG) {
+            pendPhoto = false;
             const f = document.getElementById("cv_bf");
             if (f) f.click();
-          }, 120);
-          return;
+            return;
+          }
+          CFG.bg = "img";
+        } else {
+          CFG.bg = "d";
+          if (CFG.design === "photo") CFG.design = "jali";
         }
       } else if (a === "cv-bgpick") {
         const f = document.getElementById("cv_bf");
@@ -7347,6 +7587,7 @@ ${xr}
       } else if (a === "cv-bg-x") {
         BG = "";
         CFG.bg = "d";
+        if (CFG.design === "photo") CFG.design = "jali";
         await idbSet("bg", "");
       } else if (a === "cv-logo") {
         const f = document.getElementById("cv_lf");
@@ -7370,7 +7611,7 @@ ${xr}
       } else if (t.id === "cv_title") {
         CFG.title = t.value.slice(0, 20);
         save();
-        document.querySelectorAll(".cvk b").forEach((b) => b.textContent = CFG.title || getName());
+        document.querySelectorAll(".cvkm b").forEach((b) => b.textContent = CFG.title || getName());
       }
     });
     document.addEventListener("change", (e) => {
@@ -7399,13 +7640,13 @@ ${xr}
     function crop(img) {
       const W = 704, H = 316, iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(W / iw, H / ih);
       let z = 1, ox = (W - iw * base) / 2, oy = (H - ih * base) / 2;
-      const ov2 = document.createElement("div");
-      ov2.className = "cvcrop";
-      ov2.setAttribute("role", "dialog");
-      ov2.setAttribute("aria-label", "\u099B\u09AC\u09BF \u0995\u09BE\u099F\u09C1\u09A8");
-      ov2.innerHTML = '<h3>\u099B\u09AC\u09BF \u09A0\u09BF\u0995 \u0995\u09B0\u09C1\u09A8</h3><p class="sub">\u0986\u0999\u09C1\u09B2 \u099F\u09C7\u09A8\u09C7 \u09B8\u09B0\u09BE\u09A8, \u09B8\u09CD\u09B2\u09BE\u0987\u09A1\u09BE\u09B0\u09C7 \u099C\u09C1\u09AE \u0995\u09B0\u09C1\u09A8\u0964</p><canvas width="704" height="316"></canvas><div class="cvz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5"/></svg><input type="range" min="1" max="3" step="0.01" value="1" aria-label="\u099C\u09C1\u09AE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></div><div class="cvbt"><button class="btn ghost" data-x>\u09AC\u09BE\u09A4\u09BF\u09B2</button><button class="btn pri" data-ok>\u09A0\u09BF\u0995 \u0986\u099B\u09C7</button></div>';
-      document.body.appendChild(ov2);
-      const cv2 = ov2.querySelector("canvas"), cx = cv2.getContext("2d"), rg = ov2.querySelector("input");
+      const ov = document.createElement("div");
+      ov.className = "cvcrop";
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-label", "\u099B\u09AC\u09BF \u0995\u09BE\u099F\u09C1\u09A8");
+      ov.innerHTML = '<h3>\u099B\u09AC\u09BF \u09A0\u09BF\u0995 \u0995\u09B0\u09C1\u09A8</h3><p class="sub">\u0986\u0999\u09C1\u09B2 \u099F\u09C7\u09A8\u09C7 \u09B8\u09B0\u09BE\u09A8, \u09B8\u09CD\u09B2\u09BE\u0987\u09A1\u09BE\u09B0\u09C7 \u099C\u09C1\u09AE \u0995\u09B0\u09C1\u09A8\u0964</p><canvas width="704" height="316"></canvas><div class="cvz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5"/></svg><input type="range" min="1" max="3" step="0.01" value="1" aria-label="\u099C\u09C1\u09AE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></div><div class="cvbt"><button class="btn ghost" data-x>\u09AC\u09BE\u09A4\u09BF\u09B2</button><button class="btn pri" data-ok>\u09A0\u09BF\u0995 \u0986\u099B\u09C7</button></div>';
+      document.body.appendChild(ov);
+      const cv2 = ov.querySelector("canvas"), cx = cv2.getContext("2d"), rg = ov.querySelector("input");
       const cl = () => {
         const sc = base * z;
         ox = Math.min(0, Math.max(W - iw * sc, ox));
@@ -7444,14 +7685,18 @@ ${xr}
       cv2.onpointerup = cv2.onpointercancel = () => {
         g = null;
       };
-      ov2.querySelector("[data-x]").onclick = () => ov2.remove();
-      ov2.querySelector("[data-ok]").onclick = async () => {
+      ov.querySelector("[data-x]").onclick = () => ov.remove();
+      ov.querySelector("[data-ok]").onclick = async () => {
         draw();
         BG = cv2.toDataURL("image/jpeg", 0.85);
         await idbSet("bg", BG);
         CFG.bg = "img";
+        if (pendPhoto) {
+          CFG.design = "photo";
+          pendPhoto = false;
+        }
         save();
-        ov2.remove();
+        ov.remove();
         repaint();
       };
     }
@@ -8103,18 +8348,14 @@ ${xr}
     if (r.name === "accounts") return abtn("in", I.plus, "\u09A8\u09A4\u09C1\u09A8 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F", "acc-new") + abtn("out", I.loan, "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "xf-new") + abtn("out", I.cog, "\u09AB\u09BE\u09A8\u09CD\u09A1\u09C7", "fmft:x");
     if (r.name === "fm") {
       const tb = r.b || "dash";
-      if (tb === "dash" || tb === "tx") return abtn("in", I.plus, "\u099C\u09AE\u09BE", "fmin:" + r.a) + abtn("out", I.minus, "\u0996\u09B0\u099A", "fmout:" + r.a) + abtn("out", I.loan, "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "fmft:" + r.a);
       if (tb === "ppl") return abtn("out", I.plus, KINDS[r.a]?.pn || "\u09A8\u09A4\u09C1\u09A8", "fmpn:" + r.a);
       return "";
     }
     if (r.name === "reports" || r.name === "settings" || r.name === "me") return "";
     if (r.name === "fund") {
       const f = DB.funds.find((x2) => x2.id === r.a);
-      if (!f || !canEditFund(f) || r.b === "set") return "";
-      if (r.b === "people") return abtn("out", I.plus, "\u09AA\u09B0\u09BF\u099A\u09BF\u09A4\u09BF \u09AF\u09CB\u0997", "f-person");
-      if (r.b === "in") return abtn("in", I.plus, "\u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8", "f-in");
-      if (r.b === "out") return abtn("out", I.minus, "\u0996\u09B0\u099A", "f-out");
-      return abtn("in", I.plus, "\u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8", "f-in") + abtn("out", I.minus, "\u0996\u09B0\u099A", "f-out");
+      if (!f || !canEditFund(f) || r.b !== "people") return "";
+      return abtn("out", I.plus, "\u09AA\u09B0\u09BF\u099A\u09BF\u09A4\u09BF \u09AF\u09CB\u0997", "f-person");
     }
     return "";
   }
@@ -8131,6 +8372,14 @@ ${xr}
     }
     menuSheet(kind === "lend" ? "\u0995\u09BE\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09C7\u09A8?" : "\u0995\u09BE\u09B0 \u0995\u09BE\u099B \u09A5\u09C7\u0995\u09C7 \u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09C7\u09A8?", [...DB.people.map((p) => ({ l: p.name, f: () => lnForm(p, null, kind, { kind }) })), { l: "\uFF0B \u09A8\u09A4\u09C1\u09A8 \u09AC\u09CD\u09AF\u0995\u09CD\u09A4\u09BF", f: () => personForm() }]);
   };
+  function ctxOf(r) {
+    if (r.name === "fm" && fm.KS.includes(r.a)) return { type: "fund", kind: "fm", id: r.a, color: fm.cfg(r.a).c1 };
+    if (r.name === "fund") {
+      const f = DB.funds.find((x2) => x2.id === r.a);
+      if (f && canEditFund(f)) return { type: "fund", kind: "fd", id: r.a, color: f.color || "" };
+    }
+    return { type: "personal" };
+  }
   var NAVR = /* @__PURE__ */ new Set(["home", "book", "loans", "loan", "smart", "reports", "accounts", "budget", "notes", "cats", "search"]);
   function shell(r, body) {
     const viewing = S.target !== S.me.uid;
@@ -8146,13 +8395,15 @@ ${xr}
     const dm = (h, ic, l, on) => `<a class="dm${on ? " on" : ""}" href="${h}">${ic}<span>${l}</span></a>`;
     const bar2 = actBar(r);
     const n = r.name;
+    const NAVALL = true, ctx = ctxOf(r), fabCol = ctx.type === "fund" ? ctx.color : "";
+    const hOn = n === "home" || n === "fm" || n === "fund" || n === "funds" || n === "admin" || n === "custom" || n === "settings" || n === "me";
     const dk = isDark(), thb = r.name === "home" ? `<button class="hb thm" data-act="theme-toggle" aria-label="${dk ? "\u09A6\u09BF\u09A8\u09C7\u09B0 \u09AE\u09CB\u09A1" : "\u09B0\u09BE\u09A4\u09C7\u09B0 \u09AE\u09CB\u09A1"}" title="${dk ? "\u09A6\u09BF\u09A8\u09C7\u09B0 \u09AE\u09CB\u09A1" : "\u09B0\u09BE\u09A4\u09C7\u09B0 \u09AE\u09CB\u09A1"}">${dk ? I.sun : I.moon}</button>` : "";
     const sbt = NAVR.has(r.name) && r.name !== "search" ? `<a class="hb" href="#/search" aria-label="\u0996\u09C1\u0981\u099C\u09C1\u09A8"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>` : "";
     return `<header class="top">${left}${thb}${sbt}<button class="hb" data-act="menu" aria-label="\u09AE\u09C7\u09A8\u09C1">${I.menu}</button></header>
   ${viewing ? `<div class="banner"><span><b>${esc(tn)}</b>-\u098F\u09B0 \u0996\u09BE\u09A4\u09BE \u09A6\u09C7\u0996\u099B\u09C7\u09A8 \u2014 \u0986\u09AA\u09A8\u09BF \u09B8\u09C1\u09AA\u09BE\u09B0 \u098F\u09A1\u09AE\u09BF\u09A8</span><button data-act="back-self">\u09A8\u09BF\u099C\u09C7\u09B0 \u0996\u09BE\u09A4\u09BE\u09AF\u09BC \u09AB\u09BF\u09B0\u09C1\u09A8</button></div>` : ""}
   <main>${body}</main>
-  ${bar2 ? `<div class="actbar${NAVR.has(n) ? " hasnav" : ""}">${bar2}</div>` : ""}
-  ${NAVR.has(n) ? `<nav class="bnav" aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", n === "home", "h1")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book", "h2")}${bnt("#/accounts", I.wallet, "\u099F\u09BE\u0995\u09BE", n === "accounts", "h3")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/notes", I.note, "\u09A8\u09CB\u099F", n === "notes" || n === "note", "h4")}${bnt("#/reports", I.rep, "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports", "h5")}${bnt("#/smart", I.spark, "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart", "h6")}</nav>` : ""}
+  ${bar2 ? `<div class="actbar hasnav">${bar2}</div>` : ""}
+  ${NAVALL ? `<nav class="bnav"${fabCol ? ` style="--fab:${fabCol}"` : ""} aria-label="\u09AA\u09CD\u09B0\u09A7\u09BE\u09A8 \u09AE\u09C7\u09A8\u09C1">${bnt("#/home", I.home, "\u09B9\u09CB\u09AE", hOn, "h1")}${bnt("#/book/all", I.book, "\u09B9\u09BF\u09B8\u09BE\u09AC", n === "book", "h2")}${bnt("#/accounts", I.wallet, "\u099F\u09BE\u0995\u09BE", n === "accounts", "h3")}<button class="bfab" data-act="qa" aria-label="\u09A8\u09A4\u09C1\u09A8 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${bnt("#/notes", I.note, "\u09A8\u09CB\u099F", n === "notes" || n === "note", "h4")}${bnt("#/reports", I.rep, "\u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", n === "reports", "h5")}${bnt("#/smart", I.spark, "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F", n === "smart", "h6")}</nav>` : ""}
   <div class="dscrim" data-act="menu"></div>
   <aside class="drawer" aria-label="\u09AE\u09C7\u09A8\u09C1"><div class="dhead">${logo(46)}<span class="bn">${esc(appName())}</span></div>
   ${dm("#/budget", I.target, "\u09AC\u09BE\u099C\u09C7\u099F \u0993 \u09B2\u0995\u09CD\u09B7\u09CD\u09AF", n === "budget")}${dm("#/loans", I.loan, "\u098B\u09A3/\u09A7\u09BE\u09B0", n === "loans" || n === "loan")}${dm("#/search", I.search, "\u09B8\u09AC \u099C\u09BE\u09AF\u09BC\u0997\u09BE\u09AF\u09BC \u0996\u09C1\u0981\u099C\u09C1\u09A8", n === "search")}
@@ -8561,11 +8812,26 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     };
     const cur = m === td.slice(0, 7), fit = (t) => t.length > 9 ? " sm" : "";
     const hsub = !mm ? "\u09AC\u09B0\u09CD\u09A4\u09AE\u09BE\u09A8 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8" : monthLabel(m) + "-\u098F\u09B0 \u09AC\u09CD\u09AF\u09BE\u09B2\u09C7\u09A8\u09CD\u09B8";
-    const pctV = s.income > 0 ? Math.round(s.expense / s.income * 100) : -1, pcT = toBn(Math.max(0, pctV)) + "%", RC = 2 * Math.PI * 26;
-    const hRing = pctV < 0 ? "" : `<div class="hring ${pctV > 90 ? "r" : pctV > 70 ? "y" : ""}" style="--rc:${RC.toFixed(1)};--ro:${(RC * (1 - Math.min(100, pctV) / 100)).toFixed(1)}" role="img" aria-label="\u0986\u09AF\u09BC\u09C7\u09B0 ${pcT} \u09AC\u09CD\u09AF\u09AF\u09BC"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="f" cx="32" cy="32" r="26"/></svg><em>${pcT}</em><small>\u0986\u09AF\u09BC\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC\u09C7</small></div>`;
+    const pctV = s.income > 0 ? Math.round(s.expense / s.income * 100) : -1, pcT = toBn(Math.max(0, pctV)) + "%", RC = 2 * Math.PI * 44;
+    const hRing = pctV < 0 ? "" : `<div class="hring ${pctV > 90 ? "r" : pctV > 70 ? "y" : ""}" style="--rc:${RC.toFixed(1)};--ro:${(RC * (1 - Math.min(100, pctV) / 100)).toFixed(1)}" role="img" aria-label="\u0986\u09AF\u09BC\u09C7\u09B0 ${pcT} \u09AC\u09CD\u09AF\u09AF\u09BC"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="44"/><circle class="f" cx="50" cy="50" r="44"/></svg><em>${pcT}</em><small>\u0986\u09AF\u09BC\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC\u09C7</small></div>`;
+    const hDays = cur ? +td.slice(8, 10) : lastDay(m), hTx = monthTx(m).filter((t) => t.type === "income" || t.type === "expense");
+    const hToday = cur ? hTx.filter((t) => t.date === td && t.type === "expense").reduce((a, t) => a + (+t.amt || 0), 0) : 0, hAvg = Math.round(s.expense / Math.max(1, hDays));
+    const hDy = new Set(hTx.map((t) => t.date)).size >= 3;
+    let hSp = "";
+    if (hDy) {
+      const dn = Array(hDays).fill(0);
+      hTx.forEach((t) => {
+        const d = +t.date.slice(8, 10) - 1;
+        if (d >= 0 && d < hDays) dn[d] += (t.type === "income" ? 1 : -1) * (+t.amt || 0);
+      });
+      let c = 0;
+      const cs = dn.map((v) => c += v), mn = Math.min(...cs), mx = Math.max(...cs), rg = mx - mn || 1;
+      hSp = `<svg class="hsp" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cs.map((v, k) => (hDays > 1 ? k / (hDays - 1) * 120 : 60).toFixed(1) + "," + (26 - (v - mn) / rg * 24).toFixed(1)).join(" ")}"/></svg>`;
+    }
+    const hChips = `<div class="hch${hDy ? "" : " big"}">${cur ? `<em>\u0986\u099C ${tk(hToday)} \u0996\u09B0\u099A</em>` : ""}<em>\u09A6\u09BF\u09A8\u09C7 \u0997\u09A1\u09BC ${tk(hAvg)}</em></div>`;
     return `${monthbar(m, "month", "mb-s")}
   ${P.insOn === false ? "" : insCard()}
-  <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6">${cv.wrap(`<div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}">${tk(bal)}</b>${hRing}</div>`)}<div class="i"><span><i class="ic">${AR.up}</i>\u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>\u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
+  <div class="ov3" role="group" aria-label="\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09B8\u09BE\u09B0\u09BE\u0982\u09B6">${cv.wrap(`<div class="h${bal < 0 ? " neg" : ""}"${mm ? ' title="\u09AA\u09CD\u09B0\u09A4\u09BF \u09AE\u09BE\u09B8 \u0986\u09B2\u09BE\u09A6\u09BE \u09B9\u09BF\u09B8\u09BE\u09AC \u2014 \u0986\u0997\u09C7\u09B0 \u09AE\u09BE\u09B8\u09C7\u09B0 \u099C\u09C7\u09B0 \u09AF\u09CB\u0997 \u09B9\u09AF\u09BC \u09A8\u09BE"' : ""}><div class="hl"><span><i class="ic">${I.wallet}</i>${esc(hsub)}</span><b class="${fit(tk(bal))}">${tk(bal)}</b>${hChips}${hSp}</div>${hRing}</div>`)}<div class="i"><span><i class="ic">${AR.up}</i>\u0986\u09AF\u09BC</span><b class="${fit(tk(s.income))}">${tk(s.income)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u0986\u09AF\u09BC" : esc(monthLabel(m))}</small></div><div class="e"><span><i class="ic">${AR.dn}</i>\u09AC\u09CD\u09AF\u09AF\u09BC</span><b class="${fit(tk(s.expense))}">${tk(s.expense)}</b><small>${cur ? "\u098F\u0987 \u09AE\u09BE\u09B8\u09C7\u09B0 \u09AC\u09CD\u09AF\u09AF\u09BC" : esc(monthLabel(m))}</small></div></div>
   ${P.dash.filter((d) => d.on).map((d) => sec[d.id] ? sec[d.id]() : "").join("")}`;
   }
   var BT = [["all", "\u09B8\u09AC"], ["income", "\u0986\u09AF\u09BC"], ["expense", "\u09AC\u09CD\u09AF\u09AF\u09BC"], ["transfer", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0"], ["loan", "\u098B\u09A3"]];
@@ -9151,7 +9417,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09A6\u09BE\u09A4\u09BE\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/mosque/set", "mosque")}
   ${card("", "", "\u09B2\u09CB\u0997\u09CB, \u09A8\u09BE\u09AE, \u09B0\u0982, \u0996\u09BE\u09A4, \u0987\u09AE\u09CB\u099C\u09BF, \u0989\u0987\u099C\u09C7\u099F, \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F, \u09B6\u09BF\u0995\u09CD\u09B7\u09BE\u09B0\u09CD\u09A5\u09C0\u09B0 \u0998\u09B0, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/madrasa/set", "madrasa")}${card("", "", "\u09A8\u09BE\u09AE, \u09B2\u09CB\u0997\u09CB, \u09B0\u0982, \u0996\u09BE\u09A4, \u09B8\u09A6\u09B8\u09CD\u09AF, \u09AE\u09BE\u09B8\u09BF\u0995 \u09AC\u09BF\u09B2, \u09B0\u09BF\u09AA\u09CB\u09B0\u09CD\u099F", "#/fm/wifi/set", "wifi")}`;
   }
-  var VER = "7.8";
+  var VER = "7.9";
   function viewAdmin() {
     const rows = DB.users.map((u) => `<div class="mem"><span class="rm"><b>${esc(u.name)}</b><small>@${esc(u.username || "")}${u.active === false ? " \xB7 \u09AC\u09A8\u09CD\u09A7" : ""}</small></span><span class="chip ${u.role === "super" ? "gold" : ""}">${u.role === "super" ? "\u09B8\u09C1\u09AA\u09BE\u09B0" : "\u09B8\u09BE\u09A7\u09BE\u09B0\u09A3"}</span><button class="mini" data-act="user-menu" data-id="${esc(u.id)}" aria-label="\u0986\u09B0\u0993">\u22EF</button></div>`).join("");
     return `<a class="lnk back" href="#/me">\u2039 \u0986\u09AE\u09BF</a><h1 class="pg">\u0985\u09CD\u09AF\u09BE\u09A1\u09AE\u09BF\u09A8 \u09AA\u09CD\u09AF\u09BE\u09A8\u09C7\u09B2</h1>
@@ -9326,6 +9592,7 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
     const inn = type === "in";
     let warned = "";
     formSheet({
+      ctxTabs: !t && /^#\/fund\//.test(location.hash) ? { name: f.name, icon: esc(f.icon || "\u{1F5C2}"), color: f.color || "", items: [["in", "\u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8"], ["out", "\u0996\u09B0\u099A"]], cur: type, pick: (v) => ftxForm(f, v) } : null,
       title: t ? inn ? "\u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8 \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : "\u0996\u09B0\u099A \u09B8\u09AE\u09CD\u09AA\u09BE\u09A6\u09A8\u09BE" : inn ? "\u09A8\u09A4\u09C1\u09A8 \u0995\u09BE\u09B2\u09C7\u0995\u09B6\u09A8" : "\u09A8\u09A4\u09C1\u09A8 \u0996\u09B0\u099A",
       values: t ? { ...t } : { date: defDate(), name: "", head: (f.heads || [])[0] || "", amt: inn && (f.heads || [])[0] && (f.rates || {})[(f.heads || [])[0]] || "", phone: "", qty: "", note: "" },
       zeroOk: !!(t && !t.amt),
@@ -9751,6 +10018,14 @@ ${f.name} \u2014 ${monthLabel(m)} \u09AE\u09BE\u09B8\u09C7\u09B0 ${h === "\u09B8
           return fab();
         case "qa": {
           buzz();
+          {
+            const cx = ctxOf(route());
+            if (cx.type === "fund") {
+              if (cx.kind === "fm") return fm.txFormFor(cx.id, "in");
+              const ff = DB.funds.find((x2) => x2.id === cx.id);
+              if (ff) return ftxForm(ff, "in");
+            }
+          }
           const sv = (d2, w = 2.4) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d2}</svg>`;
           const it = [["inc", sv('<path d="M12 5v14M5 12h14"/>', 3), "\u0986\u09AF\u09BC", () => txForm(null, "income")], ["exp", sv('<path d="M5 12h14"/>', 3), "\u09AC\u09CD\u09AF\u09AF\u09BC", () => txForm(null, "expense")], ["l1", "\u{1F4E4}", "\u09A7\u09BE\u09B0 \u09A6\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u0995\u09C7 \u099F\u09BE\u0995\u09BE \u09A6\u09BF\u09AF\u09BC\u09C7\u099B\u09BF", () => qLoan("lend")], ["l2", "\u{1F4E5}", "\u09A7\u09BE\u09B0 \u09A8\u09BF\u09B2\u09BE\u09AE", "\u0985\u09A8\u09CD\u09AF\u09C7\u09B0 \u09A5\u09C7\u0995\u09C7 \u09A8\u09BF\u09AF\u09BC\u09C7\u099B\u09BF", () => qLoan("borrow")], ["l3", "\u{1F501}", "\u099F\u09CD\u09B0\u09BE\u09A8\u09CD\u09B8\u09AB\u09BE\u09B0", "\u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F \u09A5\u09C7\u0995\u09C7 \u0985\u09CD\u09AF\u09BE\u0995\u09BE\u0989\u09A8\u09CD\u099F\u09C7", () => xfForm()], ["l4", "\u2728", "\u09B8\u09CD\u09AE\u09BE\u09B0\u09CD\u099F \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF", "\u09B2\u09BF\u0996\u09C7 \u09AC\u09BE \u09AC\u09B2\u09C7 \u098F\u09A8\u09CD\u099F\u09CD\u09B0\u09BF \u09A6\u09BF\u09A8", () => {
             go("#/smart");

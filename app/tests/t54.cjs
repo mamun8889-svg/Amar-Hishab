@@ -14,6 +14,6 @@ T('loans actbar above nav',await p.evaluate(()=>{const a=document.querySelector(
 await p.click('.bn2:has-text("স্মার্ট")');await w(700);T('smart route',p.url().includes('#/smart'));
 await p.click('.bn2:has-text("হিসাব")');await w(600);T('book route',p.url().includes('#/book'));
 await p.click('.bfab');await w(400);await p.click('#sheetRoot [data-i] >> nth=5');await w(900);T('smart entry opens smart & focuses',p.url().includes('#/smart'));
-await p.goto(base+'#/settings');await w(500);T('no nav on settings',await p.locator('.bnav').count()===0);
+await p.goto(base+'#/settings');await w(500);T('nav on settings (v7.9)',await p.locator('.bnav').count()===1);
 await p.goto(base+'#/home');await w(500);await p.click('.bfab');await w(300);await p.click('#sheetRoot [data-i] >> nth=2');await w(500);T('lend w/o person → asks person',(await p.locator('#toast').innerText().catch(()=>'')).includes('ব্যক্তি')||(await p.locator('#sheetRoot').innerText()).includes('নাম'));
 T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

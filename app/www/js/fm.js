@@ -75,7 +75,7 @@ export function install(c) {
   }
   function billCard(k, m, full) {
     const b = billSum(k, m), cf = cfg(k);
-    return `<section class="fmcard billc"><h2>${monthLabel(m)} — বিলের হিসাব</h2><div class="brow"><span>গতমাসের জমা</span><b>${tk(b.carry)}</b></div><div class="brow"><span>এ মাসে সদস্যদের জমা (${toBn(b.paidN)}/${toBn(b.allN)} জন)</span><b class="inc">+ ${tk(b.coll)}</b></div><div class="brow t"><span>মোট জমা</span><b>${tk(b.total)}</b></div><div class="brow"><span>বিল পরিশোধ</span><b class="exp">− ${tk(b.bill)}</b></div><div class="brow t big"><span>বর্তমান জমা (মাস শেষে)</span><b class="${b.close < 0 ? 'exp' : 'inc'}">${tk(b.close)}</b></div>${full ? '' : `<a class="lnk" href="#/fm/${k}/mon">মাসিক বিল দেখুন ›</a>`}</section>`;
+    return `<section class="fmcard billc"><h2>${monthLabel(m)} — বিলের হিসাব</h2><div class="brow"><span>গতমাসের জমা</span><b>${tk(b.carry)}</b></div><div class="brow"><span>এ মাসে সদস্যদের জমা (${toBn(b.paidN)}/${toBn(b.allN)} জন)</span><b class="inc">+ ${tk(b.coll)}</b></div>${b.allN ? `<i class="pbar"><u style="width:${Math.round(b.paidN / b.allN * 100)}%"></u></i>` : ''}<div class="brow t"><span>মোট জমা</span><b>${tk(b.total)}</b></div><div class="brow"><span>বিল পরিশোধ</span><b class="exp">− ${tk(b.bill)}</b></div><div class="brow t big"><span>বর্তমান জমা (মাস শেষে)</span><b class="${b.close < 0 ? 'exp' : 'inc'}">${tk(b.close)}</b></div>${full ? '' : `<a class="lnk" href="#/fm/${k}/mon">মাসিক বিল দেখুন ›</a>`}</section>`;
   }
   function billTab(k) {
     const m = S.month, cf = cfg(k), b = billSum(k, m), act = FM[k].ppl.filter(p => p.active !== false).sort((a, b2) => a.name.localeCompare(b2.name, 'bn'));
@@ -94,17 +94,21 @@ export function install(c) {
     return L;
   }
   const epName = ep => { const [a, id] = epAcc(ep); if (a === 'p') { const l = c.persAccs(); const x = l.find(y => y.id === id); return '👤 ' + (x ? x.name : 'ব্যক্তিগত'); } if (KINDS[a]) { const x = accAll(a).find(y => y.id === id); return cfg(a).e + ' ' + (x ? x.name : cfg(a).name); } return ep; };
-  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(P(k) + 'att', it.id, it) : ''}${it.k === 'tx' && it.type === 'in' ? `<span class="atic" data-act="fm-rcpt" data-k="${k}" data-id="${esc(it.id)}" aria-label="রশিদ">🧾</span>` : ''}</b><small>${it.sub.map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
+  const dgl = d => { const t = todayStr(); if (d === t) return 'আজ'; const y = new Date(t); y.setDate(y.getDate() - 1); return d === y.toISOString().slice(0, 10) ? 'গতকাল' : dateText(d); };
+  const row = (k, it) => { const sg = it.type === 'in' ? 1 : it.type === 'out' ? -1 : it.sign || 0; return `<button class="row" data-act="fm-edit" data-k="${k}" data-kk="${it.k}" data-id="${esc(it.id)}">${cicE(esc(it.e), it.c)}<span class="rm"><b>${esc(it.title)}${it.k === 'tx' && it.att ? attIc(P(k) + 'att', it.id, it) : ''}${it.k === 'tx' && it.type === 'in' ? `<span class="atic" data-act="fm-rcpt" data-k="${k}" data-id="${esc(it.id)}" aria-label="রশিদ">${LI.clip}</span>` : ''}</b><small>${(it.k === 'tx' ? it.sub.filter((x, ix) => !(FM[k].acc.length || true) || (ix === 0 && x) || /^মাস: /.test(x)) : it.sub).map(esc).join(' · ')}</small></span><span class="amt ${sg > 0 ? 'inc' : sg < 0 ? 'exp' : 'ldone'}">${sg > 0 ? '+' : sg < 0 ? '−' : ''}${tk(it.amt)}</span></button>`; };
   const empty = (t, k) => `<div class="empty2"><b>${t}</b>${k ? `<div class="eb"><button class="a" data-act="fm-new" data-k="${k}" data-t="in">＋ জমা যোগ করুন</button><button class="b" data-act="fm-new" data-k="${k}" data-t="out">− খরচ যোগ করুন</button></div>` : ''}</div>`;
 
+  const SV = d => `<svg viewBox="0 0 24 24" class="li" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const LI = { dash: SV('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'), tx: SV('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'), ppl: SV('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5"/>'), mon: SV('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'), rep: SV('<path d="M5 20V10M12 20V4M19 20v-7"/>'), set: SV('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'), ok: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), warn: SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.1"/>'), clock: SV('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/>'), clip: SV('<path d="M8 12.5l6.5-6.5a3 3 0 0 1 4.2 4.2L10 18.9a5 5 0 0 1-7-7l8-8"/>'), pdf: SV('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'), edit: SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), mosque: SV('<path d="M12 3c-2.5 2-4 3.5-4 6h8c0-2.5-1.5-4-4-6zM5 21V12h14v9M9 21v-4a3 3 0 0 1 6 0v4"/>'), book: SV('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13"/>'), wifi: SV('<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1"/>') };
+  const kIc = k => { const cf = cfg(k); return cf.logo ? `<img class="lg" src="${esc(cf.logo)}" width="44" height="44" alt="">` : (cf.e === KINDS[k].e ? (LI[{ mosque: 'mosque', madrasa: 'book', wifi: 'wifi' }[k]] || `<span class="fme">${esc(cf.e)}</span>`) : `<span class="fme">${esc(cf.e)}</span>`); };
   // ---------- মূল ভিউ ----------
-  const TABS = [['dash', '🏠 ড্যাশবোর্ড'], ['tx', '📒 লেনদেন'], ['ppl', '👥 ব্যক্তি'], ['mon', '🗓 মাসিক'], ['rep', '📊 রিপোর্ট'], ['set', '⚙️ সেটিংস']];
+  const TABS = [['dash', 'ড্যাশবোর্ড'], ['tx', 'লেনদেন'], ['ppl', 'ব্যক্তি'], ['mon', 'মাসিক'], ['rep', 'রিপোর্ট'], ['set', 'সেটিংস']];
   function view(r) {
     const k = r.a; S.fmk = k; if (!KINDS[k]) return `<div class="empty"><b>ফান্ড পাওয়া যায়নি</b><a class="btn pri" href="#/home">হোমে যান</a></div>`;
     const cf = cfg(k), tab = r.b || 'dash', K = KINDS[k];
-    const logo = cf.logo ? `<img class="lg" src="${esc(cf.logo)}" width="46" height="46" alt="">` : `<span class="fme">${esc(cf.e)}</span>`;
-    const hero = `<div class="fmh ${k}"><div class="fmh1">${logo}<div><small>${esc(cf.name)}</small><b>${tk(bal(k))}</b><small>বর্তমান ব্যালেন্স</small></div></div></div>`;
-    const tabs = `<div class="fmtabs">${TABS.map(([t, l]) => `<a href="#/fm/${k}/${t}" class="${tab === t ? 'on' : ''}">${(K.bill && t === 'mon' ? '🧾 মাসিক বিল' : l).replace('ব্যক্তি', K.per.split('/')[0])}</a>`).join('')}</div>`;
+    const mtx = inMonth(FM[k].tx, S.month), mIn = sum(mtx.filter(t => t.type === 'in')), mOut = sum(mtx.filter(t => t.type === 'out'));
+    const hero = `<div class="fmh2 ${k}"><span class="fmhb">${kIc(k)}</span><div class="fmhm"><small>বর্তমান ব্যালেন্স</small><b class="${bal(k) < 0 ? 'neg' : ''}">${tk(bal(k))}</b></div></div><div class="fmchips"><em class="i">জমা ${tk(mIn)}</em><em class="e">খরচ ${tk(mOut)}</em><em>${toBn(mtx.length)}টি লেনদেন</em></div>`;
+    const tabs = `<div class="fmtabs2" role="tablist">${TABS.map(([t, l]) => `<a href="#/fm/${k}/${t}" role="tab" class="${tab === t ? 'on' : ''}"${tab === t ? ' aria-selected="true"' : ''}>${LI[t]}<span>${(K.bill && t === 'mon' ? 'মাসিক বিল' : l).replace('ব্যক্তি', K.per.split('/')[0])}</span></a>`).join('')}</div>`;
     let body = '';
     if (!S.fmReady) body = '<div class="skel"></div><div class="skel"></div>';
     else if (tab === 'dash') body = dash(k); else if (tab === 'tx') body = txTab(k); else if (tab === 'ppl') body = pplTab(k); else if (tab === 'mon') body = K.bill ? billTab(k) : monTab(k); else if (tab === 'rep') body = repTab(k); else if (tab === 'set') body = setTab(k); else if (tab === 'person') body = personPage(k, r.c);
@@ -114,20 +118,20 @@ export function install(c) {
     const t = S.fmct === 'in' ? 'in' : 'out'; const l = FM[k].tx.filter(x => x.type === t && rng(x.date)); const g = {}; l.forEach(x => { g[x.cat || 'অন্যান্য'] = (g[x.cat || 'অন্যান্য'] || 0) + (+x.amt || 0); });
     const arr = Object.entries(g).sort((a, b) => b[1] - a[1]), total = sum(arr, x => x[1]);
     const legend = arr.map(([n, v]) => { const i = catInfo(k, n, t); return `<div class="crow">${cicE(esc(i.e), i.c)}<span class="cm"><b>${esc(n)}</b><small>${toBn(Math.round(v / total * 100))}%</small></span><span class="ca">${tk(v)}</span></div>`; }).join('');
-    return `<section class="hcard sec"><div class="tabs3">${[['out', 'খরচ'], ['in', cfg(k).name === '' ? 'জমা' : 'জমা/আয়']].map(([v, l]) => `<button data-act="fm-ct" data-k="${k}" data-v="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>${donut(arr, total, t === 'in' ? 'মোট জমা' : 'মোট খরচ', tk(total), 'fm', n => catInfo(k, n, t))}${total ? legend : empty('এখনো কোনো হিসাব নেই', k)}</section>`;
+    return `<section class="hcard sec"><div class="tabs3">${[['out', 'খরচ'], ['in', cfg(k).name === '' ? 'জমা' : 'জমা/আয়']].map(([v, l]) => `<button data-act="fm-ct" data-k="${k}" data-v="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>${total ? donut(arr, total, t === 'in' ? 'মোট জমা' : 'মোট খরচ', tk(total), 'fm', n => catInfo(k, n, t)) + legend : `<div class="cempty"><i></i><span>এই মাসে কোনো ${t === 'in' ? 'জমা' : 'খরচ'} নেই</span></div>`}</section>`;
   }
   function dash(k) {
     const m = S.month, cf = cfg(k), tx = inMonth(FM[k].tx, m), inc = sum(tx.filter(t => t.type === 'in')), out = sum(tx.filter(t => t.type === 'out'));
     const act = FM[k].ppl.filter(p => p.active !== false && +p.monthly > 0), np = act.filter(p => status(k, p, m) === 'paid').length, nu = act.filter(p => status(k, p, m) === 'unpaid').length, ne = act.length;
     const W = {
-      bal: () => `<section class="fmcard"><h2>বর্তমান ব্যালেন্স</h2><b class="big">${tk(bal(k))}</b><div class="fmaccs">${accAll(k).map(a => `<span>${cicE(esc(a.e), a.c)} ${esc(a.name)} <b>${tk(accBal(k, a))}</b></span>`).join('')}</div></section>`,
+      bal: () => `<section class="fmcard accl"><h2>অ্যাকাউন্ট অনুযায়ী ব্যালেন্স</h2>${accAll(k).map(a => { const v = accBal(k, a); return `<div class="arow"><span class="dot" style="background:${a.c || 'var(--fa)'}"></span><b>${esc(a.name)}</b><span class="av ${v < 0 ? 'neg' : ''}">${v < 0 ? LI.warn : ''}${tk(v)}</span></div>`; }).join('')}</section>`,
       bill: () => billCard(k, m, false),
       coll: () => `<div class="fmtile i"><span>মোট কালেকশন</span><b>${tk(inc)}</b></div>`, inc: () => `<div class="fmtile i"><span>মোট আয়</span><b>${tk(inc)}</b></div>`,
       exp: () => `<div class="fmtile e"><span>মোট খরচ</span><b>${tk(out)}</b></div>`, cnt: () => `<div class="fmtile"><span>মোট লেনদেন</span><b>${toBn(tx.length)}টি</b></div>`,
       due: () => `<a class="fmcard" href="#/fm/${k}/mon"><h2>পাওনা/বকেয়া</h2><b class="big exp">${tk(dues(k, m))}</b><small>${ne ? toBn(nu) + ' জন বকেয়া · ' + toBn(np) + ' জন পরিশোধ' : 'মাসিক চাঁদা নির্ধারিত নেই'}</small></a>`,
       stu: () => `<a class="fmcard" href="#/fm/${k}/mon"><h2>শিক্ষার্থী কালেকশন</h2><div class="cmpr"><div><span>নির্ধারিত</span><b>${tk(sum(act, p => p.monthly))}</b></div><div><span>আদায়</span><b>${tk(sum(act, p => Math.min(+p.monthly, paidFor(k, p.id, m))))}</b></div></div><small>${toBn(ne)} জনের মধ্যে ${toBn(np)} জন পরিশোধ, ${toBn(nu)} জন বকেয়া</small></a>`,
       status: () => { const net = inc - out, b = bal(k); return `<section class="fmcard"><h2>ফান্ড স্ট্যাটাস</h2><b class="big ${net >= 0 ? 'inc' : 'exp'}">${net >= 0 ? '✓ উদ্বৃত্ত ' : '⚠ ঘাটতি '}${tk(Math.abs(net))}</b><small>এই মাসের আয়-ব্যয় · ${b >= 0 ? 'ফান্ডের অবস্থা স্বাভাবিক' : 'ফান্ড ঋণাত্মক — সতর্ক হোন'}</small></section>`; },
-      recent: () => { const l = items(k).sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 7); return `<section class="sec"><div class="h-row"><h2>সাম্প্রতিক লেনদেন</h2><a class="lnk" href="#/fm/${k}/tx">সব দেখুন</a></div><div class="rows">${l.length ? l.map(i => row(k, i)).join('') : empty('এখনো কোনো হিসাব নেই', k)}</div></section>`; },
+      recent: () => { const l = items(k).sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 5); let pd = ''; return `<section class="sec"><div class="h-row"><h2>সাম্প্রতিক লেনদেন</h2><a class="lnk" href="#/fm/${k}/tx">সব দেখুন</a></div><div class="rows">${l.length ? l.map(i => { const h = i.date !== pd ? `<div class="dgrp">${dgl(i.date)}</div>` : ''; pd = i.date; return h + row(k, i); }).join('') : '<div class="cempty"><i></i><span>এখনো কোনো লেনদেন নেই</span></div>'}</div></section>`; },
       chart: () => chartBlock(k, m, d => d.slice(0, 7) === m),
     };
     const TILE = ['coll', 'inc', 'exp', 'cnt']; let out2 = '', buf = '';
@@ -171,10 +175,23 @@ export function install(c) {
   const pplList = (k, l) => { const K = KINDS[k]; return l.length ? `<div class="rows">${l.map(p => `<a class="lrow" href="#/fm/${k}/person/${p.id}">${pavh(p)}<span class="rm"><b>${esc(p.name)}${p.active === false ? ' <span class="tag hid">নিষ্ক্রিয়</span>' : ''}</b><small>${[p.guardian && 'অভিভাবক: ' + p.guardian, p.cls, p.phone].filter(Boolean).map(esc).join(' · ') || '—'}</small></span><span class="amt">${+p.monthly ? tk(p.monthly) + '<small style="display:block;font-size:12px;color:var(--mut)">মাসিক</small>' : ''}</span></a>`).join('')}</div>` : `<div class="rows"><div class="empty2"><b>এখনো কেউ নেই</b><div class="eb"><button class="b" data-act="fm-pnew" data-k="${k}">＋ ${K.pn}</button></div></div></div>`; };
   function personPage(k, id) {
     const p = person(k, id); if (!p) return `<div class="empty"><b>ব্যক্তিকে পাওয়া যায়নি</b></div>`;
-    const y = S.fmy || S.month.slice(0, 4); const tot = sum(FM[k].tx.filter(t => t.type === 'in' && t.who === id));
-    const rows = Array.from({ length: 12 }, (_, i) => { const mon = y + '-' + pad(i + 1), st = status(k, p, mon), pd = paidFor(k, id, mon); return `<button class="row" data-act="fm-collect" data-k="${k}" data-p="${id}" data-m="${mon}"><span class="cic" style="background:var(--chip)">${SL[st][0]}</span><span class="rm"><b>${MONTHS[i]} ${toBn(y)}</b><small>${SL[st][1]}${+p.monthly ? ' · নির্ধারিত ' + tk(p.monthly) : ''}</small></span><span class="amt ${pd ? 'inc' : ''}">${pd ? tk(pd) : '—'}</span></button>`; }).join('');
-    return `<section class="fmcard"><div class="lt">${pavh(p, true)}<div><b style="font-size:20px">${esc(p.name)}</b><small>${[p.guardian && 'অভিভাবক: ' + p.guardian, p.cls && 'ক্লাস: ' + p.cls, p.sid && 'আইডি: ' + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc).join(' · ')}</small></div></div><p class="hn2">মোট দিয়েছেন: <b>${tk(tot)}</b></p><button class="minibtn" data-act="fm-pedit" data-k="${k}" data-id="${id}">সম্পাদনা</button> <button class="minibtn" data-act="fm-pstmt" data-k="${k}" data-id="${id}">📄 স্টেটমেন্ট PDF</button></section>
-    <div class="monthbar"><button data-act="fm-yr" data-d="-1">‹</button><label class="mlabel"><span>${toBn(y)}</span></label><button data-act="fm-yr" data-d="1">›</button></div><div class="rows">${rows}</div>`;
+    const y = S.fmy || S.month.slice(0, 4), td = todayStr(), cm = td.slice(0, 7), e = +p.monthly || 0;
+    const ptx = FM[k].tx.filter(t => t.type === 'in' && t.who === id), tot = sum(ptx), last = ptx.map(t => t.date).sort().pop();
+    let nPaid = 0, nDue = 0;
+    const rows = Array.from({ length: 12 }, (_, i) => {
+      const mon = y + '-' + pad(i + 1), st = status(k, p, mon), pd = paidFor(k, id, mon), past = mon <= cm;
+      const kind = st === 'paid' ? 'ok' : (e > 0 && past && st !== 'none') ? 'due' : 'fut'; if (st === 'paid') nPaid++; else if (kind === 'due') nDue++;
+      const badge = kind === 'ok' ? LI.ok : kind === 'due' ? LI.warn : LI.clock;
+      const right = pd ? `<span class="amt inc">${tk(pd)}</span>` : kind === 'due' ? '<span class="dchip">বকেয়া</span>' : '<span class="amt">—</span>';
+      const bar = st === 'part' && e ? `<i class="pbar"><u style="width:${Math.min(100, Math.round(pd / e * 100))}%"></u></i>` : '';
+      return `<button class="row mrow ${kind}" data-act="fm-collect" data-k="${k}" data-p="${id}" data-m="${mon}"><span class="mbd ${kind}">${badge}</span><span class="rm"><b>${MONTHS[i]} ${toBn(y)}</b><small>${e ? 'নির্ধারিত ' + tk(e) : SL[st][1]}</small>${bar}</span><span class="mr">${right}</span></button>`;
+    }).join('');
+    const info = [p.guardian && 'অভিভাবক: ' + p.guardian, p.cls && 'ক্লাস: ' + p.cls, p.sid && 'আইডি: ' + p.sid, p.phone, p.addr, p.note].filter(Boolean).map(esc).join(' · ');
+    return `<section class="fmcard pcard"><div class="lt">${pavh(p, true)}<div><b class="pnm">${esc(p.name)}</b>${info ? `<small>${info}</small>` : ''}</div></div><p class="ptot">মোট দিয়েছেন <b>${tk(tot)}</b></p>
+    <div class="pst"><div><b>${toBn(nPaid)}</b><span>পরিশোধিত মাস</span></div>${e ? `<div><b class="${nDue ? 'exp' : ''}">${toBn(nDue)}</b><span>বকেয়া মাস</span></div>` : ''}${last ? `<div><b>${esc(dateText(last))}</b><span>শেষ পরিশোধ</span></div>` : ''}</div>
+    <div class="pbt"><button class="btn ghost" data-act="fm-pedit" data-k="${k}" data-id="${id}">${LI.edit}সম্পাদনা</button><button class="btn pri" data-act="fm-pstmt" data-k="${k}" data-id="${id}">${LI.pdf}স্টেটমেন্ট PDF</button></div></section>
+    <div class="monthbar mb-s"><button data-act="fm-yr" data-d="-1" aria-label="আগের বছর">‹</button><label class="mlabel"><span>${toBn(y)}</span></label><button data-act="fm-yr" data-d="1" aria-label="পরের বছর">›</button></div>
+    ${e ? `<p class="ysum">এ বছর: ${toBn(nPaid)} মাস পরিশোধ · ${toBn(nDue)} মাস বকেয়া</p>` : ''}<div class="rows">${rows}</div>`;
   }
   // মাসিক
   function monTab(k) {
@@ -271,9 +288,10 @@ export function install(c) {
       ...(!p ? [{ k: 'cat', label: 'খাত (কোথা থেকে)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, 'in', v.cat)] }] : []),
       dateF, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }, { ...photoField(P(k) + 'att', t?.id, t?.att), adv: true }, accF];
   }
+  const ctxT = (k, cur) => ({ name: cfg(k).name, icon: cfg(k).e && !String(cfg(k).e).startsWith('data:') ? esc(cfg(k).e) : '', color: cfg(k).c1, items: [['in', 'জমা'], ['out', 'খরচ'], ['xf', 'ট্রান্সফার']], cur, pick: v => v === 'xf' ? ftForm(null, null) : txForm(k, null, v) });
   function txForm(k, t, type, pre) {
     const base = t || pre, ty0 = base ? base.type : type || 'in'; let warned = '';
-    formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', advOpen: !!t || !!pre,
+    formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', ctxTabs: !t && !pre ? ctxT(k, ty0) : null, advOpen: !!t || !!pre,
       values: base ? { ...base, acc: accId(k, base.acc), date: pre && !t ? (pre.date || todayStr()) : base.date, who: base.who || '', for: base.for || '' } : { type: ty0, date: todayStr(), amt: '', cat: '', note: '', who: '', for: k === 'wifi' ? todayStr().slice(0, 7) : '', acc: accVis(k)[0].id },
       fields: v => k === 'wifi' ? wifiFields(k, v, t, base) : [{ k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, ...(v.type === 'in' ? rateChips(k, v.cat) : []),
         { k: 'cat', label: v.type === 'in' ? 'খাত (কোথা থেকে)' : 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, v.type, v.cat)] },
@@ -310,7 +328,7 @@ export function install(c) {
   function eps() { const o = []; c.persAccs().filter(a => !a.h).forEach(a => o.push({ v: 'p:' + a.id, l: '👤 ব্যক্তিগত — ' + a.name })); KS.forEach(k => accVis(k).forEach(a => o.push({ v: k + ':' + a.id, l: cfg(k).e + ' ' + cfg(k).name + ' — ' + a.name }))); return o; }
   function ftForm(x, pre) {
     const base = x || pre, o = eps(); const ex = v => (!v || o.some(y => y.v === v)) ? o : [...o, { v, l: epName(v) }];
-    formSheet({ title: x ? 'ট্রান্সফার সম্পাদনা' : 'ফান্ড ট্রান্সফার', delMsg: 'এই ট্রান্সফার মুছে ফেলতে চান?',
+    formSheet({ title: x ? 'ট্রান্সফার সম্পাদনা' : 'ফান্ড ট্রান্সফার', ctxTabs: !x && !pre && /^#\/fm\//.test(location.hash) && S.fmk && KINDS[S.fmk] ? ctxT(S.fmk, 'xf') : null, delMsg: 'এই ট্রান্সফার মুছে ফেলতে চান?',
       values: base ? { kind: '', ...base, date: pre && !x ? (pre.date || todayStr()) : base.date } : { from: pre?.from || o[0].v, to: pre?.to || (o.find(y => y.v !== (pre?.from || o[0].v)) || o[0]).v, amt: '', date: todayStr(), note: '', kind: '' },
       fields: () => [{ k: 'kind', type: 'seg', options: [{ v: '', l: 'সাধারণ' }, { v: 'loan', l: '🤝 ধার দেওয়া' }, { v: 'repay', l: '↩️ ধার ফেরত' }] }, { k: 'from', label: 'কোথা থেকে', type: 'select', options: ex(base?.from) }, { k: 'to', label: 'কোথায়', type: 'select', options: ex(base?.to) }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, { k: 'date', label: 'তারিখ', type: 'datep', req: true }, { k: 'note', label: 'নোট (ঐচ্ছিক)', type: 'text' }],
       onSave: async o2 => { if (o2.from === o2.to) throw new Error('দুটি আলাদা অ্যাকাউন্ট বাছুন'); await D.set(FP(), x ? x.id : newId(), { from: o2.from, to: o2.to, amt: o2.amt, date: o2.date, note: o2.note, kind: o2.kind || '', ts: x?.ts || Date.now() }); toast('ট্রান্সফার হয়েছে'); },
