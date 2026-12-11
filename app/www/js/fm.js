@@ -75,7 +75,7 @@ export function install(c) {
   }
   function billCard(k, m, full) {
     const b = billSum(k, m), cf = cfg(k);
-    return `<section class="fmcard billc"><h2>${monthLabel(m)} — বিলের হিসাব</h2><div class="brow"><span>গতমাসের জমা</span><b>${tk(b.carry)}</b></div><div class="brow"><span>এ মাসে সদস্যদের জমা (${toBn(b.paidN)}/${toBn(b.allN)} জন)</span><b class="inc">+ ${tk(b.coll)}</b></div>${b.allN ? `<i class="pbar"><u style="width:${Math.round(b.paidN / b.allN * 100)}%"></u></i>` : ''}<div class="brow t"><span>মোট জমা</span><b>${tk(b.total)}</b></div><div class="brow"><span>বিল পরিশোধ</span><b class="exp">− ${tk(b.bill)}</b></div><div class="brow t big"><span>বর্তমান জমা (মাস শেষে)</span><b class="${b.close < 0 ? 'exp' : 'inc'}">${tk(b.close)}</b></div>${full ? '' : `<a class="lnk" href="#/fm/${k}/mon">মাসিক বিল দেখুন ›</a>`}</section>`;
+    return `<section class="fmcard billc"><h2>${monthLabel(m)} — বিলের হিসাব</h2><div class="brow"><span>গতমাসের জমা</span><b>${tk(b.carry)}</b></div><div class="brow"><span>এ মাসে সদস্যদের জমা (${toBn(b.paidN)}/${toBn(b.allN)} জন)</span><b class="inc">+ ${tk(b.coll)}</b></div>${b.allN ? `<i class="pbar"><u style="width:${Math.round(b.paidN / b.allN * 100)}%"></u></i>` : ''}<div class="brow t"><span>মোট জমা</span><b>${tk(b.total)}</b></div><div class="brow"><span>বিল পরিশোধ</span><b class="exp">− ${tk(b.bill)}</b></div><div class="brow t big"><span>বর্তমান জমা (মাস শেষে)</span><b class="${b.close < 0 ? 'exp' : 'inc'}">${tk(b.close)}</b></div>${full ? '' : `<a class="lnk lnkb" href="#/fm/${k}/mon">মাসিক বিল দেখুন ›</a>`}</section>`;
   }
   function billTab(k) {
     const m = S.month, cf = cfg(k), b = billSum(k, m), act = FM[k].ppl.filter(p => p.active !== false).sort((a, b2) => a.name.localeCompare(b2.name, 'bn'));
@@ -291,7 +291,7 @@ export function install(c) {
   const ctxT = (k, cur) => ({ name: cfg(k).name, icon: cfg(k).e && !String(cfg(k).e).startsWith('data:') ? esc(cfg(k).e) : '', color: cfg(k).c1, items: [['in', 'জমা'], ['out', 'খরচ'], ['xf', 'ট্রান্সফার']], cur, pick: v => v === 'xf' ? ftForm(null, null) : txForm(k, null, v) });
   function txForm(k, t, type, pre) {
     const base = t || pre, ty0 = base ? base.type : type || 'in'; let warned = '';
-    formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', ctxTabs: !t && !pre ? ctxT(k, ty0) : null, advOpen: !!t || !!pre,
+    formSheet({ title: t ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি', ctxTabs: !t && (!pre || pre.ctx) ? ctxT(k, ty0) : null, advOpen: !!t || !!pre,
       values: base ? { ...base, acc: accId(k, base.acc), date: pre && !t ? (pre.date || todayStr()) : base.date, who: base.who || '', for: base.for || '' } : { type: ty0, date: todayStr(), amt: '', cat: '', note: '', who: '', for: k === 'wifi' ? todayStr().slice(0, 7) : '', acc: accVis(k)[0].id },
       fields: v => k === 'wifi' ? wifiFields(k, v, t, base) : [{ k: 'type', type: 'seg', options: [{ v: 'in', l: '🟢 জমা' }, { v: 'out', l: '🔴 খরচ' }] }, { k: 'amt', label: 'পরিমাণ (টাকা)', type: 'money', big: true, req: true, ph: '০' }, ...(v.type === 'in' ? rateChips(k, v.cat) : []),
         { k: 'cat', label: v.type === 'in' ? 'খাত (কোথা থেকে)' : 'খাত (কিসে খরচ)', type: 'cats', options: [{ v: '', l: '—' }, ...catOpts(k, v.type, v.cat)] },

@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');let pass=0,fail=0;const T=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);c?pass++:fail++};const w=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:360,height:800}});await ctx.addInitScript(()=>{globalThis.__AH_FORCE_LOCAL=true});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file://'+__dirname+'/index_apk.html');await w(900);const i=await p.$$('input');await i[0].fill('T');await i[1].fill('tuser');await i[2].fill('pass1234');await p.click('button:has-text("অ্যাকাউন্ট খুলুন")');await w(1800);
+await p.goto(p.url().split('#')[0]+'#/fm/madrasa/ppl');await w(900);
+await p.click('[data-act=fm-pnew]');await w(500);await p.fill('#f_name','আলী');await p.click('#sheetRoot button[type=submit]');await w(800);
+const lk=p.locator('[href*="/person/"], [data-act=fm-person]').first();T('person link',await lk.count()>0);
+await lk.click();await w(800);T('on person page',p.url().includes('person'));
+await p.click('.bfab');await w(700);const t=await p.locator('#sheetRoot').innerText();
+T('ctx tabs',t.includes('জমা')&&t.includes('খরচ'));
+const who=await p.evaluate(()=>{const e=document.querySelector('#sheetRoot #f_who');return e?e.options?e.options[e.selectedIndex].text:e.value:''});console.log('who=',who);
+T('member preselected',who.includes('আলী'));
+T('no errors',!errs.length);console.log(errs,pass,fail);await b.close();})();

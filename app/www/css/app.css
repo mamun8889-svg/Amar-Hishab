@@ -1119,3 +1119,7 @@ main .sec>.h-row h2{font:800 var(--fs-sec)/1.3 var(--sans)}
 .fmroot .billc .brow.big b{font-size:18px}.fmroot .billc .brow.t.big{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
 .cvbox .cvpl b{margin:0;color:#f3e2b3;font:600 14px var(--sans)}.cvbox .cvpl small{margin:0;white-space:normal}
 .cvbox .cvq{margin:0}
+
+.lnkb{display:block;text-align:center;margin-top:12px;padding:12px;border:1.5px solid var(--acc);border-radius:14px;color:var(--acc)}
+.bnav .bfab{transition:background .2s ease,box-shadow .2s ease}
+.bnav[style] .bfab{animation:none}
